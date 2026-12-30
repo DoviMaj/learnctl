@@ -28,7 +28,8 @@ That's the whole app, without sign-in. Until you record the voices below, your d
 
 ## The voices
 They are made beforehand with [Kokoro](https://github.com/hexgrad/kokoro), a free voice model that runs on your computer.
-The recordings aren't in this repo, because each voice is about 60 MB.
+The recordings aren't in this repo, because each voice is about 60 MB. Online, the page loads them from
+[learnctl-media](https://github.com/DoviMaj/learnctl-media). On your computer it uses the folder `voices`:
 ```sh
 brew install lame uv
 uv venv --python 3.12 .venv
@@ -37,6 +38,8 @@ uv pip install --python .venv/bin/python -r tools/requirements.txt
 ```
 - Only new or changed sentences are recorded again.
 - **Another voice:** add it to `voices/voices.json` ([all of Kokoro's](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)).
+- **Put a voice online:** `node tools/media.mjs <your copy of learnctl-media> bm_george`, then commit and push that repo.
+  It refuses a voice that misses a sentence.
 - **A word sounds wrong:** add it to `SAID` in `tools/record.py`.
 
 ## Put your own copy online
@@ -51,7 +54,8 @@ npx vercel env pull .env.local
 npm run migrate                   # creates the tables
 npx vercel deploy --prod
 ```
-In WorkOS, add `https://<your address>/api/callback` as a redirect URI. `npm run online` runs it all on your computer, at
+In WorkOS, add `https://<your address>/api/callback` as a redirect URI. Your copy uses the recordings of learnctl-media, unless you
+change `MEDIA` in `index.html` and the same address in `vercel.json`. `npm run online` runs it all on your computer, at
 http://localhost:5181, with a database in memory. It needs the two WorkOS values in `.env.local`.
 
 ## How it's built
@@ -59,7 +63,7 @@ http://localhost:5181, with a database in memory. It needs the two WorkOS values
 |---|---|
 | `index.html` | The whole app: lessons, questions, animations and player. No framework and no build step. |
 | `server/` | Sign-in and progress, in plain JavaScript. `api/index.js` connects it to Vercel. |
-| `tools/` | Records the voices and collects what goes online. |
+| `tools/` | Records the voices, and collects what goes online. |
 | `test/` | `npm install && npm test` runs them in your Chrome, without a window. The voice tests need the recordings. |
 
 When two devices changed something at the same time, the page puts both together, so nothing you did is lost.

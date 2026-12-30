@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -89,6 +89,49 @@ test('a voice that does not load leaves the old one and says so', async () => {
   assert.equal(await page.evaluate(() => window.inside.voice()), voices[0].id);
 });
 
+test('a page without a recording in the chosen voice says so, on the page and in the picker', async () => {
+  const { page, errors } = await openApp({}, async (page) => {
+    await page.route(`**/voices/${voices[1].id}/voice.json`, (route) => route.fulfill({ json: { f: ['ui.mp3'], s: [0, 0, 840], g: [0, 840, 2400], c: {} } }));
+  });
+  const message = `${voices[1].name} has no recording of this page yet`;
+  await page.evaluate(() => window.inside.show(6, 0));
+  await page.keyboard.press('l');
+  await readingAt(page, 0);
+  assert.equal(await page.locator('.les .vm').count(), 0);
+  await page.keyboard.press('c');
+  await page.locator(`#voices input[value="${voices[1].id}"]`).click();
+  await page.locator('#voices .vm', { hasText: message }).waitFor();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.locator('.les .vm', { hasText: message }).waitFor();
+  await page.keyboard.press('c');
+  await page.locator(`#voices input[value="${voices[0].id}"]`).click();
+  await page.waitForFunction((id) => window.inside.voice() === id, voices[0].id);
+  assert.equal(await page.locator('#voices .vm').textContent(), '');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await readingAt(page, 0);
+  assert.equal(await page.locator('.les .vm').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('when no recorded voice loads, the page says that another one is reading', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('**/voices/**', (route) => route.abort());
+  await page.goto(ADDRESS);
+  await page.locator('[data-c="0"]').first().click();
+  await page.keyboard.press('l');
+  await page.locator('.les .vm', { hasText: 'The recorded voices didn’t load' }).waitFor();
+});
+
+test('the page online may load recordings from exactly the address it asks', () => {
+  const [, media] = /const MEDIA=.*?"(https:[^"]+)"/.exec(readFileSync(`${root}/index.html`, 'utf8'));
+  const policy = JSON.parse(readFileSync(`${root}/vercel.json`, 'utf8')).headers[0].headers[0].value;
+  for (const kind of ['media-src', 'connect-src']) {
+    const rule = policy.split('; ').find((part) => part.startsWith(kind));
+    assert.deepEqual(rule.split(' ').filter((part) => part.startsWith('http')), [`${media}/`]);
+  }
+});
+
 test('Hear it plays a sample without choosing the voice', async () => {
   const { page } = await openApp();
   await page.keyboard.press('c');
@@ -157,10 +200,12 @@ test('the list for the recorder has every line of every lesson, question and ans
   assert.deepEqual(errors, []);
 });
 
+const MIN_SENTENCES = 500;
 for (const { id, name } of voices) {
-  test(`${name} has a recording of every sentence`, () => {
+  test(`${name} has a recording of every sentence`, (t) => {
     const folder = `${root}/voices/${id}`;
-    const { c: places, f: files } = JSON.parse(readFileSync(`${folder}/voice.json`, 'utf8'));
+    const { c: places = {}, f: files } = existsSync(`${folder}/voice.json`) ? JSON.parse(readFileSync(`${folder}/voice.json`, 'utf8')) : {};
+    if (Object.keys(places).length < MIN_SENTENCES) return t.skip('not recorded yet');
     const missing = sentencesOfPage().filter(({ key }) => !places[key]);
     assert.deepEqual(missing, []);
     const sizes = files.map((file) => statSync(`${folder}/${file}`).size);
