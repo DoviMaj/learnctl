@@ -63,7 +63,7 @@
   box-shadow: 0 0 0 2px var(--blue);
 }
 .interview-line[data-reading] {
-  background-color: light-dark(#111419, #1d222b) !important;
+  background-color: var(--dark-panel) !important;
 }
 @media (max-width: 480px) {
   .run-note:empty {

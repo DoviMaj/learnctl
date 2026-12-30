@@ -181,7 +181,7 @@ select.voice-button option {
 #keys::backdrop,
 #voices::backdrop,
 #account::backdrop {
-  background: #0009;
+  background: var(--veil);
 }
 #keys h2,
 #voices h2,

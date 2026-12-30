@@ -75,7 +75,7 @@
   position: fixed;
   inset: 0;
   z-index: 8;
-  background: #0008;
+  background: var(--veil);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -123,7 +123,7 @@
   color: var(--mute);
 }
 #sidebar button:hover:not(:disabled) {
-  background: light-dark(#eaedf2, #1d222b);
+  background: var(--pressed);
 }
 #sidebar [aria-current] {
   background: var(--tint) !important;

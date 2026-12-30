@@ -8,23 +8,25 @@
 
 ## What's in it
 
-- **60 short lessons** in three paths: system design, cybersecurity and LLMs. Each one has a plain summary, an everyday
-  example, how it works, what it costs, and when to use it.
-- **203 questions** with an explanation for every answer. The ones you miss come back until you know them.
+- **100 short lessons** on system design, cybersecurity and LLMs. Each one has a plain summary, an everyday example, how
+  it works, what it costs, and when to use it.
+- **362 questions** with an explanation for every answer. The ones you miss come back until you know them.
+- **20 projects to build**, one for each level, with steps and a way to know that it works. Only if you like.
 - **Animations** that show a request move through a real system, one step at a time.
-- **Natural voices** that read lessons aloud and go on to the next screen by themselves.
+- **Natural voices** that read lessons aloud, in step with the animation, and go on to the next screen by themselves.
 - **A key for everything.** Press `?` to see them all.
 - **Your progress on every device**, if you sign in. Without an account, it stays in your browser.
 
-![The start page with the three paths and the levels](docs/start.png)
+![The start page with the paths and the levels](docs/start.png)
 
 ## Run it
 
-You need [Node](https://nodejs.org) 22 or newer.
+You need [Node](https://nodejs.org) 22.18 or newer.
 
 ```sh
 git clone https://github.com/DoviMaj/learnctl.git
 cd learnctl
+npm install
 npm start        # then open http://localhost:5180
 ```
 
@@ -52,7 +54,6 @@ It runs on free plans: [Vercel](https://vercel.com) for the page and the API, [N
 [WorkOS](https://workos.com) for sign-in.
 
 ```sh
-npm install
 npx vercel link                   # a new project
 npx vercel install neon           # sets DATABASE_URL
 npx vercel env add WORKOS_API_KEY # and WORKOS_CLIENT_ID, both from the WorkOS dashboard
@@ -66,14 +67,36 @@ http://localhost:5181, with a database in memory. It needs the two WorkOS values
 
 ## How it's built
 
-|              |                                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| `index.html` | The whole app: lessons, questions, animations and player. No framework and no build step.                  |
-| `server/`    | Sign-in and progress, in plain JavaScript. `api/index.js` connects it to Vercel.                           |
-| `tools/`     | Records the voices and collects what goes online.                                                          |
-| `test/`      | `npm install && npm test` runs them in your Chrome, without a window. The voice tests need the recordings. |
+React, TypeScript and Vite. The only other library in the page is zustand, for state.
+
+|                   |                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `src/content/`    | The lessons, questions, animations and projects. Plain data, one folder for each path.         |
+| `src/quiz/`       | How questions are chosen, answered and counted. No screens in here.                            |
+| `src/progress/`   | What is remembered, and how the progress of two devices is put together.                       |
+| `src/voice/`      | Reads the screen aloud and leads the animations.                                               |
+| `src/components/` | The screens. `src/styles/` is how they look: `base.css` has the colours, `icons.ts` the icons. |
+| `server/`         | Sign-in and saved progress. `api/index.ts` connects it to Vercel.                              |
+| `tools/`          | Records the voices, and runs the app with sign-in on your computer.                            |
 
 When two devices changed something at the same time, the page puts both together, so nothing you did is lost.
+
+### Check a change
+
+```sh
+npm run check          # formatting, lint and types
+npm test               # content, quizzes, progress and speech
+npm run test:browser   # the app and sign-in, in your Chrome without a window
+npm run test:voices    # that every sentence is recorded
+```
+
+### Add a lesson or a path
+
+- **A lesson or a level:** write it like the others in `src/content/<path>/`, and name a new level in that folder's
+  `path.ts`. Ids are never changed or used again, because people's progress points to them.
+- **A path:** make a folder with its own `path.ts` and add it at the end of `PATHS` in `src/content/index.ts`.
+
+`npm test` finds what's missing: an id used twice, an animation that doesn't exist, or a level without a project.
 
 ## Help out
 

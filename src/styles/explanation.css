@@ -187,8 +187,8 @@
   margin-top: 28px;
   padding: 20px 22px;
   border-radius: 10px;
-  background: light-dark(#111419, #1d222b);
-  color: #fff;
+  background: var(--dark-panel);
+  color: var(--onb);
   font-size: 18px;
   line-height: 1.5;
 }
@@ -196,7 +196,7 @@
   display: block;
   margin-bottom: 5px;
   font-size: 14px;
-  color: #fff;
+  color: var(--onb);
 }
 .review {
   margin-top: 32px;

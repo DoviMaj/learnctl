@@ -1,5 +1,5 @@
 // Sends one label from node to node in an animation: the packet, the line that lights up, and the ring on arrival.
-import { lookOf } from '../content/icons.ts';
+import { lookOf } from '../components/icons.ts';
 import type { Animation, AnimationMove } from '../content/types.ts';
 import { animate, SOFT_LANDING } from './motion.ts';
 

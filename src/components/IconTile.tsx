@@ -1,4 +1,4 @@
-import { lookOf } from '../content/icons.ts';
+import { lookOf } from './icons.ts';
 import { withColor } from './style.ts';
 
 export function IconTile({ label }: { label: string }) {

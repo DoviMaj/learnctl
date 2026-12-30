@@ -2,6 +2,7 @@
 :root {
   color-scheme: light dark;
   --scene: light-dark(#edf2fc, #151d31);
+  --scene-light: light-dark(#f8faff, #1c2742);
   --bg: light-dark(#fff, #0f1115);
   --side: light-dark(#f6f7f9, #14171d);
   --ink: light-dark(#111419, #fff);
@@ -12,6 +13,10 @@
   --blue: light-dark(#1f55e0, #3a66e8);
   --accent: light-dark(#1f55e0, #fff);
   --onb: #fff;
+  --quiet-card: light-dark(#fafbfc, #13161b);
+  --pressed: light-dark(#eaedf2, #1d222b);
+  --dark-panel: light-dark(#111419, #1d222b);
+  --veil: #0009;
   --tint: light-dark(#edf2ff, #1a2340);
   --ok: light-dark(#08714a, #57cf9d);
   --okb: light-dark(#eaf7f1, #12291f);

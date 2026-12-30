@@ -116,7 +116,7 @@
 }
 .level-card .quiz-row {
   padding-block: 14px;
-  background: light-dark(#fafbfc, #13161b);
+  background: var(--quiet-card);
 }
 .quiz-row b {
   display: block;

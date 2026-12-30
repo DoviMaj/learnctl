@@ -24,7 +24,35 @@ const inside = {
     await wasDrawn();
     return [true, false].flatMap((isNarrated) => linesOnScreen({ isNarrated })).flatMap(({ parts }) => parts);
   },
+  /** What the voice says on this screen, with or without leading the animation. */
+  spokenLines: (isNarrated: boolean) =>
+    linesOnScreen({ isNarrated }).map(({ parts, frame }) => ({ text: parts.join(' '), frame: frame?.index })),
   hasClip: (part: string) => clipOf(part) !== undefined,
+
+  /** Boxes and texts of the animation that cover each other or stick out of the stage. */
+  crowdedNodes() {
+    const stage = document.querySelector('.stage')?.getBoundingClientRect();
+    if (!stage) return ['there is no stage'];
+    const parts = [...document.querySelectorAll<HTMLElement>('.stage .node')].flatMap((node) =>
+      [...node.children].map((part) => ({
+        node: node.dataset.node ?? '',
+        name: part.textContent || `the icon of ${node.dataset.node}`,
+        box: part.getBoundingClientRect(),
+      })),
+    );
+    const shown = parts.filter(({ box }) => box.width > 0 && box.height > 0);
+    const outside = shown.filter(({ box }) => box.left < stage.left - 1 || box.right > stage.right + 1);
+    const covering = shown.flatMap((first) =>
+      shown
+        .filter(({ node, box }) => {
+          const width = Math.min(first.box.right, box.right) - Math.max(first.box.left, box.left);
+          const height = Math.min(first.box.bottom, box.bottom) - Math.max(first.box.top, box.top);
+          return first.node < node && width > 1 && height > 1;
+        })
+        .map(({ name }) => `${first.name} covers ${name}`),
+    );
+    return [...outside.map(({ name }) => `${name} sticks out`), ...covering];
+  },
 
   showLesson: (lesson: number, screen: number) =>
     useSession.setState({ view: 'lesson', place: { lesson, screen, isFromQuiz: false }, waitingQuiz: null }),

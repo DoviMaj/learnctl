@@ -118,3 +118,25 @@ export interface NodeState {
   tone?: 'good' | 'bad';
 }
 export type AnimationSet = Record<string, Animation>;
+
+export interface Section {
+  name: 'Easy' | 'Medium' | 'Hard';
+  summary: string;
+  levels: Level[];
+  /** The bigger quiz after this section. Never change or reuse an id. */
+  quizId?: number;
+}
+
+export interface Path {
+  name: string;
+  title: string;
+  /** What it is about. pathSummary() adds how it is built. */
+  about?: string;
+  sections: Section[];
+  /** One quiz on the whole path. Without it, every section ends with a bigger quiz. Never change or reuse an id. */
+  finalQuiz?: { id: number; name: string };
+  /** By the id of their level. */
+  projects: Record<number, Project>;
+  /** Names are shared by all paths, so each is used once. */
+  animations: AnimationSet;
+}

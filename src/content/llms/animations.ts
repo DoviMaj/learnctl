@@ -455,7 +455,7 @@ export const animations: AnimationSet = {
       {
         caption: 'Only the best five parts go to the LLM.',
         moves: [{ from: 'reranker', to: 'llm', label: '5 parts' }],
-        states: { llm: { text: 'right page', tone: 'good' } },
+        states: { llm: { text: 'found it', tone: 'good' } },
       },
     ],
   },

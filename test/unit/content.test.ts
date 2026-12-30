@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BIG_QUIZZES, LEVELS, animationByName, ANIMATION_NAMES, PATHS } from '../../src/content/index.ts';
+import {
+  ANIMATION_NAMES,
+  BIG_QUIZZES,
+  LEVELS,
+  PATHS,
+  animationByName,
+  levelById,
+  projectOfLevel,
+} from '../../src/content/index.ts';
 import { aboutBigQuiz, bigQuizLength, levelNumbers, pathSummary } from '../../src/content/course-text.ts';
 import type { Question } from '../../src/content/types.ts';
 import { blanksOf, openQuestion } from '../../src/quiz/question.ts';
@@ -21,9 +29,13 @@ const idOf = (name: string) => LEVELS.find((level) => level.name === name)?.id;
 
 test('levels and bigger quizzes keep the ids that people’s progress has', () => {
   assert.deepEqual([idOf('The basics'), idOf('Running it for real'), idOf('How LLMs work')], [0, 5, 9]);
+  const quizzes = BIG_QUIZZES.map(({ id, name }) => `${id} ${name}`);
+  for (const quiz of ['0 Easy', '1 Medium', '2 Hard', '3 Cybersecurity', '4 LLM'])
+    assert.ok(quizzes.includes(quiz), quiz);
+  // Progress remembers the chosen path by its place
   assert.deepEqual(
-    BIG_QUIZZES.map(({ id, name }) => `${id} ${name}`),
-    ['0 Easy', '1 Medium', '2 Hard', '3 Cybersecurity', '4 LLM'],
+    PATHS.slice(0, 3).map(({ name }) => name),
+    ['System design', 'Cybersecurity', 'LLMs'],
   );
 });
 
@@ -43,6 +55,17 @@ test('every named animation exists, only names its own nodes, and is used', () =
   }
   assert.deepEqual(
     ANIMATION_NAMES.filter((name) => !named.includes(name)),
+    [],
+  );
+});
+
+test('no path takes the name of an animation or the level of a project from another one', () => {
+  assert.deepEqual(repeated(PATHS.flatMap(({ animations }) => Object.keys(animations))), []);
+  for (const [path, { projects }] of PATHS.entries()) {
+    for (const level of Object.keys(projects)) assert.equal(levelById(Number(level)).path, path, `project ${level}`);
+  }
+  assert.deepEqual(
+    LEVELS.filter(({ id }) => !projectOfLevel(id)).map(({ name }) => name),
     [],
   );
 });

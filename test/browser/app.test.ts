@@ -198,6 +198,72 @@ test('an animation plays, waits and steps', async () => {
   assert.deepEqual(problems, []);
 });
 
+test('the voice leads the animation, and skips the steps that the captions say', async () => {
+  const { page, problems } = await openApp();
+  const { lesson, steps, captions } = await page.evaluate(() => {
+    const { LEVELS, animationByName } = window.inside.content;
+    const found = LEVELS.flatMap((level) => level.lessons).find((each) => each.stepsInAnimation?.length);
+    if (!found?.animation) throw new Error('No lesson has steps in its animation');
+    window.inside.showLesson(found.id, 1);
+    const { frames } = animationByName(found.animation);
+    return { lesson: found, steps: found.steps, captions: frames.map(({ caption }) => caption) };
+  });
+  await page.locator('.stage').waitFor();
+  const spoken = await page.evaluate(() => [true, false].map((isNarrated) => window.inside.spokenLines(isNarrated)));
+  const [withAnimation, alone] = spoken.map((lines) => lines.map(({ text }) => text));
+  const notInCaptions = steps.filter((_, index) => !lesson.stepsInAnimation?.includes(index));
+  assert.deepEqual(withAnimation, ['How it works', ...captions, ...notInCaptions]);
+  assert.deepEqual(alone, ['How it works', ...steps]);
+
+  await page.keyboard.press('l');
+  const [{ frame: firstFrame }] = spoken[0].filter(({ frame }) => frame !== undefined);
+  const firstLine = spoken[0].findIndex(({ frame }) => frame === firstFrame);
+  for (const [index, caption] of captions.entries()) {
+    await page.waitForFunction((line) => window.inside.currentLine() === line, firstLine + index);
+    assert.equal(await page.locator('.caption').textContent(), caption);
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('nothing in an animation covers something else on a small phone', async () => {
+  const { page } = await openApp({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
+  const animated = await page.evaluate(() =>
+    window.inside.content.LEVELS.flatMap((level) => level.lessons)
+      .filter(({ animation }) => animation)
+      .map(({ id, name }) => ({ id, name })),
+  );
+  const crowded: string[] = [];
+  for (const { id, name } of animated) {
+    await page.evaluate((lesson) => window.inside.showLesson(lesson, 1), id);
+    const step = page.getByRole('button', { name: 'Next step' });
+    while (await step.isEnabled()) await step.press('.');
+    // The results of a frame appear a moment after it
+    await page.waitForTimeout(180);
+    crowded.push(...(await page.evaluate(() => window.inside.crowdedNodes())).map((problem) => `${name}: ${problem}`));
+  }
+  assert.deepEqual(crowded, []);
+});
+
+test('a project is read, marked as done and still done after a reload', async () => {
+  const { page, problems } = await openApp();
+  const project = page
+    .locator('.path-levels')
+    .getByRole('button', { name: /^Build it/ })
+    .first();
+  assert.match((await project.textContent()) ?? '', /Open$/);
+  await project.click();
+  await page.locator('h3', { hasText: 'Step by step' }).waitFor();
+  await page.getByRole('button', { name: 'Mark as done' }).click();
+  await page.locator('.action-bar').getByText('Back to the path').click();
+  await page.reload();
+  assert.match((await project.textContent()) ?? '', /Done$/);
+  await project.click();
+  await page.getByRole('button', { name: 'Not done yet' }).click();
+  await page.locator('.action-bar').getByText('Back').click();
+  assert.match((await project.textContent()) ?? '', /Open$/);
+  assert.deepEqual(problems, []);
+});
+
 test('the menu of a phone opens a lesson and closes', async () => {
   const { page, problems } = await openApp({ viewport: { width: 390, height: 844 }, hasTouch: true });
   assert.equal(await page.locator('#sidebar').isVisible(), false);

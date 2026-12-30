@@ -59,7 +59,7 @@ button,
   stroke: var(--no);
 }
 .stage {
-  background: radial-gradient(90% 80% at 50% 40%, light-dark(#f8faff, #1c2742), var(--scene));
+  background: radial-gradient(90% 80% at 50% 40%, var(--scene-light), var(--scene));
 }
 .stage .flow {
   stroke: var(--c);
