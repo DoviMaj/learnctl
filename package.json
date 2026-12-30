@@ -1,0 +1,22 @@
+{
+  "name": "learnctl",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "online": "node --env-file=.env.local tools/online.mjs",
+    "migrate": "node --env-file=.env.local tools/migrate.mjs",
+    "coverage": "node tools/coverage.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "version": "1.0.0",
+  "description": "Short lessons and quizzes for developers, read aloud",
+  "license": "MIT"
+}

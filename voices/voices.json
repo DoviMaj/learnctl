@@ -1,0 +1,8 @@
+[
+  { "id": "af_heart", "name": "Heart", "about": "Woman, American. Warm and calm." },
+  { "id": "af_bella", "name": "Bella", "about": "Woman, American. Lively and bright." },
+  { "id": "bf_emma", "name": "Emma", "about": "Woman, British. Clear and even." },
+  { "id": "am_michael", "name": "Michael", "about": "Man, American. Relaxed." },
+  { "id": "am_fenrir", "name": "Fenrir", "about": "Man, American. Strong and direct." },
+  { "id": "bm_george", "name": "George", "about": "Man, British. Deep and steady." }
+]

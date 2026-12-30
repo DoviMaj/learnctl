@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+.cache/
+.DS_Store
+# About 60 MB per voice, and tools/record.py makes them again
+voices/*/
+dist/
+.wrangler/
+__pycache__/
+.dev.vars
+.vercel
+.env*

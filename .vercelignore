@@ -1,0 +1,9 @@
+.cache
+.venv
+.git
+.env.local
+.vercel
+dist
+node_modules
+test
+*.log
