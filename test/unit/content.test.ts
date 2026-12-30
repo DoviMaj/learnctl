@@ -39,6 +39,22 @@ test('levels and bigger quizzes keep the ids that people’s progress has', () =
   );
 });
 
+test('system design levels go from Easy to Hard, and are numbered in that order', () => {
+  const levels = LEVELS.filter(({ path }) => path === 0).map(
+    ({ number, id, section }) => `${number}: ${id} ${section}`,
+  );
+  const [easy, medium, hard] = [
+    [0, 1],
+    [2, 3, 16],
+    [4, 5, 17, 18],
+  ];
+  const sections = [easy.map((id) => `${id} Easy`), medium.map((id) => `${id} Medium`), hard.map((id) => `${id} Hard`)];
+  assert.deepEqual(
+    levels,
+    sections.flat().map((level, index) => `${index + 1}: ${level}`),
+  );
+});
+
 test('every level has five lessons, and every lesson enough questions for its quiz', () => {
   for (const { name, lessons: inLevel } of LEVELS) assert.equal(inLevel.length, 5, name);
   for (const { name, questions: about } of lessons) assert.ok(about.length >= 2, `${name} has ${about.length}`);
@@ -100,9 +116,10 @@ test('texts have no HTML and no marks left open', () => {
 
 test('the texts about a quiz follow the number of lessons', () => {
   const quiz = { id: 99, name: 'Test', path: 1, isFinal: true, levels: LEVELS.slice(0, 5) };
-  assert.equal(bigQuizLength(quiz).questionCount, 20);
+  assert.equal(bigQuizLength(quiz), 20);
   assert.match(aboutBigQuiz(quiz), /^20 questions from 25 lessons, .* about 10 minutes/);
-  assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 3) }), /^15 questions, one for each lesson/);
+  assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 3) }), /^20 questions, at least one for each lesson/);
+  assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 4) }), /^20 questions, one for each lesson/);
   assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 2) }), /^20 questions, two for each lesson/);
   assert.equal(levelNumbers({ ...quiz, levels: LEVELS.slice(0, 3) }), 'Levels 1, 2 and 3');
   for (const path of PATHS.keys()) assert.match(pathSummary(path), /^[A-Z].*\.$/);

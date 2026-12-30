@@ -50,11 +50,13 @@ function questionsFor(about: QuizKind, progress: Progress): string[] {
       return fromEach(levelById(about.id).lessons, QUESTIONS_PER_LESSON);
     case 'big': {
       const quiz = bigQuizById(about.id);
-      const { questionsPerLesson, questionCount } = bigQuizLength(quiz);
-      const questions = fromEach(lessonsOfQuiz(quiz), questionsPerLesson);
-      return questions.length > questionCount
-        ? shuffle(leastSeenFirst(questions, progress).slice(0, questionCount))
-        : questions;
+      // The lessons asked about least come first. Every lesson gets its first question before any gets a second one.
+      const timesAsked = (lesson: Lesson) =>
+        questionIds(lesson).reduce((sum, id) => sum + (progress.timesSeen[id] ?? 0), 0);
+      const lessons = shuffle(lessonsOfQuiz(quiz)).toSorted((first, second) => timesAsked(first) - timesAsked(second));
+      const ofLessons = lessons.map((lesson) => leastSeenFirst(questionIds(lesson), progress));
+      const inTurn = [...ofLessons.map(([first]) => first), ...ofLessons.map(([, second]) => second)];
+      return shuffle(inTurn.slice(0, bigQuizLength(quiz)));
     }
     case 'review':
       return shuffle(missedInPath(progress)).slice(0, REVIEW_LENGTH);

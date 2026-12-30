@@ -110,11 +110,34 @@ test('a level quiz has two questions for each lesson, and starts with what was s
   assert.ok(seen.every((id) => !quiz.questions.includes(id)));
 });
 
-test('a bigger quiz asks about different lessons and has at most 20 questions', () => {
-  for (const { id } of BIG_QUIZZES) {
-    const { questions: asked } = newQuiz({ kind: 'big', id }, EMPTY_PROGRESS);
-    assert.ok(asked.length >= 10 && asked.length <= 20);
+test('a bigger quiz has 20 different questions and leaves no lesson out if there is room', () => {
+  for (const quiz of BIG_QUIZZES) {
+    const { questions: asked } = newQuiz({ kind: 'big', id: quiz.id }, EMPTY_PROGRESS);
+    assert.equal(asked.length, 20, quiz.name);
     assert.equal(new Set(asked).size, asked.length);
+    const askedLessons = asked.map((id) => lessonOfQuestion(id).id);
+    const lessonCount = quiz.levels.flatMap(({ lessons }) => lessons).length;
+    assert.equal(new Set(askedLessons).size, Math.min(lessonCount, 20), quiz.name);
+    for (const id of askedLessons) assert.ok(askedLessons.filter((other) => other === id).length <= 2);
+  }
+});
+
+test('over several bigger quizzes, every lesson gets its turn', () => {
+  for (const quiz of BIG_QUIZZES) {
+    const lessons = quiz.levels.flatMap((level) => level.lessons);
+    const timesAsked = new Map(lessons.map(({ id }) => [id, 0]));
+    let progress = EMPTY_PROGRESS;
+    for (let round = 0; round < 6; round++) {
+      const timesSeen = { ...progress.timesSeen };
+      for (const question of newQuiz({ kind: 'big', id: quiz.id }, progress).questions) {
+        const lesson = lessonOfQuestion(question).id;
+        timesSeen[question] = (timesSeen[question] ?? 0) + 1;
+        timesAsked.set(lesson, (timesAsked.get(lesson) ?? 0) + 1);
+      }
+      progress = { ...progress, timesSeen };
+    }
+    const counts = [...timesAsked.values()];
+    assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, `${quiz.name}: ${counts.join(' ')}`);
   }
 });
 

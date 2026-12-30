@@ -3,22 +3,25 @@ import { levelsOfPath, PATHS, type BigQuiz } from './index.ts';
 import type { Project } from './types.ts';
 
 const MAX_BIG_QUIZ_LENGTH = 20;
+const MAX_PER_LESSON = 2;
 const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 export const lessonsOfQuiz = (quiz: BigQuiz) => quiz.levels.flatMap((level) => level.lessons);
 
-/** Two questions for each lesson if that fits, else one. With more lessons than questions, some lessons are left out. */
-export function bigQuizLength(quiz: BigQuiz) {
-  const lessonCount = lessonsOfQuiz(quiz).length;
-  const questionsPerLesson = lessonCount * 2 <= MAX_BIG_QUIZ_LENGTH ? 2 : 1;
-  return { questionsPerLesson, questionCount: Math.min(MAX_BIG_QUIZ_LENGTH, lessonCount * questionsPerLesson) };
-}
+/**
+ * Doesn't get shorter when a level is added, so a saved "best 18" never stands next to "of 15". With more lessons than
+ * questions, some lessons are left out.
+ */
+export const bigQuizLength = (quiz: BigQuiz) =>
+  Math.min(MAX_BIG_QUIZ_LENGTH, lessonsOfQuiz(quiz).length * MAX_PER_LESSON);
 
 function shareOfQuestions(quiz: BigQuiz) {
-  const { questionsPerLesson, questionCount } = bigQuizLength(quiz);
+  const questionCount = bigQuizLength(quiz);
   const lessonCount = lessonsOfQuiz(quiz).length;
   if (lessonCount > questionCount) return `${questionCount} questions from ${lessonCount} lessons`;
-  return `${questionCount} questions, ${questionsPerLesson === 1 ? 'one' : 'two'} for each lesson`;
+  if (lessonCount === questionCount) return `${questionCount} questions, one for each lesson`;
+  if (lessonCount * MAX_PER_LESSON === questionCount) return `${questionCount} questions, two for each lesson`;
+  return `${questionCount} questions, at least one for each lesson`;
 }
 
 /** "Levels 1, 2 and 3" */
@@ -33,7 +36,7 @@ export const quizTitle = (quiz: BigQuiz) =>
   quiz.isFinal ? `Final quiz: the whole ${PATHS[quiz.path].title}` : `${quiz.name} quiz: everything in ${quiz.name}`;
 
 export const aboutBigQuiz = (quiz: BigQuiz) =>
-  `${shareOfQuestions(quiz)}, in mixed order. It starts with questions you’ve seen least. It takes about ${Math.ceil(bigQuizLength(quiz).questionCount / 2)} minutes, and you can leave and come back.`;
+  `${shareOfQuestions(quiz)}, in mixed order. It starts with questions you’ve seen least. It takes about ${Math.ceil(bigQuizLength(quiz) / 2)} minutes, and you can leave and come back.`;
 
 export const shortAboutBigQuiz = (quiz: BigQuiz) =>
   quiz.isFinal ? shareOfQuestions(quiz) : `${shareOfQuestions(quiz)} in ${levelNumbers(quiz).toLowerCase()}`;

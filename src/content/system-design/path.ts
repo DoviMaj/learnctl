@@ -24,13 +24,13 @@ export const path: Path = {
     {
       name: 'Medium',
       summary: 'The tools that answer most interview questions.',
-      levels: [correctAndSafe, liveFastAndShared],
+      levels: [correctAndSafe, liveFastAndShared, everydayChoices],
       quizId: 1,
     },
     {
       name: 'Hard',
       summary: 'Depth, for when the rest feels comfortable.',
-      levels: [acrossManySystems, runningItForReal, everydayChoices, deeperIntoData, stayingReliable],
+      levels: [acrossManySystems, runningItForReal, deeperIntoData, stayingReliable],
       quizId: 2,
     },
   ],

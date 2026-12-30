@@ -71,7 +71,7 @@ const FIXED = [
 ];
 
 /** The longest review and the mixed test. The other quizzes are as long as the content makes them. */
-const QUIZ_LENGTHS = [REVIEW_LENGTH, MIXED_LENGTH, ...BIG_QUIZZES.map((quiz) => bigQuizLength(quiz).questionCount)];
+const QUIZ_LENGTHS = [REVIEW_LENGTH, MIXED_LENGTH, ...BIG_QUIZZES.map((quiz) => bigQuizLength(quiz))];
 /** A review has as many questions as were missed. */
 const resultLengths = () =>
   new Set([...Array.from({ length: REVIEW_LENGTH }, (_, index) => index + 1), ...QUIZ_LENGTHS]);

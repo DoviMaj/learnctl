@@ -105,7 +105,7 @@ function BigQuizLink({ id }: { id: number }) {
       {...markCurrent(current === `big ${id}`)}
     >
       <span>{quiz.isFinal ? 'Final' : quiz.name} quiz</span>
-      <em>{score && `${score.best}/${bigQuizLength(quiz).questionCount}`}</em>
+      <em>{score && `${score.best}/${bigQuizLength(quiz)}`}</em>
     </button>
   );
 }

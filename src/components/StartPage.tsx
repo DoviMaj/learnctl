@@ -146,7 +146,7 @@ function BigQuizCard({ quiz, next }: { quiz: BigQuiz; next: NextStep }) {
           <b>{quizTitle(quiz)}</b>
           <small>{shortAboutBigQuiz(quiz)}</small>
         </span>
-        <em>{score ? `Best ${score.best} of ${bigQuizLength(quiz).questionCount}` : isReady ? 'Ready' : 'Take it'}</em>
+        <em>{score ? `Best ${score.best} of ${bigQuizLength(quiz)}` : isReady ? 'Ready' : 'Take it'}</em>
       </button>
     </div>
   );
