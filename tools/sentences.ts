@@ -11,7 +11,7 @@ import {
 } from '../src/content/index.ts';
 import { aboutBigQuiz, bigQuizLength, hoursText, quizTitle } from '../src/content/course-text.ts';
 import { plainText } from '../src/content/plain-text.ts';
-import type { Lesson, Question } from '../src/content/types.ts';
+import type { Guess, Lesson, Question } from '../src/content/types.ts';
 import { blanksOf, filledSentence, openQuestion, textAroundBlanks, TYPE_NAMES } from '../src/quiz/question.ts';
 import { MIXED_LENGTH, REVIEW_LENGTH } from '../src/quiz/quiz.ts';
 import { keyOf, spokenText } from '../src/voice/speech-text.ts';
@@ -32,6 +32,13 @@ const FIXED = [
   'Avoid it',
   'What it costs',
   'Say it in the interview',
+  'In your code',
+  'Look out for it',
+  'Don’t worry about it',
+  'What goes wrong',
+  'Why it matters',
+  'Take a guess',
+  'The answer',
   'What you build',
   'What you need',
   'Time',
@@ -125,6 +132,8 @@ const projectSentences = () =>
     return [title, goal, needs, hoursText(project), ...steps, doneWhen];
   });
 
+const guessSentences = (guess?: Guess) => (guess ? [guess.question, guess.right, ...guess.wrong, guess.why] : []);
+
 const lessonSentences = (lesson: Lesson) => [
   lesson.summary,
   lesson.example,
@@ -132,7 +141,9 @@ const lessonSentences = (lesson: Lesson) => [
   lesson.avoidWhen,
   lesson.cost,
   ...lesson.steps,
-  lesson.interviewLine,
+  lesson.interviewLine ?? lesson.whyItMatters ?? '',
+  ...guessSentences(lesson.opening),
+  ...guessSentences(lesson.whatNext),
   ...lesson.questions.flatMap(questionSentences),
   ...captionsOfLesson(lesson),
 ];

@@ -26,7 +26,10 @@ const inside = {
   },
   /** What the voice says on this screen, with or without leading the animation. */
   spokenLines: (isNarrated: boolean) =>
-    linesOnScreen({ isNarrated }).map(({ parts, frame }) => ({ text: parts.join(' '), frame: frame?.index })),
+    linesOnScreen({ isNarrated }).map(({ parts, narrated }) => ({
+      text: parts.join(' '),
+      frame: narrated?.line.frame,
+    })),
   hasClip: (part: string) => clipOf(part) !== undefined,
 
   /** Boxes and texts of the animation that cover each other or stick out of the stage. */

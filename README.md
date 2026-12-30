@@ -90,6 +90,10 @@ npm run test:browser   # the app and sign-in, in your Chrome without a window
 npm run test:voices    # that every sentence is recorded
 ```
 
+To look at new animations before their lessons exist, add them to `tools/animation-preview/preview.tsx` and run
+`npx vite --config tools/animation-preview/vite.config.ts`. Then open
+http://localhost:5191/tools/animation-preview/.
+
 ### Add a lesson or a path
 
 - **A lesson or a level:** write it like the others in `src/content/<path>/`, and name a new level in that folder's

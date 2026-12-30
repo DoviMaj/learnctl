@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { animationByName } from '../content/index.ts';
 import type { Question } from '../content/types.ts';
 import { answerGiven, filledSentence, headingOf, type OpenQuestion } from '../quiz/question.ts';
 import type { Quiz } from '../quiz/quiz.ts';
@@ -126,7 +127,7 @@ export function Explanation({ quiz, open }: { quiz: Quiz; open: OpenQuestion }) 
         <div className="watch">
           <h3>Watch it</h3>
           {question.animationNote && <p>{question.animationNote}</p>}
-          <AnimationPlayer name={question.animation} />
+          <AnimationPlayer animation={animationByName(question.animation)} />
         </div>
       )}
       <Deeper paragraphs={question.deeper} isSpoken />

@@ -1,0 +1,21 @@
+.preview {
+  max-width: 720px;
+  margin: auto;
+  padding: 24px 18px 120px;
+}
+.preview.is-phone {
+  max-width: 396px;
+}
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+}
+.preview section {
+  margin-top: 40px;
+}
+.preview section > p {
+  margin-top: 6px;
+  color: var(--mute);
+}

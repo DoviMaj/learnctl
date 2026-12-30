@@ -155,10 +155,11 @@ function BigQuizCard({ quiz, next }: { quiz: BigQuiz; next: NextStep }) {
 function PathLevels({ next }: { next: NextStep }) {
   const path = useProgress((progress) => progress.path);
   const levels = levelsOfPath(path);
+  const { sections, moreToCome } = PATHS[path];
   const finalQuiz = BIG_QUIZZES.find((quiz) => quiz.path === path && quiz.isFinal);
   return (
     <div className="path-levels">
-      {PATHS[path].sections.map((section) => {
+      {sections.map((section) => {
         const inSection = levels.filter((level) => level.section === section.name);
         return (
           <section key={section.name}>
@@ -171,6 +172,12 @@ function PathLevels({ next }: { next: NextStep }) {
           </section>
         );
       })}
+      {moreToCome && (
+        <section>
+          <h2>More to come</h2>
+          <p>{moreToCome}</p>
+        </section>
+      )}
       {finalQuiz && (
         <section>
           <h2>All together</h2>
@@ -229,7 +236,7 @@ export function StartPage() {
             <p>
               {next
                 ? pathSummary(progress.path)
-                : 'You’ve finished every level. Retake a quiz for new questions, or try the mixed test.'}
+                : `You’ve finished every level${path.moreToCome ? ' so far' : ''}. Retake a quiz for new questions, or try the mixed test.`}
             </p>
           </div>
           <div className="start-actions">

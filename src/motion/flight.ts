@@ -1,7 +1,8 @@
 // Sends one label from node to node in an animation: the packet, the line that lights up, and the ring on arrival.
 import { lookOf } from '../components/icons.ts';
-import type { Animation, AnimationMove } from '../content/types.ts';
+import type { Animation, AnimationMove, StagePlace } from '../content/types.ts';
 import { animate, SOFT_LANDING } from './motion.ts';
+import { centreOf, readPlace } from './stage.ts';
 
 const GLIDE = 'cubic-bezier(.55,.06,.2,1)';
 const FLIGHT_MS = 1020;
@@ -10,9 +11,9 @@ const ARRIVAL_MS = 880;
 /** A lost message falls before it arrives. */
 const LOST_AT = 0.55;
 
+const CELL_COLOR = 'var(--blue)';
+
 export const lineName = (first: string, second: string) => [first, second].toSorted().join('>');
-/** Nodes have a name under them, so they stand a little higher than their place says. */
-export const nodeTop = (y: number) => y * 0.91 - 2.5;
 
 const pulse = (scale: number) => [
   { transform: 'scale(1)' },
@@ -20,8 +21,9 @@ const pulse = (scale: number) => [
   { transform: 'scale(1)' },
 ];
 
-function iconOf(stage: HTMLElement, node: string) {
-  return stage.querySelector(`[data-node="${node}"] .icon-tile`);
+/** What a label leaves from or arrives at: the icon of a node, a cell or a row. */
+function boxOf(stage: HTMLElement, place: StagePlace) {
+  return stage.querySelector(`[data-node="${place}"] .icon-tile, [data-cell="${place}"], [data-row="${place}"]`);
 }
 
 const placeOf = (left: number, top: number, scale: number) =>
@@ -60,12 +62,13 @@ function lightLine(line: SVGLineElement, isBackwards: boolean, share: number, is
   line.animate(lit, timing).onfinish = () => line.animate(fading, { duration: 450, easing: 'ease-out' });
 }
 
-function arrive(icon: Element | null) {
-  if (!icon) return;
+function arrive(box: Element | null) {
+  if (!box) return;
   const ring = document.createElement('em');
   ring.className = 'ring';
-  icon.append(ring);
-  animate(icon, pulse(1.13), 520);
+  box.append(ring);
+  // A row is moved to its place with a transform, so only the others can pulse
+  if (!box.matches('.cell-row')) animate(box, pulse(1.13), 520);
   const spread = [
     { transform: 'scale(1)', opacity: 0.7 },
     { transform: 'scale(1.7)', opacity: 0 },
@@ -74,22 +77,23 @@ function arrive(icon: Element | null) {
 }
 
 /** Returns the timer of the arrival, so the caller can stop it. */
-export function sendMove(stage: HTMLElement, { nodes }: Animation, move: AnimationMove): number | undefined {
-  const from = nodes[move.from];
-  const to = nodes[move.to];
+export function sendMove(stage: HTMLElement, animation: Animation, move: AnimationMove): number | undefined {
+  const from = centreOf(animation, move.from);
+  const to = centreOf(animation, move.to);
   const isLost = move.isLost ?? false;
   const share = isLost ? LOST_AT : 1;
-  const color = isLost ? 'var(--no)' : lookOf(from.label).color;
+  const sender = animation.nodes[readPlace(move.from).name];
+  const color = isLost ? 'var(--no)' : sender ? lookOf(sender.label).color : CELL_COLOR;
 
   const packet = document.createElement('i');
   packet.className = 'packet';
   packet.textContent = move.label;
   packet.style.left = `${from.x}%`;
-  packet.style.top = `${nodeTop(from.y)}%`;
+  packet.style.top = `${from.y}%`;
   packet.style.setProperty('--c', color);
   stage.append(packet);
   const x = ((to.x - from.x) / 100) * stage.clientWidth * share;
-  const y = ((nodeTop(to.y) - nodeTop(from.y)) / 100) * stage.clientHeight * share;
+  const y = ((to.y - from.y) / 100) * stage.clientHeight * share;
   flyPacket(packet, x, y, isLost);
 
   const name = lineName(move.from, move.to);
@@ -98,8 +102,8 @@ export function sendMove(stage: HTMLElement, { nodes }: Animation, move: Animati
     line.style.setProperty('--c', color);
     lightLine(line, name !== `${move.from}>${move.to}`, share, isLost);
   }
-  animate(iconOf(stage, move.from), pulse(0.92), 340);
-  return isLost ? undefined : window.setTimeout(() => arrive(iconOf(stage, move.to)), ARRIVAL_MS);
+  if (sender) animate(boxOf(stage, move.from), pulse(0.92), 340);
+  return isLost ? undefined : window.setTimeout(() => arrive(boxOf(stage, move.to)), ARRIVAL_MS);
 }
 
 export function clearStage(stage: HTMLElement) {

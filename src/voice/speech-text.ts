@@ -20,9 +20,19 @@ const sayCode = (text: string) =>
     .replace(/\bASC\b/g, 'ascending')
     .replace(/(^| )<(?= |$)/g, '$1less than');
 
+const sayDigits = (digits: string) => [...digits].join(' ');
+
+// Computer science: bits are read one by one, and O(1) is "O of 1"
+const sayMath = (text: string) =>
+  text
+    .replace(/\b[01]{4}(?: [01]{4})+\b/g, (bits) => sayDigits(bits.replaceAll(' ', '')))
+    .replace(/\bO\(([^)]+)\)/g, 'O of $1')
+    .replace(/n²/g, 'n squared')
+    .replace(/\bU\+([0-9A-F]{4,6})\b/g, (_, number: string) => `U plus ${sayDigits(number)}`);
+
 /** The sentence as it should be said. */
 export function spokenText(text: string) {
-  const spoken = sayCode(text)
+  const spoken = sayMath(sayCode(text))
     .replace(/pub\/sub/gi, 'pub sub')
     .replace(/\bN ?\+ ?1\b/gi, 'N plus one')
     .replace(/_{2,}/g, 'blank')

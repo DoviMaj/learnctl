@@ -1,38 +1,72 @@
 import type { ReactNode } from 'react';
-import { lessonById, levelOfLesson } from '../content/index.ts';
-import type { Lesson } from '../content/types.ts';
+import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
+import type { Guess, Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
 import { unreadLessons } from '../progress/status.ts';
 import {
   LAST_LESSON_SCREEN,
+  answerGuess,
   isEndOfLevel,
+  isOpeningAsked,
   lessonAfter,
   moveInLesson,
   openLesson,
+  openingKey,
   resumeQuiz,
+  skipOpening,
+  useSession,
   type LessonPlace,
 } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
 import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { Diagram } from './Diagram.tsx';
+import { GuessAnswer, GuessOptions } from './Guess.tsx';
 import { Part } from './Part.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 
 const Title = ({ text }: { text: string }) => <h2 ref={speaks(text)}>{text}</h2>;
 
-const InShort = ({ lesson }: { lesson: Lesson }) => (
-  <>
-    <Title text={lesson.name} />
-    <Part title="In short" text={lesson.summary} />
-    <Part title="An everyday example" text={lesson.example} />
-  </>
-);
+function OpeningQuestion({ lesson, opening }: { lesson: Lesson; opening: Guess }) {
+  return (
+    <>
+      <Title text={lesson.name} />
+      <Part title="Take a guess" text={opening.question} />
+      <GuessOptions guess={opening} onAnswer={(answer) => answerGuess(openingKey(lesson.id), opening, answer)} />
+    </>
+  );
+}
+
+function InShort({ lesson }: { lesson: Lesson }) {
+  const isAsked = useSession((session) => isOpeningAsked(session));
+  const answer = useSession(({ guesses }) => guesses[openingKey(lesson.id)]);
+  const { name, opening, summary, example } = lesson;
+  if (opening && isAsked) return <OpeningQuestion lesson={lesson} opening={opening} />;
+  const isAnswered = opening !== undefined && answer !== undefined;
+  return (
+    <>
+      {/* The voice said the name with the question */}
+      <h2 ref={isAnswered ? undefined : speaks(name)}>{name}</h2>
+      {isAnswered && (
+        <>
+          <p className="text">{opening.question}</p>
+          <GuessAnswer guess={opening} answer={answer} />
+        </>
+      )}
+      <Part title="In short" text={summary} />
+      <Part title="An everyday example" text={example} />
+    </>
+  );
+}
 
 const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   <>
     <Title text="How it works" />
-    {lesson.animation ? <AnimationPlayer name={lesson.animation} /> : <Diagram text={lesson.diagram} />}
+    {lesson.animation ? (
+      <AnimationPlayer animation={animationByName(lesson.animation)} lesson={lesson} />
+    ) : (
+      <Diagram text={lesson.diagram} />
+    )}
     <ol className="steps">
       {lesson.steps.map((step, index) => (
         <li key={step} ref={lesson.stepsInAnimation?.includes(index) ? speaksWithoutNarration(step) : speaks(step)}>
@@ -43,14 +77,43 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   </>
 );
 
-const WhenToUseIt = ({ lesson }: { lesson: Lesson }) => (
-  <>
-    <Title text="When to use it" />
-    <Part title="Use it" text={lesson.useWhen} />
-    <Part title="Avoid it" text={lesson.avoidWhen} />
-    <Part title="What it costs" text={lesson.cost} />
-  </>
-);
+const HEADINGS_FOR_A_TOOL = {
+  title: 'When to use it',
+  good: 'Use it',
+  bad: 'Avoid it',
+  cost: 'What it costs',
+};
+/** Nobody chooses to use negative numbers or a stack. */
+const HEADINGS_FOR_AN_IDEA = {
+  title: 'In your code',
+  good: 'Look out for it',
+  bad: 'Don’t worry about it',
+  cost: 'What goes wrong',
+};
+
+function WhenToUseIt({ lesson }: { lesson: Lesson }) {
+  const headings = lesson.whyItMatters ? HEADINGS_FOR_AN_IDEA : HEADINGS_FOR_A_TOOL;
+  return (
+    <>
+      <Title text={headings.title} />
+      <Part title={headings.good} text={lesson.useWhen} />
+      <Part title={headings.bad} text={lesson.avoidWhen} />
+      <Part title={headings.cost} text={lesson.cost} />
+    </>
+  );
+}
+
+function LastWords({ lesson: { name, interviewLine, whyItMatters } }: { lesson: Lesson }) {
+  return (
+    <>
+      <Title text={whyItMatters ? 'Why it matters' : 'Say it in the interview'} />
+      <div className="interview-line" ref={speaks(whyItMatters ?? interviewLine ?? '')}>
+        <small>{name}</small>
+        {whyItMatters ?? `“${interviewLine}”`}
+      </div>
+    </>
+  );
+}
 
 function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
   const names = lessons.map(({ name }) => name);
@@ -79,7 +142,7 @@ function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
 
 const ABOUT_LEVEL_QUIZ = 'The quiz has 10 questions on the five lessons you just read. It takes about 5 minutes.';
 
-function SayIt({ lesson }: { lesson: Lesson }) {
+function TheEnd({ lesson }: { lesson: Lesson }) {
   const progress = useProgress();
   const level = levelOfLesson(lesson.id);
   const unread = unreadLessons(progress, level);
@@ -87,10 +150,7 @@ function SayIt({ lesson }: { lesson: Lesson }) {
   const ending = `You’ve reached the end of level ${level.number}`;
   return (
     <>
-      <Title text="Say it in the interview" />
-      <div className="interview-line" ref={speaks(lesson.interviewLine)}>
-        <small>{lesson.name}</small>“{lesson.interviewLine}”
-      </div>
+      <LastWords lesson={lesson} />
       {isEndOfLevel(level, lesson.id) ? (
         <>
           <h3 ref={speaks(ending)}>{ending}</h3>
@@ -111,7 +171,7 @@ function SayIt({ lesson }: { lesson: Lesson }) {
   );
 }
 
-const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, SayIt];
+const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, TheEnd];
 
 export function LessonScreen({ place }: { place: LessonPlace }) {
   const lesson = lessonById(place.lesson);
@@ -119,8 +179,11 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
   const number = level.lessons.findIndex(({ id }) => id === lesson.id) + 1;
   const isLast = place.screen === LAST_LESSON_SCREEN;
   const Screen = SCREENS[place.screen];
+  const isAsked = useSession((session) => isOpeningAsked(session));
   const nextLabel = !isLast
-    ? 'Next'
+    ? isAsked
+      ? 'Skip the question'
+      : 'Next'
     : isEndOfLevel(level, lesson.id)
       ? `Take the level ${level.number} quiz`
       : 'Next lesson';
@@ -163,7 +226,7 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
             <button
               className="button-main"
               type="button"
-              onClick={() => moveInLesson(1)}
+              onClick={() => (isAsked ? skipOpening() : moveInLesson(1))}
               {...shortcut('Enter', 'ArrowRight')}
             >
               {nextLabel}

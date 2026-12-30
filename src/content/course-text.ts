@@ -42,10 +42,13 @@ export const shortAboutBigQuiz = (quiz: BigQuiz) =>
   quiz.isFinal ? shareOfQuestions(quiz) : `${shareOfQuestions(quiz)} in ${levelNumbers(quiz).toLowerCase()}`;
 
 export function pathSummary(path: number) {
-  const { about, finalQuiz, sections } = PATHS[path];
+  const { about, finalQuiz, moreToCome, sections } = PATHS[path];
   const levelCount = levelsOfPath(path).length;
   const count = COUNT_WORDS[levelCount] ?? String(levelCount);
   if (finalQuiz) return `${about} ${count} levels with five lessons and a quiz each, then one quiz on everything.`;
+  if (moreToCome) {
+    return `${about} ${count} levels so far, with five lessons and a quiz each. More levels are on the way.`;
+  }
   const names = sections.map(({ name }) => name);
   return `${count} short levels. Read five lessons, then take one quiz on them. ${names.slice(0, -1).join(', ')} and ${names.at(-1)} each end with a bigger quiz.`;
 }
