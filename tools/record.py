@@ -150,7 +150,7 @@ def main():
     unknown = set(options.voices) - set(known)
     if unknown:
         parser.error(f"not in voices/voices.json: {', '.join(unknown)}")
-    listed = subprocess.run(["node", ROOT / "tools" / "sentences.mjs"], capture_output=True, check=True, text=True)
+    listed = subprocess.run(["node", ROOT / "tools" / "sentences.ts"], capture_output=True, check=True, text=True)
     sentences = json.loads(listed.stdout)[: options.limit]
     model = KModel(repo_id=MODEL).to(options.device).eval()
     failed = [line for voice_id in options.voices or known for line in record(Voice(voice_id, model), sentences)]

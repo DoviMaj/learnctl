@@ -24,7 +24,11 @@ let browser;
 before(async () => {
   server = spawn('node', ['tools/serve.mjs'], { cwd: root, env: { ...process.env, PORT } });
   await new Promise((resolve) => server.stdout.once('data', resolve));
-  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true, args: ['--mute-audio'] });
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL ?? 'chrome',
+    headless: true,
+    args: ['--mute-audio'],
+  });
 });
 
 after(async () => {
@@ -48,7 +52,8 @@ async function openApp(options = {}, prepare = () => {}) {
   return { page, errors };
 }
 
-const readingAt = (page, index) => page.waitForFunction((line) => window.inside.reading() && window.inside.at() >= line, index);
+const readingAt = (page, index) =>
+  page.waitForFunction((line) => window.inside.reading() && window.inside.at() >= line, index);
 
 test('the app is called learnctl and keeps system design as a path', async () => {
   const { page, errors } = await openApp();

@@ -1,4 +1,7 @@
-// Everything under /api: sign-in, and each person's progress. The page works without it: see "account" in index.html.
+// Everything under /api: sign-in, and each person's progress. The app works without it: see src/progress/account.ts.
+import { timingSafeEqual } from 'node:crypto';
+import type { Workos } from './workos.ts';
+
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const SIGN_IN_LIFE_MS = 30 * MINUTE_MS;
@@ -9,48 +12,61 @@ const MAX_BODY_LENGTH = 200_000;
 const SESSION_COOKIE = '__Host-session';
 const STATE_COOKIE = '__Host-sign-in';
 
+/** A row as the database gives it. The queries below say which columns it has. */
+// oxlint-disable-next-line typescript/no-explicit-any
+export type Row = Record<string, any>;
+type Query = (text: string, values: unknown[]) => Promise<Row[]>;
+
 class ApiError extends Error {
-  constructor(status, code) {
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string) {
     super(code);
     this.status = status;
     this.code = code;
   }
 }
 
-function answer(body, status, headers, cookies) {
+function answer(body: string | null, status: number, headers: Record<string, string>, cookies: string[]) {
   const all = new Headers({ 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers });
   for (const cookie of cookies) all.append('set-cookie', cookie);
   return new Response(body, { status, headers: all });
 }
-const json = (body, { status = 200, cookies = [] } = {}) =>
+const json = (body: unknown, { status = 200, cookies = [] }: { status?: number; cookies?: string[] } = {}) =>
   answer(JSON.stringify(body), status, { 'content-type': 'application/json' }, cookies);
-const redirect = (location, cookies = []) => answer(null, 302, { location }, cookies);
+const redirect = (location: string, cookies: string[] = []) => answer(null, 302, { location }, cookies);
 
-const setCookie = (name, value, lifeMs) =>
+const setCookie = (name: string, value: string, lifeMs: number) =>
   `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(lifeMs / 1000)}`;
 
-function readCookie(request, name) {
+function readCookie(request: Request, name: string) {
   const cookies = (request.headers.get('cookie') ?? '').split(/;\s*/);
   return cookies.find((cookie) => cookie.startsWith(`${name}=`))?.slice(name.length + 1);
 }
 
-const toHex = (bytes) => Buffer.from(bytes).toString('hex');
+const toHex = (bytes: ArrayBuffer | Uint8Array<ArrayBuffer>) => Buffer.from(bytes as ArrayBuffer).toString('hex');
 const newToken = () => toHex(crypto.getRandomValues(new Uint8Array(32)));
-const hashOf = async (text) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+const hashOf = async (text: string) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 
-async function readBody(request) {
+async function readBody(request: Request): Promise<Record<string, unknown>> {
   const text = await request.text();
   if (text.length > MAX_BODY_LENGTH) throw new ApiError(413, 'too-big');
   try {
     const body = JSON.parse(text);
     if (body && typeof body === 'object') return body;
-  } catch {}
+  } catch {
+    // Not JSON
+  }
   throw new ApiError(400, 'bad-request');
 }
 
-/** query(text, values) gives the rows; workos is server/workos.mjs. */
-export function createApi({ query, workos }) {
-  async function readSession(request, now) {
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const isSame = (first: string, second: string) =>
+  first.length === second.length && timingSafeEqual(Buffer.from(first), Buffer.from(second));
+
+export function createApi({ query, workos }: { query: Query; workos: Workos }) {
+  async function readSession(request: Request, now: number) {
     const token = readCookie(request, SESSION_COOKIE);
     if (!token) throw new ApiError(401, 'signed-out');
     const tokenHash = await hashOf(token);
@@ -63,12 +79,14 @@ export function createApi({ query, workos }) {
     return { token, tokenHash, account };
   }
 
-  const routes = {
+  const routes: Record<string, (request: Request, now: number) => Promise<Response>> = {
     async 'GET /api/sign-in'(request) {
       // Comes back with the person, so nobody can finish a sign-in that another browser started
       const state = newToken();
       const { origin } = new URL(request.url);
-      return redirect(workos.signInUrl(`${origin}/api/callback`, state), [setCookie(STATE_COOKIE, state, SIGN_IN_LIFE_MS)]);
+      return redirect(workos.signInUrl(`${origin}/api/callback`, state), [
+        setCookie(STATE_COOKIE, state, SIGN_IN_LIFE_MS),
+      ]);
     },
 
     async 'GET /api/callback'(request, now) {
@@ -76,12 +94,12 @@ export function createApi({ query, workos }) {
       const done = [setCookie(STATE_COOKIE, '', 0)];
       const code = searchParams.get('code');
       const state = readCookie(request, STATE_COOKIE);
-      if (!code || !state || state !== searchParams.get('state')) return redirect('/?sign-in=failed', done);
+      if (!code || !state || !isSame(state, searchParams.get('state') ?? '')) return redirect('/?sign-in=failed', done);
       let person;
       try {
         person = await workos.whoSignedIn(code);
       } catch (error) {
-        console.error(JSON.stringify({ event: 'sign_in_failed', reason: error.message }));
+        console.error(JSON.stringify({ event: 'sign_in_failed', reason: messageOf(error) }));
         return redirect('/?sign-in=failed', done);
       }
       const token = newToken();
@@ -90,8 +108,12 @@ export function createApi({ query, workos }) {
          ON CONFLICT (workos_id) DO UPDATE SET email = excluded.email RETURNING id`,
         [crypto.randomUUID(), person.id, person.email, now],
       );
-      await query('INSERT INTO sessions (token_hash, account_id, workos_session, expires_at) VALUES ($1, $2, $3, $4)',
-        [await hashOf(token), account.id, person.session, now + SESSION_LIFE_MS]);
+      await query('INSERT INTO sessions (token_hash, account_id, workos_session, expires_at) VALUES ($1, $2, $3, $4)', [
+        await hashOf(token),
+        account.id,
+        person.session,
+        now + SESSION_LIFE_MS,
+      ]);
       await query('DELETE FROM sessions WHERE expires_at <= $1', [now]);
       return redirect('/', [setCookie(SESSION_COOKIE, token, SESSION_LIFE_MS), ...done]);
     },
@@ -126,8 +148,8 @@ export function createApi({ query, workos }) {
     async 'POST /api/sign-out'(request, now) {
       const { tokenHash, account } = await readSession(request, now);
       if (account.workos_session) {
-        await workos.endSession(account.workos_session).catch((error) => {
-          console.error(JSON.stringify({ event: 'end_session_failed', reason: error.message }));
+        await workos.endSession(account.workos_session).catch((error: unknown) => {
+          console.error(JSON.stringify({ event: 'end_session_failed', reason: messageOf(error) }));
         });
       }
       await query('DELETE FROM sessions WHERE token_hash = $1', [tokenHash]);
@@ -143,7 +165,7 @@ export function createApi({ query, workos }) {
     },
   };
 
-  return async function handle(request) {
+  return async function handle(request: Request): Promise<Response> {
     const { pathname, origin } = new URL(request.url);
     try {
       const route = routes[`${request.method} ${pathname}`];
@@ -153,7 +175,7 @@ export function createApi({ query, workos }) {
       return await route(request, Date.now());
     } catch (error) {
       if (error instanceof ApiError) return json({ error: error.code }, { status: error.status });
-      console.error(JSON.stringify({ event: 'failed', reason: error?.message }));
+      console.error(JSON.stringify({ event: 'failed', reason: messageOf(error) }));
       return json({ error: 'unavailable' }, { status: 500 });
     }
   };

@@ -1,0 +1,188 @@
+.watch {
+  margin-top: 26px;
+}
+.watch p:not(.caption) {
+  font-size: 15px;
+  color: var(--mute);
+}
+.animation {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+.stage {
+  position: relative;
+  height: 376px;
+  background: var(--scene);
+}
+.stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage line {
+  stroke: var(--edge);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 10;
+  opacity: 0.6;
+}
+.icon-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--c);
+  color: #fff;
+  box-shadow: 0 10px 18px -10px var(--c);
+}
+.icon-tile.is-person {
+  border-radius: 50%;
+}
+.icon-tile svg {
+  position: static;
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -26px);
+  width: min(32%, 170px);
+  text-align: center;
+  line-height: 1.2;
+}
+.node .icon-tile {
+  transition: box-shadow 0.3s;
+}
+.node b {
+  margin-top: 4px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--scene);
+  font-size: 14px;
+  font-weight: 600;
+}
+.node span {
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 11px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--mute);
+}
+.node span:empty {
+  visibility: hidden;
+}
+.node.good span {
+  background: var(--okb);
+  color: var(--ok);
+}
+.node.bad span {
+  background: var(--nob);
+  color: var(--no);
+}
+.node.good .icon-tile {
+  box-shadow:
+    0 0 0 3px var(--scene),
+    0 0 0 5px var(--ok);
+}
+.node.bad .icon-tile {
+  box-shadow:
+    0 0 0 3px var(--scene),
+    0 0 0 5px var(--no);
+}
+.node.good .icon-tile::after,
+.node.bad .icon-tile::after {
+  content: '✓';
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: var(--bg);
+  font:
+    600 13px/1 'Geist Variable',
+    system-ui,
+    sans-serif;
+}
+.node.bad .icon-tile::after {
+  content: '!';
+  background: var(--no);
+}
+.packet {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 5px 12px;
+  border: 2px solid var(--scene);
+  border-radius: 16px;
+  background: var(--c, var(--blue));
+  color: #fff;
+  font:
+    600 13px/1.3 'Geist Variable',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  transition:
+    left 0.9s ease-in-out,
+    top 0.9s ease-in-out,
+    opacity 0.3s;
+}
+.caption {
+  min-height: 5em;
+  padding: 12px 16px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 14px;
+}
+.player-controls .button-side {
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+.player-controls span {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+@media (min-width: 620px) {
+  .caption {
+    min-height: 3.4em;
+  }
+  .node b {
+    font-size: 15px;
+  }
+  .node span {
+    font-size: 14px;
+  }
+}
+#app {
+  overflow-x: clip;
+}

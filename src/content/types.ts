@@ -1,0 +1,107 @@
+/** Text with **bold** and `code`. Every other field is plain text. */
+export type RichText = string;
+
+interface QuestionBase {
+  /** Never change or reuse an id: saved progress points to it. */
+  id: string;
+  /** The situation, shown under the question. */
+  setup: string;
+  /** The short explanation after answering. */
+  why: string;
+  /** Paragraphs of "Go deeper". */
+  deeper: RichText[];
+  /** A name from the animations.ts of this path. */
+  animation?: string;
+  animationNote?: string;
+}
+
+export interface ChoiceQuestion extends QuestionBase {
+  type: 'choice';
+  question: string;
+  right: string;
+  wrong: string[];
+}
+export interface TrueFalseQuestion extends QuestionBase {
+  type: 'true-false';
+  question: string;
+  isTrue: boolean;
+}
+export interface PickQuestion extends QuestionBase {
+  type: 'pick';
+  question: string;
+  right: string[];
+  wrong: string[];
+}
+export interface FillQuestion extends QuestionBase {
+  type: 'fill';
+  /** The words to fill in stand in {braces}. */
+  sentence: string;
+  extraWords: string[];
+}
+export interface OrderQuestion extends QuestionBase {
+  type: 'order';
+  question: string;
+  /** In the right order. */
+  steps: string[];
+}
+export interface MatchQuestion extends QuestionBase {
+  type: 'match';
+  question: string;
+  pairs: [left: string, right: string][];
+}
+export interface TypeQuestion extends QuestionBase {
+  type: 'type';
+  question: string;
+  /** The first one is shown as the answer. */
+  accepted: string[];
+}
+export type Question =
+  ChoiceQuestion | TrueFalseQuestion | PickQuestion | FillQuestion | OrderQuestion | MatchQuestion | TypeQuestion;
+
+export interface Lesson {
+  /** Never change or reuse an id: saved progress points to it. */
+  id: number;
+  name: string;
+  summary: string;
+  example: string;
+  /** Boxes with arrows: "Browser > Node* > Postgres". * marks the one it is about, < points back, · starts a new row. */
+  diagram: string;
+  steps: string[];
+  useWhen: string;
+  avoidWhen: string;
+  cost: string;
+  interviewLine: string;
+  /** A name from the animations.ts of this path. Shown instead of the diagram. */
+  animation?: string;
+  questions: Question[];
+}
+
+export interface Level {
+  /** Never change or reuse an id: saved progress points to it. */
+  id: number;
+  name: string;
+  lessons: Lesson[];
+}
+
+export interface Animation {
+  /** x and y are percentages of the stage. */
+  nodes: Record<string, { label: string; x: number; y: number }>;
+  frames: AnimationFrame[];
+}
+export interface AnimationFrame {
+  caption: string;
+  moves: AnimationMove[];
+  /** What stands under a node once the moves are done. It stays until a later frame changes it. */
+  states: Record<string, NodeState>;
+}
+export interface AnimationMove {
+  from: string;
+  to: string;
+  label: string;
+  isLost?: boolean;
+}
+export interface NodeState {
+  text: string;
+  tone?: 'good' | 'bad';
+}
+export type AnimationSet = Record<string, Animation>;

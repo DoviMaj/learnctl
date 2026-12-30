@@ -1,0 +1,50 @@
+@media (hover: hover) and (pointer: fine) {
+  [data-hint]::after {
+    content: attr(data-hint);
+    flex: none;
+    display: inline-block;
+    margin-left: 9px;
+    font:
+      500 12px/1.4 'Geist Variable',
+      system-ui,
+      sans-serif;
+    text-align: center;
+    opacity: 0.72;
+  }
+  #sidebar [data-hint]::after {
+    margin-left: auto;
+  }
+  #sidebar .main-nav em + *,
+  .close-button[data-hint] {
+    width: auto;
+    padding: 0 8px;
+  }
+  .voice-button[data-hint]::after {
+    margin-left: 2px;
+  }
+  .deeper > summary[data-hint]::after {
+    float: right;
+  }
+  #sidebar .keys-link {
+    display: flex;
+  }
+}
+.deeper {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-top: 18px;
+  font-size: 17px;
+}
+.deeper h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.review .deeper {
+  border-top: 0;
+  padding-top: 0;
+  font-size: 16px;
+}
+.review .deeper h3 {
+  font-size: 16px;
+}

@@ -1,0 +1,117 @@
+/* Quiet professional tool: white or near-black ground, hairlines, one blue for action and progress, green and red only for results */
+:root {
+  color-scheme: light dark;
+  --scene: light-dark(#edf2fc, #151d31);
+  --bg: light-dark(#fff, #0f1115);
+  --side: light-dark(#f6f7f9, #14171d);
+  --ink: light-dark(#111419, #fff);
+  --mute: light-dark(#59616e, #fff);
+  --line: light-dark(#e0e4ea, #292e38);
+  --edge: light-dark(#c5ccd6, #434b59);
+  --card: light-dark(#fff, #171b22);
+  --blue: light-dark(#1f55e0, #3a66e8);
+  --accent: light-dark(#1f55e0, #fff);
+  --onb: #fff;
+  --tint: light-dark(#edf2ff, #1a2340);
+  --ok: light-dark(#08714a, #57cf9d);
+  --okb: light-dark(#eaf7f1, #12291f);
+  --no: light-dark(#bd2525, #ff938a);
+  --nob: light-dark(#fdefee, #321a1a);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.6 'Geist Variable',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+button {
+  font:
+    500 16px/1.35 'Geist Variable',
+    system-ui,
+    sans-serif;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+h1:focus,
+h2:focus {
+  outline: none;
+}
+.button-main {
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  background: var(--blue);
+  color: var(--onb);
+}
+.button-main:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.button-main:disabled {
+  background: var(--side);
+  border-color: var(--line);
+  color: var(--mute);
+  cursor: default;
+}
+.button-side {
+  min-height: 46px;
+  padding: 9px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+}
+.button-side:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.button-side:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::details-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}

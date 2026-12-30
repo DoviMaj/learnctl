@@ -1,22 +1,43 @@
 {
   "name": "learnctl",
+  "version": "1.0.0",
+  "description": "Short lessons and quizzes for developers, read aloud",
+  "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "start": "node tools/serve.mjs",
-    "online": "node --env-file=.env.local tools/online.mjs",
-    "migrate": "node --env-file=.env.local tools/migrate.mjs",
-    "coverage": "node tools/coverage.mjs",
-    "test": "node --test \"test/*.test.mjs\""
+    "start": "vite",
+    "build": "vite build",
+    "online": "vite build && node --env-file=.env.local tools/online.ts",
+    "migrate": "node --env-file=.env.local tools/migrate.ts",
+    "coverage": "node tools/coverage.ts",
+    "format": "prettier --write .",
+    "check": "prettier --check . && oxlint --deny-warnings && tsc",
+    "test": "node --test \"test/unit/*.test.ts\"",
+    "test:browser": "vite build && node --test \"test/browser/*.test.ts\"",
+    "test:voices": "node --test test/voices.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.2",
+    "@neondatabase/serverless": "^1.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "playwright-core": "^1.66.1"
-  },
-  "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
-  },
-  "version": "1.0.0",
-  "description": "Short lessons and quizzes for developers, read aloud",
-  "license": "MIT"
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "oxlint": "^1.100.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
 }

@@ -1,0 +1,123 @@
+/* motion */
+button,
+.button-main,
+.button-side,
+.word,
+.option {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.25s,
+    filter 0.2s,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s;
+}
+.button-main:active:not(:disabled),
+.button-side:active:not(:disabled),
+.option:active:not(:disabled),
+.word:active:not(:disabled),
+.order-slots button:active {
+  transform: scale(0.975);
+  transition-duration: 0.2s, 0.2s, 0.2s, 0.25s, 0.2s, 0.08s, 0.2s;
+}
+#sidebar {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.42s;
+}
+#shade {
+  transition: opacity 0.3s;
+}
+.shake {
+  animation: shake 0.4s ease-out;
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+.result .result-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: 2px;
+  align-self: center;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.result.is-missed .result-mark {
+  stroke: var(--no);
+}
+.stage {
+  background: radial-gradient(90% 80% at 50% 40%, light-dark(#f8faff, #1c2742), var(--scene));
+}
+.stage .flow {
+  stroke: var(--c);
+  stroke-width: 4;
+  stroke-dasharray: 1 1;
+  opacity: 0;
+}
+.packet {
+  box-shadow: 0 8px 20px -6px var(--c, var(--blue));
+  transition: none;
+  will-change: transform;
+}
+.ring {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border: 2px solid var(--c);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.node .icon-tile {
+  transition: box-shadow 0.45s;
+}
+.node span {
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+.timeline {
+  height: 3px;
+  background: var(--line);
+}
+.timeline i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.timeline + .caption {
+  border-top: 0;
+}
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s,
+      content-visibility 0.38s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}

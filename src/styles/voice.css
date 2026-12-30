@@ -1,0 +1,92 @@
+/* listening */
+.voice-button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.voice-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.voice-button[aria-pressed='true'] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--onb);
+}
+.voice-button.speed-select {
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.voice-button[aria-pressed='true'] .wave {
+  animation: wave 1.1s ease-in-out infinite;
+}
+.voice-button .wave + .wave {
+  animation-delay: 0.18s !important;
+}
+@keyframes wave {
+  50% {
+    opacity: 0.25;
+  }
+}
+.screen-bar.is-alone {
+  justify-content: flex-end;
+}
+.status-note {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+[data-reading] {
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--tint);
+  background-color: var(--tint) !important;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.option[data-reading],
+.interview-line[data-reading],
+.result[data-reading] {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.interview-line[data-reading] {
+  background-color: light-dark(#111419, #1d222b) !important;
+}
+@media (max-width: 480px) {
+  .run-note:empty {
+    display: none;
+  }
+  .screen-bar {
+    gap: 9px;
+  }
+  .voice-button {
+    padding: 0 11px;
+  }
+  .voice-button.is-on b {
+    display: none;
+  }
+}
+.voice-button b {
+  font-weight: 500;
+}
+.unread i {
+  font-style: normal;
+}
+@media (max-width: 480px) {
+  .screen:has(.speed-select) .run-note {
+    display: none;
+  }
+}

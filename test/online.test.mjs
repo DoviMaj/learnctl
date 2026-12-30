@@ -35,7 +35,9 @@ function startStandIn() {
         return;
       }
       const claims = Buffer.from(JSON.stringify({ sid: `session_${code}` })).toString('base64url');
-      response.end(JSON.stringify({ user: { id: `user_${code}`, email: `${code}@example.com` }, access_token: `x.${claims}.x` }));
+      response.end(
+        JSON.stringify({ user: { id: `user_${code}`, email: `${code}@example.com` }, access_token: `x.${claims}.x` }),
+      );
       return;
     }
     response.end('{}');
@@ -44,10 +46,20 @@ function startStandIn() {
 
 before(async () => {
   standIn = startStandIn();
-  const env = { ...process.env, PORT, WORKOS_URL: `http://localhost:${WORKOS_PORT}`, WORKOS_API_KEY: 'test-key', WORKOS_CLIENT_ID: 'test-client' };
+  const env = {
+    ...process.env,
+    PORT,
+    WORKOS_URL: `http://localhost:${WORKOS_PORT}`,
+    WORKOS_API_KEY: 'test-key',
+    WORKOS_CLIENT_ID: 'test-client',
+  };
   server = spawn('node', ['tools/online.mjs'], { cwd: root, env, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((resolve) => server.stdout.once('data', resolve));
-  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true, args: ['--mute-audio'] });
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL ?? 'chrome',
+    headless: true,
+    args: ['--mute-audio'],
+  });
 });
 
 after(async () => {
@@ -72,7 +84,8 @@ async function signIn(page, person) {
   await page.locator('.foot [data-a="account"]', { hasText: `${person}@example.com` }).waitFor();
 }
 
-const isSaved = (page) => page.waitForFunction(() => /saved to your account/.test(document.querySelector('#sync')?.textContent));
+const isSaved = (page) =>
+  page.waitForFunction(() => /saved to your account/.test(document.querySelector('#sync')?.textContent));
 const lessonsRead = (page) => page.locator('.stats b').first().textContent();
 // The fourth screen of a lesson marks it as read
 async function readLesson(page, lesson) {
@@ -85,7 +98,9 @@ async function readLesson(page, lesson) {
 }
 const lookAgain = async (page) => {
   await page.waitForTimeout(5100);
-  const looked = page.waitForResponse((response) => response.url().endsWith('/api/progress') && response.request().method() === 'GET');
+  const looked = page.waitForResponse(
+    (response) => response.url().endsWith('/api/progress') && response.request().method() === 'GET',
+  );
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
   await looked;
 };
@@ -118,7 +133,9 @@ test('two devices that change something at the same time both keep it', async ()
   await signIn(first, 'ben');
   const second = await newDevice();
   await signIn(second, 'ben');
-  const lessons = await first.locator('.path [data-c]').evaluateAll((buttons) => buttons.map((button) => button.dataset.c));
+  const lessons = await first
+    .locator('.path [data-c]')
+    .evaluateAll((buttons) => buttons.map((button) => button.dataset.c));
   await readLesson(first, lessons[2]);
   // The second device has not seen the first one's lesson, so its save is refused, put together and saved again
   await readLesson(second, lessons[3]);
@@ -175,16 +192,20 @@ test('scripts can’t read the session, and other sites and broken saves are ref
   const page = await newDevice();
   await signIn(page, 'gina');
   assert.ok(!(await page.evaluate(() => document.cookie)).includes('session'));
-  const save = (body) => page.evaluate(async (body) => {
-    const response = await fetch('/api/progress', { method: 'PUT', body: JSON.stringify(body) });
-    return (await response.json()).error;
-  }, body);
+  const save = (body) =>
+    page.evaluate(async (body) => {
+      const response = await fetch('/api/progress', { method: 'PUT', body: JSON.stringify(body) });
+      return (await response.json()).error;
+    }, body);
   assert.equal(await save({ email: 'gina@example.com', version: 0, state: [] }), 'bad-request');
   assert.equal(await save({ email: 'gina@example.com', version: 7, state: {} }), 'changed');
   assert.equal(await save({ email: 'hugo@example.com', version: 0, state: {} }), 'other-account');
   assert.equal(await save({ email: 'gina@example.com', version: 0, state: { x: 'x'.repeat(200_000) } }), 'too-big');
   const [session] = (await page.context().cookies()).filter(({ name }) => name === '__Host-session');
-  const other = await fetch(`${ADDRESS}/api/account`, { method: 'DELETE', headers: { origin: 'https://example.org', cookie: `__Host-session=${session.value}` } });
+  const other = await fetch(`${ADDRESS}/api/account`, {
+    method: 'DELETE',
+    headers: { origin: 'https://example.org', cookie: `__Host-session=${session.value}` },
+  });
   assert.equal((await other.json()).error, 'other-site');
 });
 

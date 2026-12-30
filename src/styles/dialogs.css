@@ -1,0 +1,217 @@
+#voices .voice-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding: 0;
+  border: 0;
+}
+#voices .voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding-right: 8px;
+}
+#voices .voice-row:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--tint);
+}
+#voices label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0 8px 14px;
+  cursor: pointer;
+}
+#voices label b {
+  display: block;
+  font-weight: 600;
+}
+#voices label small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+#voices input {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+}
+#voices input:checked {
+  border: 6px solid var(--blue);
+  background: var(--onb);
+}
+#voices .voice-row:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+#voices input:focus-visible {
+  outline: none;
+}
+#voices .sample-button {
+  flex: none;
+  min-width: 76px;
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 14px;
+}
+#voices .status-note:empty {
+  display: none;
+}
+#voices .status-note {
+  margin: 0 0 14px;
+}
+.page-foot .foot-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#account .account-text {
+  margin-top: 12px;
+}
+#account .account-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+#account .status-note:empty {
+  display: none;
+}
+#account b {
+  overflow-wrap: anywhere;
+}
+#sidebar .account-link {
+  margin-top: 18px;
+}
+#sidebar .account-link + .keys-link {
+  margin-top: 0;
+}
+#sidebar .account-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.path-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 26px;
+}
+.path-picker button {
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 15px;
+}
+.path-picker [aria-pressed='true'] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--onb);
+}
+@media (max-width: 480px) {
+  #app .path-picker button {
+    padding: 8px 11px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 1000px) {
+  #app .path-picker {
+    display: none;
+  }
+}
+#sidebar .path-picker {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+#sidebar .path-picker button {
+  border: 1px solid transparent;
+  background: none;
+  font-weight: 500;
+}
+#sidebar .path-picker [aria-pressed='true'] {
+  border-color: var(--blue);
+  background: var(--tint) !important;
+  color: var(--accent);
+}
+#sidebar .keys-link {
+  display: none;
+  margin-top: 18px;
+  color: var(--mute);
+}
+select.voice-button {
+  appearance: none;
+  color: var(--ink);
+  font-weight: 500;
+  font-family: inherit;
+  width: 62px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+select.voice-button option {
+  background: var(--card);
+  color: var(--ink);
+}
+#keys,
+#voices,
+#account {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: auto;
+}
+#keys::backdrop,
+#voices::backdrop,
+#account::backdrop {
+  background: #0009;
+}
+#keys h2,
+#voices h2,
+#account h2 {
+  font-size: 22px;
+}
+#keys dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 18px;
+  margin: 18px 0 22px;
+  font-size: 15px;
+}
+#keys dt {
+  white-space: nowrap;
+}
+#keys dd {
+  margin: 0;
+  color: var(--mute);
+}
+#keys kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 7px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--side);
+  text-align: center;
+  font:
+    500 13px/1.4 'Geist Variable',
+    system-ui,
+    sans-serif;
+}
