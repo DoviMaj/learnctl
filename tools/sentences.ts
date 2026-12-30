@@ -1,11 +1,19 @@
 // Every sentence the app can read aloud, taken from the content itself, so a changed lesson is found by itself.
 // tools/record.py records them. test/browser/app.test.ts checks that no screen says anything else.
 import { fileURLToPath } from 'node:url';
-import { BIG_QUIZZES, LEVELS, quizTitle } from '../src/content/index.ts';
+import {
+  ANIMATION_NAMES,
+  BIG_QUIZZES,
+  LEVELS,
+  PROJECT_LEVELS,
+  animationByName,
+  projectOfLevel,
+} from '../src/content/index.ts';
+import { aboutBigQuiz, bigQuizLength, hoursText, quizTitle } from '../src/content/course-text.ts';
 import { plainText } from '../src/content/plain-text.ts';
 import type { Lesson, Question } from '../src/content/types.ts';
-import { aboutBigQuiz } from '../src/quiz/big-quiz-text.ts';
-import { blanksOf, filledSentence, textAroundBlanks, TYPE_NAMES } from '../src/quiz/question.ts';
+import { blanksOf, filledSentence, openQuestion, textAroundBlanks, TYPE_NAMES } from '../src/quiz/question.ts';
+import { MIXED_LENGTH, REVIEW_LENGTH } from '../src/quiz/quiz.ts';
 import { keyOf, spokenText } from '../src/voice/speech-text.ts';
 
 export interface Sentence {
@@ -24,6 +32,11 @@ const FIXED = [
   'Avoid it',
   'What it costs',
   'Say it in the interview',
+  'What you build',
+  'What you need',
+  'Time',
+  'Step by step',
+  'Done when',
   'Short answer',
   'Go deeper',
   'Complete the sentence',
@@ -50,16 +63,20 @@ const FIXED = [
   'Good work.',
   'You know this level well.',
   'You know this whole path well.',
-  'You’ve finished all three levels.',
+  'You’ve finished every level of this path.',
   'One bigger quiz covers them all.',
   'You haven’t read these lessons yet.',
   'You can read them first or go straight to the quiz.',
   'You can read it first or go straight to the quiz.',
 ];
 
-const MAX_OPTIONS = 6;
-/** A review has as many questions as you missed, at most 10. */
-const QUIZ_LENGTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+/** The longest review and the mixed test. The other quizzes are as long as the content makes them. */
+const QUIZ_LENGTHS = [REVIEW_LENGTH, MIXED_LENGTH, ...BIG_QUIZZES.map((quiz) => bigQuizLength(quiz).questionCount)];
+/** A review has as many questions as were missed. */
+const resultLengths = () =>
+  new Set([...Array.from({ length: REVIEW_LENGTH }, (_, index) => index + 1), ...QUIZ_LENGTHS]);
+
+const LESSONS = LEVELS.flatMap((level) => level.lessons).toSorted((first, second) => first.id - second.id);
 
 function answerSentences(question: Question): string[] {
   switch (question.type) {
@@ -90,6 +107,24 @@ const questionSentences = (question: Question) => [
   ...answerSentences(question),
 ];
 
+/** The lesson that shows an animation, or else the first one with a question that does. */
+const ownerOf = (animation: string) =>
+  LESSONS.find((lesson) => lesson.animation === animation) ??
+  LESSONS.find((lesson) => lesson.questions.some((question) => question.animation === animation));
+
+const captionsOfLesson = (lesson: Lesson) =>
+  ANIMATION_NAMES.filter((name) => ownerOf(name) === lesson)
+    .flatMap((name) => animationByName(name).frames)
+    .map(({ caption }) => caption);
+
+const projectSentences = () =>
+  PROJECT_LEVELS.flatMap((level) => {
+    const project = projectOfLevel(level);
+    if (!project) return [];
+    const { title, goal, needs, steps, doneWhen } = project;
+    return [title, goal, needs, hoursText(project), ...steps, doneWhen];
+  });
+
 const lessonSentences = (lesson: Lesson) => [
   lesson.summary,
   lesson.example,
@@ -99,6 +134,7 @@ const lessonSentences = (lesson: Lesson) => [
   ...lesson.steps,
   lesson.interviewLine,
   ...lesson.questions.flatMap(questionSentences),
+  ...captionsOfLesson(lesson),
 ];
 
 const levelSentences = () =>
@@ -118,19 +154,28 @@ const bigQuizSentences = () =>
   ]);
 
 const resultSentences = () =>
-  QUIZ_LENGTHS.flatMap((count) =>
+  [...resultLengths()].flatMap((count) =>
     Array.from({ length: count + 1 }, (_, right) => `${right} of ${count} right the first time`),
   );
 
+/** Answers that are read as "Option 1:" and so on. */
+const mostOptions = () =>
+  Math.max(
+    ...LEVELS.flatMap((level) => level.lessons)
+      .flatMap((lesson) => lesson.questions)
+      .filter(({ type }) => type === 'choice' || type === 'pick')
+      .map((question) => openQuestion(question.id).options.length),
+  );
+
 function sentencesByFile(): [file: string, sentences: string[]][] {
-  // The number in the file name is the lesson's id + 1
-  const lessons = LEVELS.flatMap((level) => level.lessons).sort((first, second) => first.id - second.id);
-  const options = Array.from({ length: MAX_OPTIONS }, (_, index) => `Option ${index + 1}:`);
-  const names = lessons.flatMap(({ name }) => [name, `Next: ${name}`]);
+  const options = Array.from({ length: mostOptions() }, (_, index) => `Option ${index + 1}:`);
+  const names = LESSONS.flatMap(({ name }) => [name, `Next: ${name}`]);
   return [
     ['ui', [...FIXED, ...Object.values(TYPE_NAMES), ...options, ...names]],
     ['results', [...levelSentences(), ...bigQuizSentences(), ...resultSentences()]],
-    ...lessons.map((lesson): [string, string[]] => [`lesson-${lesson.id + 1}`, lessonSentences(lesson)]),
+    ['projects', projectSentences()],
+    // The number in the file name is the lesson's id + 1
+    ...LESSONS.map((lesson): [string, string[]] => [`lesson-${lesson.id + 1}`, lessonSentences(lesson)]),
   ];
 }
 

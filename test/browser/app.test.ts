@@ -1,0 +1,258 @@
+// The app on its own, without an account.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
+import { createServer, type ViteDevServer } from 'vite';
+import { launchBrowser, openPage, VOICES } from './setup.ts';
+
+const PORT = 5187;
+const ADDRESS = `http://localhost:${PORT}/`;
+
+let server: ViteDevServer;
+let browser: Browser;
+
+before(async () => {
+  server = await createServer({ server: { port: PORT, strictPort: true, hmr: false, watch: null }, logLevel: 'error' });
+  await server.listen();
+  browser = await launchBrowser();
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+async function takeInside(page: Page) {
+  await page.addScriptTag({ type: 'module', url: '/test/browser/in-page.ts' });
+  await page.waitForFunction(() => window.inside?.isReady());
+}
+async function openApp(options: BrowserContextOptions = {}) {
+  const opened = await openPage(browser, ADDRESS, options);
+  await takeInside(opened.page);
+  return opened;
+}
+const readingAt = (page: Page, line: number) =>
+  page.waitForFunction((wanted) => window.inside.isReading() && window.inside.currentLine() >= wanted, line);
+const heading = (page: Page) => page.locator('#app h1, #app h2').first().textContent();
+
+test('the app is called learnctl and starts with system design', async () => {
+  const { page, problems } = await openApp();
+  assert.equal(await page.title(), 'learnctl');
+  assert.equal(await page.locator('#sidebar .logo').textContent(), 'learnctl');
+  assert.equal(await page.locator('h1').textContent(), 'System design path');
+  assert.equal(await page.locator('[data-account]').count(), 0, 'no sign-in without the API');
+  assert.deepEqual(problems, []);
+});
+
+test('a chosen voice goes on at the same line and is remembered', async () => {
+  const { page, problems } = await openApp();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('l');
+  await readingAt(page, 2);
+  await page.keyboard.press('c');
+  assert.equal(await page.locator('#voices input').count(), VOICES.length);
+  assert.equal(await page.evaluate(() => window.inside.isReading()), false, 'reading waits while the picker is open');
+  const line = await page.evaluate(() => window.inside.currentLine());
+  await page.locator(`#voices input[value="${VOICES[1].id}"]`).check();
+  await page.waitForFunction((id) => window.inside.voice() === id, VOICES[1].id);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await readingAt(page, line);
+  assert.ok((await page.evaluate(() => window.inside.currentLine())) <= line + 1);
+  await page.locator('.screen-bar').getByText(VOICES[1].name).waitFor();
+  await page.reload();
+  await takeInside(page);
+  assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[1].id);
+  assert.deepEqual(problems, []);
+});
+
+test('reading goes on to the next screen, marks its line and stops with L', async () => {
+  const { page, problems } = await openApp();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('l');
+  await page.locator('[data-reading]').waitFor();
+  await page.locator('h2', { hasText: 'How it works' }).waitFor();
+  await readingAt(page, 1);
+  await page.keyboard.press('+');
+  assert.equal(await page.locator('.speed-select').inputValue(), '1.1');
+  await page.keyboard.press('l');
+  assert.equal(await page.evaluate(() => window.inside.isReading()), false);
+  assert.equal(await page.locator('[data-reading]').count(), 0);
+  assert.deepEqual(problems, []);
+});
+
+test('a voice that does not load leaves the old one and says so', async () => {
+  const { page } = await openApp();
+  await page.route(`**/voices/${VOICES[2].id}/voice.json`, (route) => route.abort());
+  await page.keyboard.press('c');
+  await page.locator(`#voices input[value="${VOICES[2].id}"]`).click();
+  await page.getByText(`${VOICES[2].name} didn’t load, so ${VOICES[0].name} stays.`).waitFor();
+  assert.equal(await page.locator('#voices input:checked').getAttribute('value'), VOICES[0].id);
+  assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[0].id);
+});
+
+test('Hear it plays a sample without choosing the voice', async () => {
+  const { page } = await openApp();
+  await page.keyboard.press('c');
+  const button = page.getByRole('button', { name: `Hear ${VOICES[1].name}` });
+  await button.click();
+  assert.equal(await button.textContent(), 'Stop');
+  await button.click();
+  assert.equal(await button.textContent(), 'Hear it');
+  assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[0].id);
+});
+
+test('progress from the first version of the app is taken over', async () => {
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    const first = { read: { 0: 1, 1: 1 }, V: { 0: { best: 8, times: 1 } }, miss: ['12-1'], days: {}, p: 0, ts: 5 };
+    localStorage.setItem('sd-path', JSON.stringify(first));
+  });
+  const page = await context.newPage();
+  await page.goto(ADDRESS);
+  assert.match((await page.locator('.stats b').first().textContent()) ?? '', /^2 of/);
+  await page.getByText('Best 8 of 10').waitFor();
+  await page.getByRole('button', { name: 'Review mistakes (1)' }).waitFor();
+});
+
+test('a whole level goes by keyboard: lessons, quiz, a mistake that comes back, and the result', async () => {
+  const { page, problems } = await openApp({ reducedMotion: 'reduce' });
+  await page.keyboard.press('Enter');
+  assert.equal(await heading(page), 'How a request travels');
+  for (let screen = 0; screen < 4 * 5; screen++) await page.keyboard.press('ArrowRight');
+  assert.equal(await heading(page), 'Level 1 quiz: The basics');
+  await page.keyboard.press('Enter');
+  const missed = await page.evaluate(() => {
+    window.inside.answer(false);
+    return window.inside.question().question.id;
+  });
+  await page.getByText('Not quite').waitFor();
+
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('button', { name: 'Back to the quiz' }).waitFor();
+  await page.reload();
+  await takeInside(page);
+  await page.keyboard.press('Enter');
+  for (let count = 1; count <= 10; count++) {
+    await page.locator('.action-bar', { hasText: 'Check' }).waitFor();
+    if (count === 10) {
+      assert.equal(await page.evaluate(() => window.inside.question().question.id), missed);
+      assert.match((await page.locator('.kicker').textContent()) ?? '', /Try this one again/);
+    }
+    await page.evaluate(() => window.inside.answer(true));
+    await page.getByText('Here’s why.').waitFor();
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(await heading(page), '9 of 10 right the first time');
+  await page.getByRole('button', { name: 'Start level 2' }).waitFor();
+  assert.deepEqual(problems, []);
+});
+
+test('number keys, Backspace and Enter answer a question', async () => {
+  const { page } = await openApp({ reducedMotion: 'reduce' });
+  const idOf = (type: string) =>
+    page.evaluate((wanted) => {
+      const { LEVELS } = window.inside.content;
+      const questions = LEVELS.flatMap((level) => level.lessons).flatMap((lesson) => lesson.questions);
+      return questions.find((question) => question.type === wanted)?.id ?? '';
+    }, type);
+  const main = page.locator('.action-bar .button-main');
+
+  await page.evaluate((id) => window.inside.ask(id), await idOf('choice'));
+  assert.equal(await main.isDisabled(), true);
+  await page.keyboard.press('2');
+  assert.equal(await page.locator('.option.is-selected').getAttribute('data-option'), '1');
+  await page.keyboard.press('Enter');
+  await page.locator('.result').waitFor();
+
+  await page.evaluate((id) => window.inside.ask(id), await idOf('order'));
+  await page.keyboard.press('1');
+  await page.keyboard.press('2');
+  assert.equal(await page.locator('.order-slots button').count(), 2);
+  await page.keyboard.press('Backspace');
+  assert.equal(await page.locator('.order-slots button').count(), 1);
+
+  await page.evaluate((id) => window.inside.ask(id), await idOf('fill'));
+  await page.keyboard.press('1');
+  assert.notEqual(await page.locator('.blank').first().textContent(), '');
+  await page.keyboard.press('Backspace');
+  assert.equal(await page.locator('.blank').first().textContent(), '');
+
+  await page.evaluate((id) => window.inside.ask(id), await idOf('type'));
+  await page.locator('#answer').pressSequentially('lpc 1');
+  assert.equal(await page.locator('#answer').inputValue(), 'lpc 1', 'letters are not shortcuts while typing');
+  await page.keyboard.press('Enter');
+  await page.getByText('You answered: lpc 1').waitFor();
+});
+
+test('an animation plays, waits and steps', async () => {
+  const { page, problems } = await openApp();
+  await page.evaluate(() => window.inside.showLesson(0, 1));
+  const player = page.locator('.animation');
+  await player.locator('.packet').first().waitFor();
+  await page.keyboard.press('Space');
+  await player.getByRole('button', { name: 'Play' }).waitFor();
+  assert.equal(await player.locator('.packet').count(), 0);
+  await page.keyboard.press('.');
+  await player.getByText('2 of').waitFor();
+  await page.keyboard.press(',');
+  await player.getByText('1 of').waitFor();
+  assert.deepEqual(problems, []);
+});
+
+test('the menu of a phone opens a lesson and closes', async () => {
+  const { page, problems } = await openApp({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  assert.equal(await page.locator('#sidebar').isVisible(), false);
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.locator('#sidebar').getByRole('button', { name: 'Rough numbers' }).click();
+  await page.locator('h2', { hasText: 'Rough numbers' }).waitFor();
+  await page.locator('#sidebar').waitFor({ state: 'hidden' });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.equal(overflow, 0);
+  assert.deepEqual(problems, []);
+});
+
+test('the list for the recorder has every line of every lesson, question, answer and result', async () => {
+  const { page, problems } = await openApp({ reducedMotion: 'reduce' });
+  const { count, unlisted } = await page.evaluate(async () => {
+    const { inside } = window;
+    const { LEVELS, BIG_QUIZZES } = inside.content;
+    const lessons = LEVELS.flatMap((level) => level.lessons);
+    const notRecorded = new Set<string>();
+    let looked = 0;
+    const look = async () => {
+      const parts = await inside.spokenParts();
+      looked += parts.length;
+      for (const part of parts) if (!inside.hasClip(part)) notRecorded.add(part);
+    };
+    for (const lesson of lessons) {
+      for (let screen = 0; screen < 4; screen++) {
+        inside.showLesson(lesson.id, screen);
+        await look();
+      }
+    }
+    const quizzes = [
+      ...LEVELS.map(({ id }) => ({ kind: 'level', id }) as const),
+      ...BIG_QUIZZES.map(({ id }) => ({ kind: 'big', id }) as const),
+    ];
+    for (const about of quizzes) {
+      inside.session.startQuiz(about);
+      await look();
+      for (const mistakes of [0, 1, 8]) {
+        inside.finish(about, mistakes);
+        await look();
+      }
+    }
+    for (const question of lessons.flatMap((lesson) => lesson.questions)) {
+      for (const isRight of [true, false]) {
+        inside.ask(question.id);
+        await look();
+        inside.answer(isRight);
+        if (inside.question().isRight !== isRight) notRecorded.add(`${question.id} was not marked ${isRight}`);
+        await look();
+      }
+    }
+    return { count: looked, unlisted: [...notRecorded] };
+  });
+  assert.deepEqual(unlisted, []);
+  assert.ok(count > 5000, `only ${count} lines were looked at`);
+  assert.deepEqual(problems, []);
+});

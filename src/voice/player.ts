@@ -13,6 +13,8 @@ export class SpeechError extends Error {
 export interface PlayOptions {
   /** The first line to read. */
   from: number;
+  /** The line to stop before. */
+  to: number;
   rate: number;
   onLine: (index: number) => void;
   signal: AbortSignal;

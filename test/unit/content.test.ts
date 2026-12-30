@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { BIG_QUIZZES, LEVELS, animationByName, ANIMATION_NAMES, PATHS } from '../../src/content/index.ts';
+import { aboutBigQuiz, bigQuizLength, levelNumbers, pathSummary } from '../../src/content/course-text.ts';
+import type { Question } from '../../src/content/types.ts';
+import { blanksOf, openQuestion } from '../../src/quiz/question.ts';
+import { sentencesOfApp } from '../../tools/sentences.ts';
+
+const lessons = LEVELS.flatMap((level) => level.lessons);
+const questions = lessons.flatMap((lesson) => lesson.questions);
+const repeated = <T>(values: T[]) => values.filter((value, index) => values.indexOf(value) !== index);
+
+test('every id is used once, because saved progress points to it', () => {
+  assert.deepEqual(repeated(LEVELS.map(({ id }) => id)), []);
+  assert.deepEqual(repeated(BIG_QUIZZES.map(({ id }) => id)), []);
+  assert.deepEqual(repeated(lessons.map(({ id }) => id)), []);
+  assert.deepEqual(repeated(questions.map(({ id }) => id)), []);
+});
+
+const idOf = (name: string) => LEVELS.find((level) => level.name === name)?.id;
+
+test('levels and bigger quizzes keep the ids that people’s progress has', () => {
+  assert.deepEqual([idOf('The basics'), idOf('Running it for real'), idOf('How LLMs work')], [0, 5, 9]);
+  assert.deepEqual(
+    BIG_QUIZZES.map(({ id, name }) => `${id} ${name}`),
+    ['0 Easy', '1 Medium', '2 Hard', '3 Cybersecurity', '4 LLM'],
+  );
+});
+
+test('every level has five lessons, and every lesson enough questions for its quiz', () => {
+  for (const { name, lessons: inLevel } of LEVELS) assert.equal(inLevel.length, 5, name);
+  for (const { name, questions: about } of lessons) assert.ok(about.length >= 2, `${name} has ${about.length}`);
+});
+
+test('every named animation exists, only names its own nodes, and is used', () => {
+  const named = [...lessons, ...questions].flatMap(({ animation }) => animation ?? []);
+  for (const name of named) {
+    const { nodes, frames } = animationByName(name);
+    for (const { moves, states } of frames) {
+      const used = [...moves.flatMap(({ from, to }) => [from, to]), ...Object.keys(states)];
+      for (const node of used) assert.ok(nodes[node], `${name} has no node ${node}`);
+    }
+  }
+  assert.deepEqual(
+    ANIMATION_NAMES.filter((name) => !named.includes(name)),
+    [],
+  );
+});
+
+function problemIn(question: Question): string | undefined {
+  const { options } = openQuestion(question.id);
+  // A pair may repeat on the other side, never on its own
+  const texts = options.map(({ text, side }) => `${side}: ${text}`);
+  if (repeated(texts).length > 0) return `has the option ${repeated(texts)[0]} twice`;
+  if (options.length > 10) return 'has more options than there are number keys';
+  if (question.type === 'fill' && blanksOf(question.sentence).length === 0) return 'has no blank';
+  if (question.type === 'type' && question.accepted.length === 0) return 'accepts nothing';
+  if (question.deeper.length === 0) return 'has nothing under "Go deeper"';
+  return undefined;
+}
+
+test('every question can be answered', () => {
+  const problems = questions.flatMap((question) => {
+    const problem = problemIn(question);
+    return problem ? [`${question.id} ${problem}`] : [];
+  });
+  assert.deepEqual(problems, []);
+});
+
+test('texts have no HTML and no marks left open', () => {
+  const texts = JSON.stringify(LEVELS);
+  assert.doesNotMatch(texts, /<\/?(b|code|i|p|br)>|&(lt|gt|amp);/);
+  for (const { id, deeper } of questions) {
+    for (const paragraph of deeper) assert.equal(paragraph.split('**').length % 2, 1, `${id}: ${paragraph}`);
+  }
+});
+
+test('the texts about a quiz follow the number of lessons', () => {
+  const quiz = { id: 99, name: 'Test', path: 1, isFinal: true, levels: LEVELS.slice(0, 5) };
+  assert.equal(bigQuizLength(quiz).questionCount, 20);
+  assert.match(aboutBigQuiz(quiz), /^20 questions from 25 lessons, .* about 10 minutes/);
+  assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 3) }), /^15 questions, one for each lesson/);
+  assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 2) }), /^20 questions, two for each lesson/);
+  assert.equal(levelNumbers({ ...quiz, levels: LEVELS.slice(0, 3) }), 'Levels 1, 2 and 3');
+  for (const path of PATHS.keys()) assert.match(pathSummary(path), /^[A-Z].*\.$/);
+});
+
+test('the recorder gets every sentence once', () => {
+  const sentences = sentencesOfApp();
+  assert.deepEqual(repeated(sentences.map(({ key }) => key)), []);
+  assert.ok(sentences.every(({ text }) => text.length > 1));
+});

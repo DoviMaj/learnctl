@@ -1,4 +1,4 @@
-import { BIG_QUIZZES, LEVELS, PATHS, questionById } from '../content/index.ts';
+import { PATHS, bigQuizById, levelById, questionById } from '../content/index.ts';
 import { useProgress } from '../progress/progress.ts';
 import { filledSentence } from '../quiz/question.ts';
 import { afterQuiz, isPassed, rightFirstTime, weakLessons, type AfterQuiz, type Quiz } from '../quiz/quiz.ts';
@@ -14,8 +14,8 @@ const REVIEW_NOTE = 'The questions you missed are saved for review.';
 function titleOf({ about }: Quiz) {
   if (about.kind === 'review') return 'Review';
   if (about.kind === 'mixed') return 'Mixed test';
-  if (about.kind === 'level') return `Level ${LEVELS[about.index].number}: ${LEVELS[about.index].name}`;
-  const quiz = BIG_QUIZZES[about.index];
+  if (about.kind === 'level') return `Level ${levelById(about.id).number}: ${levelById(about.id).name}`;
+  const quiz = bigQuizById(about.id);
   return quiz.isFinal ? `${PATHS[quiz.path].name}: final quiz` : `${quiz.name} quiz`;
 }
 
@@ -26,7 +26,7 @@ function noteFor(quiz: Quiz, next: AfterQuiz): string[] {
   if (quiz.missed.length === 0) {
     if (!isCourseQuiz) return ['All correct.'];
     if (about.kind === 'level') return ['You know this level well.'];
-    const { isFinal, name } = BIG_QUIZZES[about.index];
+    const { isFinal, name } = bigQuizById(about.id);
     return [isFinal ? 'You know this whole path well.' : `You know ${name} well.`];
   }
   if (!isCourseQuiz) return [REVIEW_NOTE];
@@ -35,11 +35,11 @@ function noteFor(quiz: Quiz, next: AfterQuiz): string[] {
   }
   const sentences = ['Good work.'];
   if (next && 'bigQuiz' in next) {
-    const { isFinal, name } = BIG_QUIZZES[next.bigQuiz];
-    sentences.push(isFinal ? 'You’ve finished all three levels.' : `You’ve finished the ${name} levels.`);
+    const { isFinal, name } = bigQuizById(next.bigQuiz);
+    sentences.push(isFinal ? 'You’ve finished every level of this path.' : `You’ve finished the ${name} levels.`);
     sentences.push('One bigger quiz covers them all.');
   } else if (next) {
-    sentences.push(`You’re ready for level ${LEVELS[next.level].number}.`);
+    sentences.push(`You’re ready for level ${levelById(next.level).number}.`);
   }
   return [...sentences, REVIEW_NOTE];
 }
@@ -83,12 +83,12 @@ function WhatToReview({ quiz }: { quiz: Quiz }) {
 
 function NextButton({ next }: { next: NonNullable<AfterQuiz> }) {
   if ('bigQuiz' in next) {
-    const { isFinal, name, index } = BIG_QUIZZES[next.bigQuiz];
+    const { isFinal, name, id } = bigQuizById(next.bigQuiz);
     return (
       <button
         className="button-main"
         type="button"
-        onClick={() => startQuiz({ kind: 'big', index })}
+        onClick={() => startQuiz({ kind: 'big', id })}
         {...shortcut('Enter')}
       >
         Take the {isFinal ? 'final' : name} quiz
@@ -97,7 +97,7 @@ function NextButton({ next }: { next: NonNullable<AfterQuiz> }) {
   }
   return (
     <button className="button-main" type="button" onClick={() => openLesson(next.lesson)} {...shortcut('Enter')}>
-      Start level {LEVELS[next.level].number}
+      Start level {levelById(next.level).number}
     </button>
   );
 }

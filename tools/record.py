@@ -44,6 +44,7 @@ SAID = [
     (r"\b([Ii]dempotent)\b", r"[\1](/ˌIdəmpˈOtᵊnt/)", r"[\1](/ˌIdəmpˈQtᵊnt/)"),
     (r"\bJSON\b", "Jason", "Jason"),
     (r"\bPKCE\b", "pixy", "pixy"),
+    (r"\bOWASP\b", "[OWASP](/ˈOwˌɑsp/)", "[OWASP](/ˈQwˌɒsp/)"),
     (r"\bCAP\b", "cap", "cap"),
     (r"\bSHA\b", "shah", "shah"),
     (r"\bINCR\b", "increment", "increment"),

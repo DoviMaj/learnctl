@@ -51,6 +51,7 @@ export function loadFile(file: number): Promise<ArrayBuffer> {
   return loading;
 }
 
+/** Loads what a voice has recorded. Nothing changes until the returned function runs. */
 async function takeVoice(voice: Voice) {
   const recordings: Recordings = await (await load(`${voice.id}/voice.json`)).json();
   return () => {
@@ -68,8 +69,8 @@ export async function loadVoices() {
     const wanted = voices.find(({ id }) => id === useProgress.getState().voice) ?? voices[0];
     const others = voices.filter((voice) => voice !== wanted);
     for (const voice of [wanted, ...others.slice(0, 1)]) {
-      const use = await takeVoice(voice).catch(() => null);
-      if (use) return use();
+      const switchTo = await takeVoice(voice).catch(() => null);
+      if (switchTo) return switchTo();
     }
   } catch {
     // Without recordings the device's own voice reads
@@ -81,9 +82,9 @@ let latestChoice = 0;
 export async function chooseVoice(voice: Voice) {
   const choice = ++latestChoice;
   try {
-    const use = await takeVoice(voice);
+    const switchTo = await takeVoice(voice);
     if (choice !== latestChoice) return;
-    use();
+    switchTo();
     updateProgress({ voice: voice.id });
   } catch (error) {
     if (choice === latestChoice) throw error;

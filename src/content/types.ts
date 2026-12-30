@@ -73,7 +73,20 @@ export interface Lesson {
   interviewLine: string;
   /** A name from the animations.ts of this path. Shown instead of the diagram. */
   animation?: string;
+  /** Which steps the captions of the animation already say, counted from 0. The voice then skips them. */
+  stepsInAnimation?: number[];
   questions: Question[];
+}
+
+/** Something to build after a level. Nobody has to. */
+export interface Project {
+  title: string;
+  goal: string;
+  needs: string;
+  hours: number;
+  steps: string[];
+  /** How you know that it works. */
+  doneWhen: string;
 }
 
 export interface Level {

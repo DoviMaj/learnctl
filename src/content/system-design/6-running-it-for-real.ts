@@ -11,17 +11,19 @@ export const level: Level = {
       example: 'You don’t drive to the post office for each letter. You collect them and go once.',
       diagram: '50,000 views per second > queue > worker adds them up* > one update',
       steps: [
-        'Put each event in a queue.',
+        'If every view changes the same row, the updates wait for each other, because only one can change a row at a time. So put each event in a queue.',
         'A worker collects events for a few seconds.',
         'It saves the total with one update.',
         'For charts, save one total per day.',
         'The chart reads 30 rows, not billions.',
       ],
-      useWhen: 'Use it for views, likes, clicks, sensor data and reports.',
+      useWhen:
+        'Use it for views, likes, clicks, sensor data and reports. If only the newest value matters, such as a courier’s position, keep it in Redis and replace it each time.',
       avoidWhen: 'Don’t use it for money or stock, where each change must count right away.',
       cost: 'The numbers are a few seconds behind. And if a worker crashes just after saving, it may add the same events again, so the total can be slightly too high.',
       interviewLine: 'I’d collect events in a queue, save them in batches and store daily totals for the charts.',
       animation: 'batching-and-prepared-totals',
+      stepsInAnimation: [1, 2],
       questions: [
         {
           id: '5-0',
@@ -99,7 +101,7 @@ export const level: Level = {
       steps: [
         'Look at each part and ask: what if this one stops? If everything stops with it, it’s a single point of failure.',
         'Keep a replica that’s ready to take over.',
-        'Health checks notice the failure, and the app switches.',
+        'Health checks notice the failure, and the app switches to the replica. That’s called failover.',
         'Also save backups from earlier moments.',
         'Test restoring them. An untested backup may not work.',
       ],
@@ -170,6 +172,25 @@ export const level: Level = {
           ],
           animation: 'failover-and-backups',
         },
+        {
+          id: '11-2',
+          type: 'match',
+          question: 'Match each term with its meaning.',
+          pairs: [
+            ['Replica', 'A live copy of the database'],
+            ['Backup', 'A saved copy from earlier'],
+            ['Failover', 'Switch to the healthy one'],
+            ['Health check', 'Notices that a part stopped'],
+          ],
+          setup: 'Four things that help when something goes wrong.',
+          why: 'Replicas help you stay up. Backups help you go back in time.',
+          deeper: [
+            'A **health check** asks each part every few seconds: “are you there?” After several missed answers, it counts as stopped.',
+            'The **replica** is ready with the same data, and **failover** is the moment you switch to it.',
+            'The **backup** is for a different problem: the data itself is wrong or deleted. So remember: a replica protects you when a **machine** breaks, and a backup protects you when a **person or a bug** breaks the data.',
+          ],
+          animation: 'failover-and-backups',
+        },
       ],
     },
     {
@@ -193,6 +214,7 @@ export const level: Level = {
       cost: 'Storing every log line and trace gets expensive. So keep all errors, but only a small part of the normal requests, for example 1 in 100.',
       interviewLine: 'I’d watch errors and p95, trace a slow request to find the step, and alert on failed checkouts.',
       animation: 'logs-metrics-and-traces',
+      stepsInAnimation: [3, 4],
       questions: [
         {
           id: '12-11',

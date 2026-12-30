@@ -10,7 +10,7 @@ const ARRIVAL_MS = 880;
 /** A lost message falls before it arrives. */
 const LOST_AT = 0.55;
 
-export const lineName = (first: string, second: string) => [first, second].sort().join('>');
+export const lineName = (first: string, second: string) => [first, second].toSorted().join('>');
 /** Nodes have a name under them, so they stand a little higher than their place says. */
 export const nodeTop = (y: number) => y * 0.91 - 2.5;
 
@@ -24,21 +24,22 @@ function iconOf(stage: HTMLElement, node: string) {
   return stage.querySelector(`[data-node="${node}"] .icon-tile`);
 }
 
+const placeOf = (left: number, top: number, scale: number) =>
+  `translate(-50%,-50%) translate(${left}px,${top}px) scale(${scale})`;
+
 function flyPacket(packet: HTMLElement, x: number, y: number, isLost: boolean) {
-  const at = (left: number, top: number, scale: number) =>
-    `translate(-50%,-50%) translate(${left}px,${top}px) scale(${scale})`;
   const lostWay = [
-    { transform: at(0, 0, 0.3), opacity: 0 },
-    { transform: at(x * 0.12, y * 0.12, 1), opacity: 1, offset: 0.16 },
-    { transform: at(x, y, 1), opacity: 1, offset: 0.62 },
-    { transform: at(x, y + 4, 1.06), opacity: 1, offset: 0.7 },
-    { transform: at(x, y + 46, 0.8), opacity: 0 },
+    { transform: placeOf(0, 0, 0.3), opacity: 0 },
+    { transform: placeOf(x * 0.12, y * 0.12, 1), opacity: 1, offset: 0.16 },
+    { transform: placeOf(x, y, 1), opacity: 1, offset: 0.62 },
+    { transform: placeOf(x, y + 4, 1.06), opacity: 1, offset: 0.7 },
+    { transform: placeOf(x, y + 46, 0.8), opacity: 0 },
   ];
   const way = [
-    { transform: at(0, 0, 0.3), opacity: 0 },
-    { transform: at(x * 0.1, y * 0.1, 1), opacity: 1, offset: 0.18 },
-    { transform: at(x * 0.9, y * 0.9, 1), opacity: 1, offset: 0.84 },
-    { transform: at(x, y, 0.35), opacity: 0 },
+    { transform: placeOf(0, 0, 0.3), opacity: 0 },
+    { transform: placeOf(x * 0.1, y * 0.1, 1), opacity: 1, offset: 0.18 },
+    { transform: placeOf(x * 0.9, y * 0.9, 1), opacity: 1, offset: 0.84 },
+    { transform: placeOf(x, y, 0.35), opacity: 0 },
   ];
   const timing = { duration: isLost ? LOST_FLIGHT_MS : FLIGHT_MS, easing: isLost ? 'ease-out' : GLIDE };
   packet.animate(isLost ? lostWay : way, { ...timing, fill: 'both' }).onfinish = () => packet.remove();

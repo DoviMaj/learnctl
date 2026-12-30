@@ -2,6 +2,7 @@
 // A copy without that API (npm start) shows no sign-in.
 import { create } from 'zustand';
 import { readSaved, writeSaved } from '../saved.ts';
+import { forgetSession } from '../session.ts';
 import { fingerprint, mergeProgress } from './merge.ts';
 import { forgetProgress, replaceProgress, useProgress, whenProgressChanges } from './progress.ts';
 import { readProgress } from './types.ts';
@@ -188,7 +189,7 @@ export async function signOut() {
   // On a shared computer the next person must not find, or take over, this progress. It is safe in the account.
   forgetProgress();
   writeSaved(ACCOUNT_KEY, null);
-  dispatchEvent(new Event('forget'));
+  forgetSession();
   location.reload();
 }
 

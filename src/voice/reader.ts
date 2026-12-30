@@ -4,7 +4,7 @@ import { scrollBehavior } from '../motion/motion.ts';
 import { updateProgress, useProgress } from '../progress/progress.ts';
 import { moveAfterReading } from '../session.ts';
 import { hasDeviceVoice, playDeviceVoice } from './device-player.ts';
-import { linesOnScreen } from './lines.ts';
+import { linesOnScreen, narrationsOnScreen, type Line, type Narration } from './lines.ts';
 import { SpeechError, type SpeechProblem } from './player.ts';
 import { allowSound, hasRecordings, playRecordings, setRecordingRate } from './recording-player.ts';
 import { useVoices } from './voices.ts';
@@ -56,32 +56,58 @@ function stopSound() {
 export function stopReading() {
   stopSound();
   useReader.setState({ isReading: false });
+  for (const narration of narrationsOnScreen()) narration.release();
+}
+
+/** One voice reads the whole screen: a recorded one if it has enough, else the device's. */
+function chooseVoiceFor(mayUseRecordings: boolean) {
+  const narrated = linesOnScreen({ isNarrated: true });
+  if (mayUseRecordings && hasRecordings(narrated)) return { lines: narrated, play: playRecordings, isRecording: true };
+  if (hasDeviceVoice) return { lines: narrated, play: playDeviceVoice, isRecording: false };
+  // The captions may be all that isn't recorded. The animation then plays on its own.
+  const lines = linesOnScreen({ isNarrated: false });
+  return mayUseRecordings && hasRecordings(lines) ? { lines, play: playRecordings, isRecording: true } : null;
+}
+
+/** Lines that are read in one go. Each caption of an animation stands alone, because its frame decides when to go on. */
+function piecesOf(lines: Line[], from: number) {
+  const pieces: { from: number; to: number }[] = [];
+  for (let line = from; line < lines.length; line++) {
+    const last = pieces.at(-1);
+    if (last && !lines[line].frame && !lines[line - 1].frame) last.to = line + 1;
+    else pieces.push({ from: line, to: line + 1 });
+  }
+  return pieces;
 }
 
 export async function readScreen(from = 0, mayUseRecordings = true) {
   stopSound();
-  const lines = linesOnScreen();
-  const isRecording = mayUseRecordings && hasRecordings(lines);
-  if (lines.length === 0 || (!isRecording && !hasDeviceVoice)) {
+  const voice = chooseVoiceFor(mayUseRecordings);
+  if (!voice || voice.lines.length === 0) {
     stopReading();
     return;
   }
+  const { lines, play, isRecording } = voice;
   const controller = new AbortController();
   const { signal } = controller;
   const mine = { controller, line: from, isRecording };
   reading = mine;
-  const play = isRecording ? playRecordings : playDeviceVoice;
+  for (const { frame } of lines.slice(from)) if (frame?.index === 0) frame.narration.waitAtStart();
+  const onLine = (line: number) => {
+    mine.line = line;
+    markLine(lines[line].element);
+  };
   try {
-    await play(lines, {
-      from,
-      rate: useProgress.getState().readingRate,
-      signal,
-      onLine(line) {
-        mine.line = line;
-        markLine(lines[line].element);
-      },
-    });
-    if (signal.aborted) return;
+    for (const piece of piecesOf(lines, from)) {
+      const { frame } = lines[piece.from];
+      const moves = frame?.narration.playFrame(frame.index, signal);
+      const { readingRate: rate } = useProgress.getState();
+      await play(lines, { ...piece, rate, signal, onLine });
+      // The next frame waits for both: the voice and what moves on the screen
+      await moves;
+      if (signal.aborted) return;
+      if (frame && frame.index === frame.narration.captions.length - 1) frame.narration.finish();
+    }
     markLine();
     await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_SCREENS_MS));
     if (!signal.aborted && !moveAfterReading()) stopReading();
@@ -96,6 +122,13 @@ export async function readScreen(from = 0, mayUseRecordings = true) {
     stopReading();
     useReader.setState({ note: PROBLEMS[problem] });
   }
+}
+
+/** Moves the voice to one frame of an animation. */
+export function readFrame(narration: Narration, index: number) {
+  const { lines } = chooseVoiceFor(true) ?? { lines: [] };
+  const line = lines.findIndex(({ frame }) => frame?.narration === narration && frame.index === index);
+  if (line >= 0) void readScreen(line);
 }
 
 export const canListen = () => useVoices.getState().recordings !== null || hasDeviceVoice;
@@ -119,7 +152,7 @@ export function setReadingRate(rate: number) {
   else if (useReader.getState().isReading) void readScreen(currentLine());
 }
 
-/** While the voice picker is open. */
+/** Listening stays on: continueReading goes on at the same line. */
 export const pauseReading = stopSound;
 export const continueReading = () => {
   if (useReader.getState().isReading) void readScreen(currentLine());

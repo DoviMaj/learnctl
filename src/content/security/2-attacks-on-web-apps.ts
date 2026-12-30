@@ -17,11 +17,14 @@ export const level: Level = {
         'The database can’t see where your code ends.',
         'Parameters fix it by sending the text separately.',
       ],
-      useWhen: 'Use parameters in every query, also inside your own tools and reports.',
-      avoidWhen: 'Don’t try to remove dangerous characters yourself. You’ll miss one.',
+      useWhen:
+        'Use parameters in every query, also inside your own tools and reports. An ORM, a library that writes the SQL for you, uses them too. But its raw queries can still join strings.',
+      avoidWhen:
+        'Don’t try to remove dangerous characters yourself. You’ll miss one. Parameters don’t work for column names, so compare those with a fixed list of your own.',
       cost: 'Nothing. Parameters are as easy as joining strings, and often faster.',
       interviewLine: 'All queries use parameters, and the app’s database user can’t delete tables.',
       animation: 'sql-injection',
+      stepsInAnimation: [2, 3],
       questions: [
         {
           id: '13-15',
@@ -80,10 +83,12 @@ export const level: Level = {
         'Escaping turns it back into plain text.',
       ],
       useWhen: 'Escape everything users write. React does this by default when you show text.',
-      avoidWhen: 'Avoid dangerouslySetInnerHTML with text from users. If you need HTML, clean it with a library.',
+      avoidWhen:
+        'Avoid dangerouslySetInnerHTML with text from users. If you need HTML, clean it with a library. A link that a user typed is risky too, so allow only addresses that start with https.',
       cost: 'The second layer, a content security policy, takes some work. It blocks unknown scripts, and at first that includes some of your own.',
       interviewLine: 'React escapes text for us, and a content security policy is the second layer.',
       animation: 'cross-site-scripting',
+      stepsInAnimation: [0, 3],
       questions: [
         {
           id: '13-18',
@@ -143,12 +148,14 @@ export const level: Level = {
         'The browser adds her cookie automatically.',
         'SameSite cookies plus a secret token in the form stop it.',
       ],
-      useWhen: 'Think about CSRF whenever you use cookies for login. Set CORS when another site must call your API.',
+      useWhen:
+        'Think about CSRF whenever you use cookies for login. Set CORS when another site must call your API. Only browsers follow it: a script on someone’s server ignores it.',
       avoidWhen:
         'Don’t copy any caller’s address into the CORS header when you use cookies. And don’t rely on CORS to stop requests: for some, the browser asks your server first, called a preflight, but a simple form is sent anyway.',
       cost: 'Very little work. But with the strictest SameSite setting, someone who opens your app from a link in an email looks logged out at first, because the cookie isn’t sent.',
       interviewLine: 'The session cookie is SameSite, and requests that change data also need a CSRF token.',
       animation: 'csrf-and-cors',
+      stepsInAnimation: [0, 1, 2],
       questions: [
         {
           id: '13-21',
@@ -179,20 +186,20 @@ export const level: Level = {
           ],
         },
         {
-          id: '13-23',
+          id: '13-45',
           type: 'match',
-          question: 'Match each attack with what happens.',
+          question: 'Match each term with its meaning.',
           pairs: [
-            ['XSS', 'Attacker’s code runs in your page'],
             ['CSRF', 'Another site uses the user’s login'],
-            ['SQL injection', 'User text becomes a database command'],
+            ['CORS', 'Which sites may read your answers'],
+            ['Preflight', 'The browser asks your server first'],
           ],
-          setup: 'These three names come up in almost every security conversation.',
-          why: 'All three come from trusting something you shouldn’t.',
+          setup: 'These words often come up together, but only one of them is an attack.',
+          why: 'CSRF is the attack. CORS is a set of rules, and the preflight is one part of it.',
           deeper: [
-            '**XSS**: trusting text from users in your page. Escape it.',
-            '**CSRF**: trusting that a request with a cookie was wanted. Use SameSite and tokens.',
-            '**SQL injection**: trusting text inside a command. Use parameters. If XSS gets into your page, it can also get around CSRF protection, so fix XSS first.',
+            '**CSRF** trusts that a request with a cookie was wanted. Stop it with SameSite and a token, not with CORS.',
+            '**CORS** is about reading. Without your permission, a page from another site can’t read the answer, even if the request arrived.',
+            'The **preflight** is a short question before the real request: may this site send this? A simple form skips it, so your server must be safe without it.',
           ],
         },
       ],
@@ -214,6 +221,7 @@ export const level: Level = {
       cost: 'You have to do it everywhere. One shared function and tests keep it from being forgotten.',
       interviewLine: 'Every query includes the owner, so asking for someone else’s order returns 404.',
       animation: 'broken-access-control',
+      stepsInAnimation: [3],
       questions: [
         {
           id: '13-24',
@@ -277,10 +285,12 @@ export const level: Level = {
         'An allow list and network rules stop it.',
       ],
       useWhen: 'Think of it with image imports, webhooks, link previews and PDF tools.',
-      avoidWhen: 'Don’t only search the text for “localhost”. There are many ways to write the same address.',
+      avoidWhen:
+        'Don’t only search the text for “localhost”. There are many ways to write the same address. If users may enter any address, look up its real IP address, refuse internal ones, and check again when it redirects to another one.',
       cost: 'A list of allowed sites limits what users can do. For any address, you need a separate, closed-off service.',
       interviewLine: 'Link previews run in a separate service that can’t reach our internal network.',
       animation: 'server-side-request-forgery',
+      stepsInAnimation: [0, 1],
       questions: [
         {
           id: '13-27',
@@ -315,7 +325,7 @@ export const level: Level = {
           id: '13-29',
           type: 'fill',
           sentence:
-            'Resolve the address first, refuse {internal} ones, and don’t follow {redirects} without checking again.',
+            'Look up the real IP address first, refuse {internal} ones, and don’t follow {redirects} without checking again.',
           extraWords: ['public', 'cookies'],
           setup: 'You must allow customers to enter their own webhook address.',
           why: 'A harmless address can redirect to an internal one.',

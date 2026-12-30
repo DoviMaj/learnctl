@@ -26,16 +26,20 @@ export function setRecordingRate(rate: number) {
   audio.playbackRate = rate;
 }
 
+const isRecorded = ({ parts }: Line) => parts.every(clipOf);
+
 export function hasRecordings(lines: Line[]) {
-  const recorded = lines.filter(({ parts }) => parts.every(clipOf)).length;
+  // An animation without one of its captions makes no sense
+  if (!lines.filter(({ frame }) => frame).every(isRecorded)) return false;
+  const recorded = lines.filter(isRecorded).length;
   return recorded > lines.length * MIN_RECORDED_SHARE;
 }
 
 /** One sound out of the pieces of every line, and the second at which each line starts. */
-async function joinClips(lines: Line[], from: number) {
+async function joinClips(lines: Line[], from: number, to: number) {
   const { recordings } = useVoices.getState();
   if (!recordings) throw new SpeechError('recording');
-  const clips = lines.map(({ parts }) => parts.map(clipOf).filter((clip) => clip !== undefined));
+  const clips = lines.slice(from, to).map(({ parts }) => parts.map(clipOf).filter((clip) => clip !== undefined));
   const files = new Map<number, ArrayBuffer>();
   const needed = new Set([0, ...clips.flat().map(([file]) => file)]);
   await Promise.all([...needed].map(async (file) => files.set(file, await loadFile(file))));
@@ -50,8 +54,8 @@ async function joinClips(lines: Line[], from: number) {
     bytes += size;
   };
   clips.forEach((lineClips, line) => {
-    if (line < from || lineClips.length === 0) return;
-    starts.push({ second: bytes / BYTES_PER_SECOND, line });
+    if (lineClips.length === 0) return;
+    starts.push({ second: bytes / BYTES_PER_SECOND, line: from + line });
     lineClips.forEach((clip, index) => {
       if (index > 0) add(recordings.s);
       add(clip);
@@ -61,8 +65,8 @@ async function joinClips(lines: Line[], from: number) {
   return { sound: new Blob(pieces, { type: 'audio/mpeg' }), starts };
 }
 
-export const playRecordings: Play = async (lines, { from, rate, onLine, signal }) => {
-  const { sound, starts } = await joinClips(lines, from).catch(() => {
+export const playRecordings: Play = async (lines, { from, to, rate, onLine, signal }) => {
+  const { sound, starts } = await joinClips(lines, from, to).catch(() => {
     throw new SpeechError('recording');
   });
   if (signal.aborted || starts.length === 0) return;
@@ -80,18 +84,20 @@ export const playRecordings: Play = async (lines, { from, rate, onLine, signal }
       onLine(line);
     };
     const timer = setInterval(follow, FOLLOW_EVERY_MS);
+    const listeners = new AbortController();
     const finish = (end: () => void) => {
       clearInterval(timer);
-      audio.onended = null;
-      audio.onerror = null;
+      listeners.abort();
       end();
     };
-    signal.addEventListener('abort', () => {
+    const options = { signal: listeners.signal };
+    const stop = () => {
       audio.pause();
       finish(resolve);
-    });
-    audio.onended = () => finish(resolve);
-    audio.onerror = () => finish(() => reject(new SpeechError('recording')));
+    };
+    signal.addEventListener('abort', stop, options);
+    audio.addEventListener('ended', () => finish(resolve), options);
+    audio.addEventListener('error', () => finish(() => reject(new SpeechError('recording'))), options);
     audio.play().catch((error: Error) => {
       if (signal.aborted) return;
       finish(() => reject(new SpeechError(error.name === 'NotAllowedError' ? 'blocked' : 'recording')));

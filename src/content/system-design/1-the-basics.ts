@@ -23,6 +23,7 @@ export const level: Level = {
       cost: 'Each extra part, such as a cache or a queue, adds a little waiting time and one more thing that can break.',
       interviewLine: 'Let me start simple: React, a Node API and Postgres. Then I’ll scale the part that breaks first.',
       animation: 'how-a-request-travels',
+      stepsInAnimation: [0, 1, 2],
       questions: [
         {
           id: '12-0',
@@ -71,7 +72,7 @@ export const level: Level = {
       steps: [
         'Find out how many people use it, and how often.',
         'Per day? 1 million a day is about 12 per second.',
-        'Per hour? Divide by 3,600.',
+        'Per hour? Divide by 3,600. If each person sends something every 10 seconds, divide the number of people by 10.',
         'Multiply by 5 to 10 for the busiest moment.',
         'Say what it means for your design.',
       ],
@@ -122,9 +123,11 @@ export const level: Level = {
       diagram: 'Orders, payments > Postgres (SQL)* · Carts, chats > MongoDB or Firestore (NoSQL)*',
       steps: [
         'In SQL, an order points to a customer by ID, and a JOIN brings them together.',
+        'A SQL database can also enforce rules. With a unique rule, it refuses a second row with the same value, even if two servers save at the same moment.',
         'SQL transactions across many tables are normal, so related changes stay together. MongoDB and Firestore have transactions too, but you usually design so you rarely need them.',
         'In a document store, you often save everything about one thing, such as a cart, in a single document. For a list that keeps growing, such as a chat, save one document per message, because documents have a size limit.',
         'You read that document by its ID, very fast.',
+        'A third kind, such as Redis, keeps data in memory. That’s very fast, so people use it for copies of popular data.',
       ],
       useWhen: 'Choose SQL for money, orders, stock and anything with many connections. It’s a good default.',
       avoidWhen: 'Avoid NoSQL if you’ll need many different searches and reports later.',
@@ -174,11 +177,11 @@ export const level: Level = {
         'You look up a phone number once and write it on a note next to the phone. The next time, you just read the note. If the number changes, the note is wrong until you update it.',
       diagram: 'Node > Redis (copy)* > only if missing: Postgres',
       steps: [
-        'Look in the cache first.',
+        'Look in the cache first. Redis, a very fast store in memory, is a common choice.',
         'If it’s there, use it. That’s called a hit.',
         'If not, ask the database. That’s a miss.',
         'Save a copy with an expiry time. If a popular copy expires and everyone asks the database at once, that’s a cache stampede.',
-        'When the data changes, delete or replace the copy.',
+        'When the data changes, delete or replace the copy. The database stays the source of truth: the place you trust when the two disagree.',
       ],
       useWhen: 'Use it for data that’s read often and changes rarely: products, settings, home pages.',
       avoidWhen:
@@ -285,14 +288,15 @@ export const level: Level = {
         'The first person in a region asks for an image.',
         'The CDN gets it from your server and keeps a copy.',
         'The next people get it from the CDN, close to them.',
-        'After the expiry time, it asks your server again.',
+        'After the expiry time, the CDN asks your server again.',
       ],
       useWhen: 'Use it for images, videos, scripts and pages that look the same for everyone.',
       avoidWhen:
-        'Never put personal pages, such as a cart or an account page, in a shared copy. The next visitor could see someone else’s page.',
+        'Never put personal pages, such as a cart or an account page, in a shared copy. The next visitor could see someone else’s page. And don’t use it for anything that must be right this second, such as the last check that a seat is free.',
       cost: 'When you replace an image, the CDN can keep showing the old copy until it expires, maybe for hours. The safest fix is a new name, such as logo-v2.png, because no copy of that name exists yet. You can also tell the CDN to delete its copy, called a purge, but copies in people’s browsers stay.',
       interviewLine: 'Images and public pages go on a CDN, so they’re close to the user and my servers do less.',
       animation: 'cdn',
+      stepsInAnimation: [0, 1, 2],
       questions: [
         {
           id: '2-6',

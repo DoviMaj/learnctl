@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
-import { BIG_QUIZZES, LEVELS, PATHS, quizTitle, type BigQuiz, type CourseLevel } from '../content/index.ts';
+import { aboutBigQuiz, levelNumbers, quizTitle } from '../content/course-text.ts';
+import { PATHS, bigQuizById, levelById, type BigQuiz, type CourseLevel } from '../content/index.ts';
 import { useProgress } from '../progress/progress.ts';
 import { isRead } from '../progress/status.ts';
-import { aboutBigQuiz } from '../quiz/big-quiz-text.ts';
 import type { Quiz } from '../quiz/quiz.ts';
 import { beginQuiz, openLesson } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
@@ -49,11 +49,10 @@ function AboutLevel({ level }: { level: CourseLevel }) {
 
 function AboutBigQuiz({ quiz }: { quiz: BigQuiz }) {
   const title = quizTitle(quiz);
-  const [first, last] = [quiz.levels[0], quiz.levels[quiz.levels.length - 1]];
   const about = aboutBigQuiz(quiz);
   return (
     <>
-      <p className="kicker">{quiz.isFinal ? PATHS[quiz.path].title : `Levels ${first.number} and ${last.number}`}</p>
+      <p className="kicker">{quiz.isFinal ? PATHS[quiz.path].title : levelNumbers(quiz)}</p>
       <h2 ref={speaks(title)}>{title}</h2>
       <p className="text" ref={speaks(about)}>
         {about}
@@ -62,7 +61,7 @@ function AboutBigQuiz({ quiz }: { quiz: BigQuiz }) {
         const heading = `Level ${level.number}: ${level.name}`;
         const lessons = level.lessons.map(({ name }) => name).join(', ');
         return (
-          <Fragment key={level.index}>
+          <Fragment key={level.id}>
             <h3 className="level-heading" ref={speaks(heading)}>
               {heading}
             </h3>
@@ -80,8 +79,8 @@ export function QuizIntroduction({ quiz }: { quiz: Quiz }) {
   const { about } = quiz;
   return (
     <QuizFrame quiz={quiz} keyNote="Press Enter to start" mainLabel="Start the quiz" onMain={beginQuiz}>
-      {about.kind === 'level' && <AboutLevel level={LEVELS[about.index]} />}
-      {about.kind === 'big' && <AboutBigQuiz quiz={BIG_QUIZZES[about.index]} />}
+      {about.kind === 'level' && <AboutLevel level={levelById(about.id)} />}
+      {about.kind === 'big' && <AboutBigQuiz quiz={bigQuizById(about.id)} />}
     </QuizFrame>
   );
 }

@@ -15,7 +15,7 @@ export const level: Level = {
       steps: [
         'Start a transaction and save the order.',
         'In the same transaction, add a row: “send confirmation for order 901”.',
-        'Commit. Now both exist, or neither does.',
+        'Commit. Now both the order and the note exist, or neither does.',
         'A worker reads the open rows and does the work.',
         'It marks each row as done.',
       ],
@@ -24,6 +24,7 @@ export const level: Level = {
       cost: 'The worker can crash after it sends the email but before it marks the row as done. Then it sends it again. So give each message a key, so the receiver can ignore the repeat.',
       interviewLine: 'I save the event in an outbox in the same transaction, so a crash can’t lose it.',
       animation: 'outbox',
+      stepsInAnimation: [0, 1],
       questions: [
         {
           id: '12-5',
@@ -185,7 +186,7 @@ export const level: Level = {
       useWhen:
         'Choose consistency for payments, bookings and stock. Choose availability for feeds, likes and product pages.',
       avoidWhen: 'Don’t say “I’d choose CA”. In a distributed system, connections do break, so you must have a plan.',
-      cost: 'If you choose consistency, some users get an error while the connection is broken. If you choose availability, two copies can end up different, and you have to fix that afterwards.',
+      cost: 'If you choose consistency, some users get an error while the connection is broken. If you choose availability, two copies can end up different, and you have to fix that afterwards. The same happens if you run two main databases that both accept writes.',
       interviewLine: 'For payments I’d rather show an error than be wrong. For the feed, slightly old data is fine.',
       animation: 'consistency-or-availability',
       questions: [
@@ -257,10 +258,10 @@ export const level: Level = {
         'A newspaper is printed and delivered before you wake up. But a famous person’s speech isn’t printed for each fan. Whoever is interested turns on the TV.',
       diagram: 'new post > worker > copies to followers’ feeds* · famous account > added when you open the app*',
       steps: [
-        'Someone posts, and the post is saved once.',
-        'A worker adds its ID to the feed of each follower.',
+        'Someone posts. The photo goes to storage, and then the post is saved once.',
+        'A job goes in a queue, and a worker adds the post’s ID to the feed of each follower. That’s fan-out on write.',
         'Opening the app reads a feed that’s already prepared.',
-        'Posts from very popular accounts are added at that moment.',
+        'Posts from very popular accounts are added at that moment. That’s fan-out on read. Using both, depending on the number of followers, is called a hybrid.',
         'Older posts load with a cursor, not with page numbers.',
       ],
       useWhen: 'Use it for social feeds, activity lists and notifications.',
@@ -268,6 +269,7 @@ export const level: Level = {
       cost: 'You store the same post ID in many feeds, and each new post creates work for the workers. You accept that because people read feeds much more often than they post.',
       interviewLine: 'I’d fan out on write for normal accounts and add posts from very popular ones on read.',
       animation: 'feeds-and-fan-out',
+      stepsInAnimation: [2],
       questions: [
         {
           id: '6-0',

@@ -1,30 +1,32 @@
 // The app with sign-in: the real API with a real Postgres in memory, a stand-in for WorkOS, and browsers as devices.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { createServer, type Server } from 'node:http';
+import { text } from 'node:stream/consumers';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
+import { launchBrowser, openPage } from './setup.ts';
 
 const PORT = 5188;
 const WORKOS_PORT = 5189;
 const ADDRESS = `http://localhost:${PORT}`;
-const root = fileURLToPath(new URL('..', import.meta.url));
-const workosCalls = [];
-let standIn;
-let server;
-let browser;
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const workosCalls: string[] = [];
+let standIn: Server;
+let server: ChildProcess;
+let browser: Browser;
 
 /** Signs in whoever is named in the browser's "person" cookie, as the sign-in page of WorkOS would after the code. */
 function startStandIn() {
   return createServer(async (request, response) => {
-    const { pathname, searchParams } = new URL(request.url, 'http://localhost');
-    const body = Buffer.concat(await Array.fromAsync(request)).toString();
+    const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
+    const body = await text(request);
     workosCalls.push(`${request.method} ${pathname} ${body}`);
     if (pathname === '/user_management/authorize') {
       const person = /person=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? 'nobody';
-      const back = new URL(searchParams.get('redirect_uri'));
-      back.search = new URLSearchParams({ code: person, state: searchParams.get('state') });
+      const back = new URL(searchParams.get('redirect_uri') ?? '');
+      back.search = new URLSearchParams({ code: person, state: searchParams.get('state') ?? '' }).toString();
       response.writeHead(302, { location: back.href }).end();
       return;
     }
@@ -48,18 +50,14 @@ before(async () => {
   standIn = startStandIn();
   const env = {
     ...process.env,
-    PORT,
+    PORT: String(PORT),
     WORKOS_URL: `http://localhost:${WORKOS_PORT}`,
     WORKOS_API_KEY: 'test-key',
     WORKOS_CLIENT_ID: 'test-client',
   };
-  server = spawn('node', ['tools/online.mjs'], { cwd: root, env, stdio: ['ignore', 'pipe', 'inherit'] });
-  await new Promise((resolve) => server.stdout.once('data', resolve));
-  browser = await chromium.launch({
-    channel: process.env.BROWSER_CHANNEL ?? 'chrome',
-    headless: true,
-    args: ['--mute-audio'],
-  });
+  server = spawn('node', ['tools/online.ts'], { cwd: root, env, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise((resolve) => server.stdout?.once('data', resolve));
+  browser = await launchBrowser();
 });
 
 after(async () => {
@@ -68,35 +66,38 @@ after(async () => {
   standIn?.close();
 });
 
-async function newDevice(options = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
-  const page = await context.newPage();
-  page.problems = [];
-  page.on('pageerror', (error) => page.problems.push(error.message));
-  await page.goto(ADDRESS);
-  await page.locator('.foot [data-a="account"]').waitFor();
+/** What went wrong in any of the pages. */
+const problems: string[] = [];
+async function newDevice(options: BrowserContextOptions = {}) {
+  const { page } = await openPage(browser, ADDRESS, options, problems);
+  await page.locator('.page-foot [data-account]').waitFor();
   return page;
 }
 
-async function signIn(page, person) {
+async function signIn(page: Page, person: string) {
   await page.context().addCookies([{ name: 'person', value: person, domain: 'localhost', path: '/' }]);
-  await page.locator('.foot [data-a="account"]').click();
-  await page.locator('.foot [data-a="account"]', { hasText: `${person}@example.com` }).waitFor();
+  await page.locator('.page-foot [data-account]').click();
+  await page.locator('.page-foot [data-account]', { hasText: `${person}@example.com` }).waitFor();
 }
 
-const isSaved = (page) =>
-  page.waitForFunction(() => /saved to your account/.test(document.querySelector('#sync')?.textContent));
-const lessonsRead = (page) => page.locator('.stats b').first().textContent();
+const isSaved = (page: Page) =>
+  page.waitForFunction(() => /saved to your account/.test(document.querySelector('#sync')?.textContent ?? ''));
+const lessonsRead = (page: Page) =>
+  page
+    .locator('.stats b')
+    .first()
+    .textContent()
+    .then((shown) => shown ?? '');
 // The fourth screen of a lesson marks it as read
-async function readLesson(page, lesson) {
+async function readLesson(page: Page, lesson: string | null) {
   const saved = page.waitForResponse((response) => response.request().method() === 'PUT' && response.ok());
-  await page.locator(`.path [data-c="${lesson}"]`).click();
-  for (let screen = 0; screen < 3; screen++) await page.locator('[data-a="cn"]').click();
+  await page.locator(`.path-levels [data-lesson="${lesson}"]`).click();
+  for (let screen = 0; screen < 3; screen++) await page.locator('.action-bar .button-main').click();
   await saved;
   await page.keyboard.press('Escape');
-  await page.locator('.path').waitFor();
+  await page.locator('.path-levels').waitFor();
 }
-const lookAgain = async (page) => {
+const lookAgain = async (page: Page) => {
   await page.waitForTimeout(5100);
   const looked = page.waitForResponse(
     (response) => response.url().endsWith('/api/progress') && response.request().method() === 'GET',
@@ -107,8 +108,8 @@ const lookAgain = async (page) => {
 
 test('progress follows the person to another device, both ways, and what was done before signing in is kept', async () => {
   const mac = await newDevice();
-  await mac.locator('.path [data-c]').first().click();
-  for (let screen = 0; screen < 3; screen++) await mac.locator('[data-a="cn"]').click();
+  await mac.locator('.path-levels [data-lesson]').first().click();
+  for (let screen = 0; screen < 3; screen++) await mac.locator('.action-bar .button-main').click();
   await mac.keyboard.press('Escape');
   assert.match(await lessonsRead(mac), /^1 of/);
   await signIn(mac, 'ana');
@@ -117,15 +118,16 @@ test('progress follows the person to another device, both ways, and what was don
   const phone = await newDevice({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await signIn(phone, 'ana');
   assert.match(await lessonsRead(phone), /^1 of/);
-  const second = await phone.locator('.path [data-c]').nth(1).getAttribute('data-c');
+  const second = await phone.locator('.path-levels [data-lesson]').nth(1).getAttribute('data-lesson');
   await readLesson(phone, second);
 
   await lookAgain(mac);
-  await mac.waitForFunction(() => /^2 of/.test(document.querySelector('.stats b').textContent));
+  await mac.waitForFunction(() => document.querySelector('.stats b')?.textContent?.startsWith('2 of'));
   await mac.reload();
   await isSaved(mac);
   assert.match(await lessonsRead(mac), /^2 of/);
-  assert.deepEqual([...mac.problems, ...phone.problems], []);
+  // Nothing broke the security headers either: the browser reports that as an error
+  assert.deepEqual(problems, []);
 });
 
 test('two devices that change something at the same time both keep it', async () => {
@@ -134,8 +136,8 @@ test('two devices that change something at the same time both keep it', async ()
   const second = await newDevice();
   await signIn(second, 'ben');
   const lessons = await first
-    .locator('.path [data-c]')
-    .evaluateAll((buttons) => buttons.map((button) => button.dataset.c));
+    .locator('.path-levels [data-lesson]')
+    .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('data-lesson')));
   await readLesson(first, lessons[2]);
   // The second device has not seen the first one's lesson, so its save is refused, put together and saved again
   await readLesson(second, lessons[3]);
@@ -147,13 +149,14 @@ test('two devices that change something at the same time both keep it', async ()
 test('signing out leaves nothing for the next person, and people never see each other’s progress', async () => {
   const page = await newDevice();
   await signIn(page, 'cleo');
-  const lesson = await page.locator('.path [data-c]').first().getAttribute('data-c');
+  const lesson = await page.locator('.path-levels [data-lesson]').first().getAttribute('data-lesson');
   await readLesson(page, lesson);
-  await page.locator('.foot [data-a="account"]').click();
+  await page.locator('.page-foot [data-account]').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page.getByText('0 of 30').waitFor();
+  await page.locator('.page-foot [data-account]', { hasText: 'Sign in' }).waitFor();
+  assert.match(await lessonsRead(page), /^0 of/);
   assert.ok(workosCalls.some((call) => call.includes('sessions/revoke') && call.includes('session_cleo')));
-  assert.equal(await page.evaluate(() => localStorage.getItem('sd-path-who')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('learnctl-account')), null);
   await signIn(page, 'dan');
   assert.match(await lessonsRead(page), /^0 of/);
   const back = await newDevice();
@@ -165,8 +168,8 @@ test('progress made without a connection is saved to the account when it is back
   const page = await newDevice();
   await signIn(page, 'eve');
   await page.route('**/api/progress', (route) => route.abort());
-  await page.locator('.path [data-c]').first().click();
-  for (let screen = 0; screen < 3; screen++) await page.locator('[data-a="cn"]').click();
+  await page.locator('.path-levels [data-lesson]').first().click();
+  for (let screen = 0; screen < 3; screen++) await page.locator('.action-bar .button-main').click();
   await page.keyboard.press('Escape');
   await page.getByText('It goes to your account when the connection is back').waitFor();
   await page.unroute('**/api/progress');
@@ -180,7 +183,7 @@ test('progress made without a connection is saved to the account when it is back
 test('a sign-in that fails or that another browser started signs nobody in', async () => {
   const page = await newDevice();
   await page.context().addCookies([{ name: 'person', value: 'refused', domain: 'localhost', path: '/' }]);
-  await page.locator('.foot [data-a="account"]').click();
+  await page.locator('.page-foot [data-account]').click();
   await page.getByText('Sign-in didn’t work').waitFor();
   assert.equal(page.url(), `${ADDRESS}/`);
   await page.goto(`${ADDRESS}/api/callback?code=mallory&state=made-up`);
@@ -192,11 +195,11 @@ test('scripts can’t read the session, and other sites and broken saves are ref
   const page = await newDevice();
   await signIn(page, 'gina');
   assert.ok(!(await page.evaluate(() => document.cookie)).includes('session'));
-  const save = (body) =>
+  const save = (progress: object) =>
     page.evaluate(async (body) => {
       const response = await fetch('/api/progress', { method: 'PUT', body: JSON.stringify(body) });
       return (await response.json()).error;
-    }, body);
+    }, progress);
   assert.equal(await save({ email: 'gina@example.com', version: 0, state: [] }), 'bad-request');
   assert.equal(await save({ email: 'gina@example.com', version: 7, state: {} }), 'changed');
   assert.equal(await save({ email: 'hugo@example.com', version: 0, state: {} }), 'other-account');
@@ -212,10 +215,10 @@ test('scripts can’t read the session, and other sites and broken saves are ref
 test('deleting the account signs out everywhere and keeps this browser’s progress', async () => {
   const page = await newDevice();
   await signIn(page, 'iris');
-  await readLesson(page, await page.locator('.path [data-c]').first().getAttribute('data-c'));
+  await readLesson(page, await page.locator('.path-levels [data-lesson]').first().getAttribute('data-lesson'));
   const other = await newDevice();
   await signIn(other, 'iris');
-  await page.locator('.foot [data-a="account"]').click();
+  await page.locator('.page-foot [data-account]').click();
   await page.getByRole('button', { name: 'Delete account' }).click();
   await page.getByRole('button', { name: 'Yes, delete it' }).click();
   await page.getByText('Your account is deleted').waitFor();

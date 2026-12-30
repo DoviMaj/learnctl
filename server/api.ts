@@ -12,10 +12,19 @@ const MAX_BODY_LENGTH = 200_000;
 const SESSION_COOKIE = '__Host-session';
 const STATE_COOKIE = '__Host-sign-in';
 
-/** A row as the database gives it. The queries below say which columns it has. */
-// oxlint-disable-next-line typescript/no-explicit-any
-export type Row = Record<string, any>;
-type Query = (text: string, values: unknown[]) => Promise<Row[]>;
+/** Runs one statement. The caller says which columns the rows have. */
+export type Query = <Row>(text: string, values: unknown[]) => Promise<Row[]>;
+
+interface AccountRow {
+  id: string;
+  workos_id: string;
+  email: string;
+  /** JSON text */
+  state: string | null;
+  version: number;
+  workos_session: string | null;
+  is_old: boolean;
+}
 
 class ApiError extends Error {
   readonly status: number;
@@ -70,7 +79,7 @@ export function createApi({ query, workos }: { query: Query; workos: Workos }) {
     const token = readCookie(request, SESSION_COOKIE);
     if (!token) throw new ApiError(401, 'signed-out');
     const tokenHash = await hashOf(token);
-    const [account] = await query(
+    const [account] = await query<AccountRow>(
       `SELECT accounts.id, workos_id, email, state, version, workos_session, expires_at < $3 AS is_old
        FROM sessions JOIN accounts ON accounts.id = account_id WHERE token_hash = $1 AND expires_at > $2`,
       [tokenHash, now, now + SESSION_LIFE_MS - RENEW_AFTER_MS],
@@ -103,7 +112,7 @@ export function createApi({ query, workos }: { query: Query; workos: Workos }) {
         return redirect('/?sign-in=failed', done);
       }
       const token = newToken();
-      const [account] = await query(
+      const [account] = await query<{ id: string }>(
         `INSERT INTO accounts (id, workos_id, email, created_at) VALUES ($1, $2, $3, $4)
          ON CONFLICT (workos_id) DO UPDATE SET email = excluded.email RETURNING id`,
         [crypto.randomUUID(), person.id, person.email, now],
@@ -137,7 +146,7 @@ export function createApi({ query, workos }: { query: Query; workos: Workos }) {
         throw new ApiError(400, 'bad-request');
       }
       if (email !== account.email) throw new ApiError(409, 'other-account');
-      const saved = await query(
+      const saved = await query<{ version: number }>(
         'UPDATE accounts SET state = $1, version = version + 1 WHERE id = $2 AND version = $3 RETURNING version',
         [JSON.stringify(state), account.id, version],
       );

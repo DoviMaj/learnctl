@@ -1,19 +1,29 @@
 // A quiz from its first question to its result.
-import { BIG_QUIZZES, LEVELS, hasQuestion, lessonOfQuestion, lessonsOfPath, levelOfLesson } from '../content/index.ts';
+import { bigQuizLength, lessonsOfQuiz } from '../content/course-text.ts';
+import {
+  LEVELS,
+  bigQuizById,
+  hasQuestion,
+  lessonOfQuestion,
+  lessonsOfPath,
+  levelById,
+  levelOfLesson,
+} from '../content/index.ts';
 import type { Lesson } from '../content/types.ts';
 import { dayOf, isRead, missedInPath } from '../progress/status.ts';
 import type { Progress, QuizScore } from '../progress/types.ts';
 import { shuffle } from './shuffle.ts';
 
-const REVIEW_LENGTH = 10;
-const MIXED_LENGTH = 12;
+export const REVIEW_LENGTH = 10;
+export const MIXED_LENGTH = 12;
 const QUESTIONS_PER_LESSON = 2;
 /** With fewer lessons read, a mixed test would repeat itself, so it asks about the whole path. */
 const MIN_LESSONS_FOR_MIXED = 5;
 const PASS_SHARE = 0.7;
 
-/** index: which level, or which bigger quiz. */
-export type QuizKind = { kind: 'level' | 'big'; index: number } | { kind: 'review' | 'mixed' };
+/** id: which level, or which bigger quiz. */
+export type QuizKind =
+  { kind: 'level'; id: number } | { kind: 'big'; id: number } | { kind: 'review' } | { kind: 'mixed' };
 
 export interface Quiz {
   about: QuizKind;
@@ -29,7 +39,7 @@ export interface Quiz {
 }
 
 const leastSeenFirst = (questions: string[], { timesSeen }: Progress) =>
-  shuffle(questions).sort((first, second) => (timesSeen[first] ?? 0) - (timesSeen[second] ?? 0));
+  shuffle(questions).toSorted((first, second) => (timesSeen[first] ?? 0) - (timesSeen[second] ?? 0));
 const questionIds = (lesson: Lesson) => lesson.questions.map(({ id }) => id);
 
 function questionsFor(about: QuizKind, progress: Progress): string[] {
@@ -37,20 +47,21 @@ function questionsFor(about: QuizKind, progress: Progress): string[] {
     shuffle(lessons.flatMap((lesson) => leastSeenFirst(questionIds(lesson), progress).slice(0, count)));
   switch (about.kind) {
     case 'level':
-      return fromEach(LEVELS[about.index].lessons, QUESTIONS_PER_LESSON);
+      return fromEach(levelById(about.id).lessons, QUESTIONS_PER_LESSON);
     case 'big': {
-      const { levels, questionsPerLesson } = BIG_QUIZZES[about.index];
-      return fromEach(
-        levels.flatMap(({ lessons }) => lessons),
-        questionsPerLesson,
-      );
+      const quiz = bigQuizById(about.id);
+      const { questionsPerLesson, questionCount } = bigQuizLength(quiz);
+      const questions = fromEach(lessonsOfQuiz(quiz), questionsPerLesson);
+      return questions.length > questionCount
+        ? shuffle(leastSeenFirst(questions, progress).slice(0, questionCount))
+        : questions;
     }
     case 'review':
       return shuffle(missedInPath(progress)).slice(0, REVIEW_LENGTH);
     case 'mixed': {
       const all = lessonsOfPath(progress.path);
       const known = all.filter(
-        (lesson) => isRead(progress, lesson) || progress.levelScores[levelOfLesson(lesson.id).index],
+        (lesson) => isRead(progress, lesson) || progress.levelScores[levelOfLesson(lesson.id).id],
       );
       const lessons = known.length >= MIN_LESSONS_FOR_MIXED ? known : all;
       return shuffle(leastSeenFirst(lessons.flatMap(questionIds), progress).slice(0, MIXED_LENGTH));
@@ -116,12 +127,12 @@ export function recordResult(quiz: Quiz, progress: Progress): Partial<Progress> 
   const right = rightFirstTime(quiz);
   const { about } = quiz;
   if (about.kind === 'level') {
-    const score = withScore(progress.levelScores[about.index], right);
-    return { days, levelScores: { ...progress.levelScores, [about.index]: score } };
+    const score = withScore(progress.levelScores[about.id], right);
+    return { days, levelScores: { ...progress.levelScores, [about.id]: score } };
   }
   if (about.kind === 'big') {
-    const score = withScore(progress.bigQuizScores[about.index], right);
-    return { days, bigQuizScores: { ...progress.bigQuizScores, [about.index]: score } };
+    const score = withScore(progress.bigQuizScores[about.id], right);
+    return { days, bigQuizScores: { ...progress.bigQuizScores, [about.id]: score } };
   }
   return { days };
 }
@@ -136,16 +147,17 @@ export type AfterQuiz = { bigQuiz: number } | { level: number; lesson: number } 
 /** What to do after a level or bigger quiz: the bigger quiz it completes, or the next level of the path. */
 export function afterQuiz({ about }: Quiz, progress: Progress): AfterQuiz {
   if (about.kind !== 'level' && about.kind !== 'big') return null;
-  const bigQuiz = BIG_QUIZZES[about.kind === 'level' ? LEVELS[about.index].bigQuiz : about.index];
-  const lastLevel = bigQuiz.levels[bigQuiz.levels.length - 1].index;
+  const bigQuiz = bigQuizById(about.kind === 'level' ? levelById(about.id).bigQuiz : about.id);
+  const lastLevel = bigQuiz.levels[bigQuiz.levels.length - 1].id;
   const completesBigQuiz =
     about.kind === 'level' &&
-    about.index === lastLevel &&
-    bigQuiz.levels.every(({ index }) => progress.levelScores[index]) &&
-    !progress.bigQuizScores[bigQuiz.index];
-  if (completesBigQuiz) return { bigQuiz: bigQuiz.index };
-  const next = LEVELS[(about.kind === 'level' ? about.index : lastLevel) + 1];
+    about.id === lastLevel &&
+    bigQuiz.levels.every(({ id }) => progress.levelScores[id]) &&
+    !progress.bigQuizScores[bigQuiz.id];
+  if (completesBigQuiz) return { bigQuiz: bigQuiz.id };
+  const done = levelById(about.kind === 'level' ? about.id : lastLevel);
+  const next = LEVELS[LEVELS.indexOf(done) + 1];
   if (next?.path !== progress.path) return null;
   const lesson = next.lessons.find((candidate) => !isRead(progress, candidate)) ?? next.lessons[0];
-  return { level: next.index, lesson: lesson.id };
+  return { level: next.id, lesson: lesson.id };
 }

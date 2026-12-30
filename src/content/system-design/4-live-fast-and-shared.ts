@@ -21,10 +21,11 @@ export const level: Level = {
         'Choose polling if a few seconds late is fine, SSE for live updates, WebSocket for chat, and webhooks between companies.',
       avoidWhen:
         'Don’t plan a webhook to a browser. A webhook calls a public address, and a person’s browser doesn’t have one.',
-      cost: 'With SSE and WebSocket, each open page keeps a connection to your server, and each one uses some memory. When a phone loses its signal, the page must reconnect and ask what it missed.',
+      cost: 'With SSE and WebSocket, each open page keeps a connection to your server, and each one uses some memory. When a phone loses its signal, the page must reconnect and ask what it missed. So save each update before you publish it. One lost position on a map doesn’t matter, because a newer one comes soon. A lost chat message does.',
       interviewLine:
         'The customer only watches the map, so server-sent events are enough. For chat I’d use a WebSocket.',
       animation: 'polling-sse-websocket-and-webhook',
+      stepsInAnimation: [3],
       questions: [
         {
           id: '7-1',
@@ -124,6 +125,19 @@ export const level: Level = {
             'For chat messages, payments and orders, each one matters. There you need sequence numbers, retries and dedupe. Knowing when you **don’t** need all that is also good design, because it keeps the system simple.',
           ],
         },
+        {
+          id: '10-7',
+          type: 'type',
+          question: 'You show an AI’s answer word by word while it’s being written. What is this called?',
+          accepted: ['streaming', 'stream', 'response streaming', 'token streaming'],
+          setup: 'The AI needs about 10 seconds to finish the full answer.',
+          why: 'It’s streaming. The user sees something in about a second and not after ten.',
+          deeper: [
+            'The total time is the same, but it **feels** much shorter. The reader starts after one second and reads while the rest is being written.',
+            'How it works: the AI sends its answer in small pieces to your Node server, and Node passes each piece to the browser, usually with **server-sent events**.',
+            'Think about what happens if the connection breaks in the middle: save the text as it arrives, so the user can reload and still see it. If you’ve worked with AI features, expect a question about this.',
+          ],
+        },
       ],
     },
     {
@@ -196,57 +210,6 @@ export const level: Level = {
             'Use it for things that rarely fail and are easy to undo: likes, moving a card, marking as read. For payments or bookings, wait for the real answer, because “paid… oh no, it wasn’t” is a terrible experience.',
           ],
         },
-        {
-          id: '10-6',
-          type: 'choice',
-          question:
-            'GraphQL loads 50 tasks and then runs one query per task to get its owner. Which tool turns those 50 queries into one?',
-          right: 'DataLoader',
-          wrong: ['A CDN', 'A webhook'],
-          setup: 'Each task in the list shows the name of the person who owns it.',
-          why: 'DataLoader collects the IDs and asks for all the owners in one query. It solves N+1.',
-          deeper: [
-            'In GraphQL, each field has its own small function, called a **resolver**. The one for “owner” runs once per task, so 50 tasks mean 50 queries. You don’t see a loop in your code, which makes it easy to miss.',
-            '**DataLoader** waits a tiny moment, collects all the IDs that were asked for, and makes **one** query: `WHERE id IN (...)`. It also remembers owners it has already loaded during that request.',
-            'If you say you know GraphQL, expect this question.',
-          ],
-        },
-        {
-          id: '10-7',
-          type: 'type',
-          question: 'You show an AI’s answer word by word while it’s being written. What is this called?',
-          accepted: ['streaming', 'stream', 'response streaming', 'token streaming'],
-          setup: 'The AI needs about 10 seconds to finish the full answer.',
-          why: 'It’s streaming. The user sees something in about a second and not after ten.',
-          deeper: [
-            'The total time is the same, but it **feels** much shorter. The reader starts after one second and reads while the rest is being written.',
-            'How it works: the AI sends its answer in small pieces to your Node server, and Node passes each piece to the browser, usually with **server-sent events**.',
-            'Think about what happens if the connection breaks in the middle: save the text as it arrives, so the user can reload and still see it. If you’ve worked with AI features, expect a question about this.',
-          ],
-        },
-        {
-          id: '5-7',
-          type: 'type',
-          question:
-            '50 posts load with one query, and then 50 more queries load each author. What is this problem called?',
-          accepted: [
-            'n+1',
-            'n + 1',
-            'n+1 problem',
-            'n+1 query',
-            'n+1 queries',
-            'the n+1 problem',
-            'n plus 1',
-            'n plus one',
-          ],
-          setup: 'The page shows 50 posts and the name of who wrote each one.',
-          why: 'It’s N+1. Use a JOIN, or load all the authors in one query.',
-          deeper: [
-            '1 query for the list + N queries for the details = **N+1**. With 50 posts, that’s 51 trips to the database.',
-            'Each trip takes a few milliseconds, mostly travel time. One trip that returns everything is much faster than 51 small ones.',
-            'To fix it, use a **JOIN**, or collect all the author IDs and ask once: `WHERE id IN (3, 8, 12)`. In GraphQL, **DataLoader** does the collecting for you. To spot it, look for a query inside a loop.',
-          ],
-        },
       ],
     },
     {
@@ -259,16 +222,18 @@ export const level: Level = {
       diagram: 'Browser > asks Node for a link > sends the file to storage*',
       steps: [
         'The browser asks Node: may I upload?',
-        'Node checks the user and returns signed URLs, one for each part. They expire soon.',
+        'Node checks the user and returns signed URLs, one for each part. They expire soon, but until then, anyone who has the link can use it.',
         'The browser uploads the file in parts, directly to storage.',
-        'If a part fails, only that part is sent again. When all are there, Node tells storage to join them into one file.',
-        'A worker then checks the file and creates previews.',
+        'If a part fails, only that part is sent again. When all are there, Node tells storage to join them into one file and marks it as ready.',
+        'A job in a queue then tells a worker to check the file and create previews.',
       ],
-      useWhen: 'Use it for videos, photos, documents and backups.',
+      useWhen:
+        'Use it for videos, photos, documents and backups. The file goes in object storage, such as S3. Its name and owner go in your database. Files that are opened often are also copied to a CDN.',
       avoidWhen: 'Don’t store large files in Postgres or send them through your API.',
       cost: 'Your server never sees the file, so it can’t look inside on the way in. For a simple upload, storage can refuse files that are too big. After the file arrives, a worker checks its size and real type and scans it for viruses.',
       interviewLine: 'Node returns a short-lived signed URL, and the browser uploads directly to storage in parts.',
       animation: 'uploading-large-files',
+      stepsInAnimation: [0, 2],
       questions: [
         {
           id: '8-1',
@@ -348,15 +313,18 @@ export const level: Level = {
       steps: [
         'Every record has a version number.',
         'When someone opens it, their page remembers the version.',
-        'Saving says: only if the version is still 5.',
+        'Saving says: only if the version is still 5. It sends only the fields that person changed.',
         'If 0 rows changed, someone else saved first.',
         'Show what changed, and keep the person’s text.',
       ],
-      useWhen: 'Use it for admin pages, settings and documents that several people edit.',
-      avoidWhen: 'You don’t need it for data that only one person changes, such as their own profile photo.',
-      cost: 'You have to design what people see when their save is refused: what the other person changed, and how to keep their own text. For live editing like in Google Docs, version numbers aren’t enough.',
+      useWhen:
+        'Use it for admin pages, settings and documents that several people edit. This way is called optimistic, because you expect few conflicts. The opposite is pessimistic locking: you lock the record before editing, so nobody else can edit it. Such a lock needs a time limit, in case someone leaves the page open.',
+      avoidWhen:
+        'You don’t need it for data that only one person changes, such as their own profile photo. There, the latest save can simply replace the rest, called last write wins.',
+      cost: 'You have to design what people see when their save is refused: what the other person changed, and how to keep their own text. For live editing like in Google Docs, version numbers aren’t enough. You need something that merges the changes automatically, such as a data format called a CRDT.',
       interviewLine: 'I’d use optimistic locking: save with a version number and show the conflict if it changed.',
       animation: 'two-people-editing-the-same-thing',
+      stepsInAnimation: [3],
       questions: [
         {
           id: '9-0',
@@ -493,7 +461,7 @@ export const level: Level = {
         'Give every call a time limit.',
         'Count the failures.',
         'After several in a row, the breaker opens: no more calls.',
-        'Meanwhile, show a simpler version. Promise.allSettled keeps the good results when one call fails.',
+        'While the calls are stopped, show a simpler version. Promise.allSettled keeps the good results when one call fails.',
         'After 30 seconds, send one test call. If it works, close the breaker.',
       ],
       useWhen: 'Use it for every outside service: payments, AI, delivery, maps.',
@@ -502,6 +470,7 @@ export const level: Level = {
       interviewLine:
         'Each outside call has a timeout and a circuit breaker, and the page falls back to something simpler.',
       animation: 'circuit-breaker-and-graceful-degradation',
+      stepsInAnimation: [2, 4],
       questions: [
         {
           id: '12-4',

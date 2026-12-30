@@ -1,4 +1,4 @@
-import type { Progress, QuizScore } from './types.ts';
+import type { Progress, ProjectMark, QuizScore } from './types.ts';
 
 function highest(first: Record<string, number>, second: Record<string, number>) {
   const result = { ...first };
@@ -18,6 +18,15 @@ function bestScores(first: Record<number, QuizScore>, second: Record<number, Qui
   return result;
 }
 
+function newestMarks(first: Record<number, ProjectMark>, second: Record<number, ProjectMark>) {
+  const result = { ...first };
+  for (const [key, mark] of Object.entries(second)) {
+    const other = result[Number(key)];
+    if (!other || mark.changedAt > other.changedAt) result[Number(key)] = mark;
+  }
+  return result;
+}
+
 /** Puts the progress of two devices together: nothing done on either is lost. The newer one decides the settings. */
 export function mergeProgress(mine: Progress, theirs: Progress): Progress {
   const newer = mine.savedAt >= theirs.savedAt ? mine : theirs;
@@ -25,6 +34,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
     readLessons: { ...theirs.readLessons, ...mine.readLessons },
     levelScores: bestScores(mine.levelScores, theirs.levelScores),
     bigQuizScores: bestScores(mine.bigQuizScores, theirs.bigQuizScores),
+    projects: newestMarks(mine.projects, theirs.projects),
     timesSeen: highest(mine.timesSeen, theirs.timesSeen),
     days: highest(mine.days, theirs.days),
     path: mine.path,
@@ -40,5 +50,5 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
 export const fingerprint = (progress: Progress) =>
   JSON.stringify(progress, (_key, value: unknown) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
-    return Object.fromEntries(Object.entries(value).sort(([first], [second]) => (first < second ? -1 : 1)));
+    return Object.fromEntries(Object.entries(value).toSorted(([first], [second]) => (first < second ? -1 : 1)));
   });

@@ -301,4 +301,278 @@ export const animations: AnimationSet = {
       },
     ],
   },
+  'thinking-before-answering': {
+    nodes: {
+      user: { label: 'User', x: 17, y: 30 },
+      model: { label: 'Model', x: 50, y: 30 },
+      thinking: { label: 'Thinking', x: 50, y: 80 },
+      answer: { label: 'Answer', x: 83, y: 30 },
+    },
+    frames: [
+      {
+        caption: 'A user asks an easy question. The effort is set to low.',
+        moves: [{ from: 'user', to: 'model', label: 'easy question' }],
+        states: { model: { text: 'low effort' } },
+      },
+      {
+        caption: 'The model thinks very little and answers right away.',
+        moves: [{ from: 'model', to: 'answer', label: 'text' }],
+        states: { thinking: { text: '50 tokens' }, answer: { text: 'after 1 second', tone: 'good' } },
+      },
+      {
+        caption: 'Now comes a hard question, with high effort.',
+        moves: [{ from: 'user', to: 'model', label: 'hard question' }],
+        states: { model: { text: 'high effort' }, thinking: { text: '' }, answer: { text: '' } },
+      },
+      {
+        caption: 'The model tries an idea, finds a mistake and tries another one.',
+        moves: [
+          { from: 'model', to: 'thinking', label: 'idea 1' },
+          { from: 'thinking', to: 'model', label: 'wrong' },
+          { from: 'model', to: 'thinking', label: 'idea 2' },
+        ],
+        states: { thinking: { text: '6,000 tokens' } },
+      },
+      {
+        caption: 'The user gets the answer later, and you pay for the thinking, too.',
+        moves: [
+          { from: 'thinking', to: 'model', label: 'fits' },
+          { from: 'model', to: 'answer', label: 'text' },
+        ],
+        states: { answer: { text: 'after 40 seconds', tone: 'good' } },
+      },
+    ],
+  },
+  'when-an-ai-call-fails': {
+    nodes: {
+      user: { label: 'User', x: 17, y: 50 },
+      app: { label: 'App', x: 50, y: 50 },
+      'first-model': { label: 'AI model 1', x: 83, y: 20 },
+      'second-model': { label: 'AI model 2', x: 83, y: 80 },
+    },
+    frames: [
+      {
+        caption: 'A user asks something. Your app calls the model, but the model is too busy.',
+        moves: [
+          { from: 'user', to: 'app', label: 'question' },
+          { from: 'app', to: 'first-model', label: 'try 1', isLost: true },
+        ],
+        states: { 'first-model': { text: 'too busy', tone: 'bad' } },
+      },
+      {
+        caption: 'The app waits about 1 second and tries again.',
+        moves: [{ from: 'app', to: 'first-model', label: 'try 2', isLost: true }],
+        states: { app: { text: 'waited 1.2 s' } },
+      },
+      {
+        caption: 'This time it waits longer, about 2 seconds. Then comes the last try.',
+        moves: [{ from: 'app', to: 'first-model', label: 'try 3', isLost: true }],
+        states: { app: { text: 'waited 2.1 s' } },
+      },
+      {
+        caption: 'Now it stops and uses plan B, a second model.',
+        moves: [
+          { from: 'app', to: 'second-model', label: 'question' },
+          { from: 'second-model', to: 'app', label: 'answer' },
+        ],
+        states: { app: { text: 'plan B' }, 'second-model': { text: 'works', tone: 'good' } },
+      },
+      {
+        caption: 'The user had to wait a few seconds, but gets an answer.',
+        moves: [{ from: 'app', to: 'user', label: 'answer' }],
+        states: { user: { text: 'has answer', tone: 'good' } },
+      },
+    ],
+  },
+  'hiding-personal-data': {
+    nodes: {
+      email: { label: 'Email', x: 17, y: 30 },
+      app: { label: 'App', x: 50, y: 30 },
+      'name-list': { label: 'Your database', x: 50, y: 80 },
+      llm: { label: 'LLM', x: 83, y: 30 },
+    },
+    frames: [
+      {
+        caption: 'An email arrives. It says: “I’m Ana, and my order is late.”',
+        moves: [{ from: 'email', to: 'app', label: 'I’m Ana …' }],
+        states: { app: { text: 'finds a name' } },
+      },
+      {
+        caption: 'Your app replaces the name with “Person 1” and remembers who that is.',
+        moves: [{ from: 'app', to: 'name-list', label: 'Person 1 = Ana' }],
+        states: { 'name-list': { text: 'stays with you', tone: 'good' } },
+      },
+      {
+        caption: 'The model gets the text without the name.',
+        moves: [{ from: 'app', to: 'llm', label: 'I’m Person 1 …' }],
+        states: { llm: { text: 'never sees “Ana”', tone: 'good' } },
+      },
+      {
+        caption: 'It writes a reply to “Person 1”.',
+        moves: [{ from: 'llm', to: 'app', label: 'Dear Person 1' }],
+        states: { app: { text: 'has a draft' } },
+      },
+      {
+        caption: 'Your app puts the name back before the reply goes out.',
+        moves: [
+          { from: 'name-list', to: 'app', label: 'Ana' },
+          { from: 'app', to: 'email', label: 'Dear Ana' },
+        ],
+        states: { email: { text: 'reply sent', tone: 'good' } },
+      },
+    ],
+  },
+  'better-search-for-rag': {
+    nodes: {
+      question: { label: 'Question', x: 14, y: 50 },
+      'word-search': { label: 'Word search', x: 39, y: 18 },
+      'vector-search': { label: 'Vector search', x: 39, y: 82 },
+      reranker: { label: 'Reranker', x: 63, y: 50 },
+      llm: { label: 'LLM', x: 88, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'Someone asks why they see error E-4471 when they pay. Two searches start.',
+        moves: [
+          { from: 'question', to: 'word-search', label: 'E-4471' },
+          { from: 'question', to: 'vector-search', label: 'trouble paying' },
+        ],
+        states: { 'word-search': { text: 'exact words' }, 'vector-search': { text: 'same meaning' } },
+      },
+      {
+        caption: 'Each search finds something that the other one misses.',
+        moves: [
+          { from: 'word-search', to: 'reranker', label: '30 parts' },
+          { from: 'vector-search', to: 'reranker', label: '30 parts' },
+        ],
+        states: { reranker: { text: '50 in one list' } },
+      },
+      {
+        caption: 'The reranker reads the question with each part and gives it a score.',
+        moves: [],
+        states: { reranker: { text: 'best on top', tone: 'good' } },
+      },
+      {
+        caption: 'Only the best five parts go to the LLM.',
+        moves: [{ from: 'reranker', to: 'llm', label: '5 parts' }],
+        states: { llm: { text: 'right page', tone: 'good' } },
+      },
+    ],
+  },
+  'long-chats-and-agents': {
+    nodes: {
+      tools: { label: 'Tools', x: 17, y: 30 },
+      window: { label: 'Context window', x: 50, y: 30 },
+      llm: { label: 'LLM', x: 83, y: 30 },
+      notes: { label: 'Notes file', x: 50, y: 80 },
+    },
+    frames: [
+      {
+        caption: 'An agent works for hours. Each tool result lands in the context window.',
+        moves: [
+          { from: 'tools', to: 'window', label: 'logs' },
+          { from: 'tools', to: 'window', label: 'files' },
+        ],
+        states: { window: { text: '85% full', tone: 'bad' } },
+      },
+      {
+        caption: 'The agent writes important things in a notes file outside the window.',
+        moves: [{ from: 'window', to: 'notes', label: 'decision' }],
+        states: { notes: { text: 'goal, decisions' } },
+      },
+      {
+        caption: 'Old tool results that nobody needs anymore are removed.',
+        moves: [],
+        states: { window: { text: '50% full' } },
+      },
+      {
+        caption: 'The old steps become a short summary. That’s compaction.',
+        moves: [],
+        states: { window: { text: '15% full', tone: 'good' } },
+      },
+      {
+        caption: 'Later, the model reads the summary and the notes and goes on.',
+        moves: [
+          { from: 'notes', to: 'window', label: 'notes' },
+          { from: 'window', to: 'llm', label: 'short history' },
+        ],
+        states: { llm: { text: 'knows the goal', tone: 'good' } },
+      },
+    ],
+  },
+  'mcp-one-plug': {
+    nodes: {
+      'chat-app': { label: 'AI chat app', x: 17, y: 22 },
+      'code-editor': { label: 'AI code editor', x: 17, y: 78 },
+      'mcp-server': { label: 'MCP server', x: 50, y: 50 },
+      calendar: { label: 'Calendar', x: 83, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'Someone builds one MCP server for a calendar.',
+        moves: [{ from: 'mcp-server', to: 'calendar', label: 'connects' }],
+        states: { 'mcp-server': { text: 'one program' } },
+      },
+      {
+        caption: 'An AI app connects to it and asks what it offers.',
+        moves: [
+          { from: 'chat-app', to: 'mcp-server', label: 'what’s there?' },
+          { from: 'mcp-server', to: 'chat-app', label: '2 tools' },
+        ],
+        states: { 'chat-app': { text: 'knows the tools' } },
+      },
+      {
+        caption: 'The model picks a tool, the app sends the call, and the server runs it.',
+        moves: [
+          { from: 'chat-app', to: 'mcp-server', label: 'add meeting' },
+          { from: 'mcp-server', to: 'calendar', label: 'Friday, 10:00' },
+        ],
+        states: { calendar: { text: 'meeting added', tone: 'good' } },
+      },
+      {
+        caption: 'Another AI app uses the same server. Nobody has to build it twice.',
+        moves: [
+          { from: 'code-editor', to: 'mcp-server', label: 'what’s there?' },
+          { from: 'mcp-server', to: 'code-editor', label: '2 tools' },
+        ],
+        states: { 'code-editor': { text: 'works, too', tone: 'good' } },
+      },
+    ],
+  },
+  'releasing-a-new-model': {
+    nodes: {
+      users: { label: 'Users', x: 17, y: 50 },
+      'old-model': { label: 'Old AI model', x: 50, y: 20 },
+      'new-model': { label: 'New AI model', x: 50, y: 80 },
+      score: { label: 'Score', x: 83, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'The new model passed your test cases. But everyone still uses the old one.',
+        moves: [{ from: 'users', to: 'old-model', label: '100%' }],
+        states: { 'old-model': { text: 'everyone' }, 'new-model': { text: 'passed the tests' } },
+      },
+      {
+        caption: 'First, only 5 out of 100 users get the new one.',
+        moves: [
+          { from: 'users', to: 'old-model', label: '95%' },
+          { from: 'users', to: 'new-model', label: '5%' },
+        ],
+        states: { 'old-model': { text: '95%' }, 'new-model': { text: '5%' } },
+      },
+      {
+        caption: 'You compare the answers, the cost and the speed of both.',
+        moves: [
+          { from: 'old-model', to: 'score', label: '90% good' },
+          { from: 'new-model', to: 'score', label: '94% good' },
+        ],
+        states: { score: { text: '90 vs 94' } },
+      },
+      {
+        caption: 'The new one is better, so everyone gets it. The old one stays ready for a while.',
+        moves: [{ from: 'users', to: 'new-model', label: '100%' }],
+        states: { 'new-model': { text: 'everyone', tone: 'good' }, 'old-model': { text: 'ready to go back' } },
+      },
+    ],
+  },
 };

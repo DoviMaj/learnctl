@@ -27,7 +27,7 @@ const bestVoice = () =>
   synthesis
     ?.getVoices()
     .filter(({ lang }) => /^en/i.test(lang))
-    .sort((first, second) => pointsOf(second) - pointsOf(first))[0];
+    .toSorted((first, second) => pointsOf(second) - pointsOf(first))[0];
 
 function sayOne(text: string, rate: number, signal: AbortSignal, onStart: () => void) {
   return new Promise<void>((resolve, reject) => {
@@ -39,19 +39,19 @@ function sayOne(text: string, rate: number, signal: AbortSignal, onStart: () => 
       synthesis?.cancel();
       reject(new SpeechError('silent'));
     }, START_LIMIT_MS);
-    utterance.onstart = () => {
+    utterance.addEventListener('start', () => {
       clearTimeout(limit);
       if (!signal.aborted) onStart();
-    };
-    utterance.onend = () => {
+    });
+    utterance.addEventListener('end', () => {
       clearTimeout(limit);
       resolve();
-    };
-    utterance.onerror = ({ error }) => {
+    });
+    utterance.addEventListener('error', ({ error }) => {
       clearTimeout(limit);
       const isStopped = error === 'canceled' || error === 'interrupted';
       reject(new SpeechError(isStopped ? 'interrupted' : error === 'not-allowed' ? 'blocked' : 'failed'));
-    };
+    });
     signal.addEventListener('abort', () => {
       clearTimeout(limit);
       resolve();
@@ -60,10 +60,10 @@ function sayOne(text: string, rate: number, signal: AbortSignal, onStart: () => 
   });
 }
 
-export const playDeviceVoice: Play = async (lines, { from, rate, onLine, signal }) => {
+export const playDeviceVoice: Play = async (lines, { from, to, rate, onLine, signal }) => {
   synthesis?.cancel();
   signal.addEventListener('abort', () => synthesis?.cancel());
-  for (let line = from; line < lines.length; line++) {
+  for (let line = from; line < to; line++) {
     if (signal.aborted) return;
     const text = lines[line].parts.map(spokenText).join(' ').slice(0, MAX_LENGTH);
     await sayOne(text, rate, signal, () => onLine(line));

@@ -13,11 +13,12 @@ export const level: Level = {
       steps: [
         'Give each service its own account.',
         'Allow only the actions it really needs.',
-        'Keep keys in a secrets manager, never in the code.',
+        'Keep keys in a secrets manager, never in the code or the browser.',
         'Change keys regularly and when someone leaves.',
       ],
       useWhen: 'Always. It decides how far an attacker gets after the first break-in.',
-      avoidWhen: 'Don’t share one admin key between services, even for a quick test.',
+      avoidWhen:
+        'Don’t share one admin key between services, even for a quick test. If a key leaks, cancel it first. Then check the logs for misuse, clean up the code, and add a scan that blocks the next one.',
       cost: 'More accounts and rules to manage, and sometimes a bit of waiting for access.',
       interviewLine:
         'Each service has its own role with only the rights it needs, so one leaked key does limited damage.',
@@ -72,17 +73,19 @@ export const level: Level = {
     {
       id: 41,
       name: 'Dependencies and supply chain',
-      summary: 'Your app is mostly other people’s code. If one package is hacked, so are you.',
+      summary:
+        'Your app is mostly other people’s code. If one package is hacked, so are you. That’s called a supply chain attack.',
       example: 'A restaurant can be spotless and still serve bad food, if a supplier sends spoiled fish.',
       diagram: 'npm package > your build* > your users',
       steps: [
         'List every package you use, including hidden ones.',
-        'Lock the exact versions.',
+        'Lock the exact versions with a lock file, so nobody gets a different one.',
         'Scan for known problems on every build.',
         'Update often, in small steps.',
       ],
       useWhen: 'Do it for every project. It’s mostly automatic after the setup.',
-      avoidWhen: 'Don’t add a package for something you can write in ten lines.',
+      avoidWhen:
+        'Don’t add a package for something you can write in ten lines. Each package can run code on your machine, and it brings its own packages with it.',
       cost: 'Updating takes regular time, and a new version sometimes breaks your code. Waiting a year is worse, because then you have to fix everything at once.',
       interviewLine: 'We lock versions, scan every build and keep the number of packages small.',
       questions: [
@@ -138,10 +141,10 @@ export const level: Level = {
       example: 'In an office building, the front door isn’t enough. Each room checks your badge too.',
       diagram: 'Internet > firewall > API > service* > database',
       steps: [
-        'Put a firewall and rate limits at the edge.',
-        'Every service checks who’s calling.',
+        'At the edge, a firewall lets in only allowed connections, and a rate limit slows down guessing.',
+        'Every service checks who’s calling and what they may see.',
         'Each part can only reach what it needs.',
-        'If one layer fails, the next one still holds.',
+        'If one layer fails, the next one still holds. Stolen data, for example, is unreadable if it’s encrypted.',
       ],
       useWhen: 'Use it when you have several services, remote staff or outside partners.',
       avoidWhen: 'Don’t spend months on this before the basics, such as access checks and updates, are done.',
@@ -198,17 +201,19 @@ export const level: Level = {
     {
       id: 43,
       name: 'OAuth and “Sign in with Google”',
-      summary: 'OAuth lets an app act for a user without ever getting the password.',
+      summary:
+        'OAuth lets an app act for a user without ever getting the password. OpenID Connect is built on it and adds the login: it says who the user is.',
       example: 'At a hotel with a valet, you hand over a key that only starts the car. It doesn’t open the glove box.',
       diagram: 'Your app > Google login* > code > tokens',
       steps: [
-        'Your app sends the user to Google.',
+        'Your app sends the user to Google, with a list of what it wants to use. These are called scopes.',
         'The user logs in there and agrees.',
-        'Google sends back a short code.',
-        'Your server swaps the code for tokens.',
+        'Google sends a short code back, only to the exact address you registered.',
+        'Your server swaps the code for tokens. One of them, the ID token, says who the user is.',
       ],
       useWhen: 'Use it for logins with another account, and when another app needs some of your user’s data.',
-      avoidWhen: 'Don’t write your own version. Use a well-known library.',
+      avoidWhen:
+        'Don’t write your own version. Use a well-known library that checks the ID token: the signature, who made it, who it’s for and when it expires. And don’t recognize people by their email, which can change. Use the token’s “sub”, an ID that stays the same.',
       cost: 'You depend on another company, and there are several steps that must be right.',
       interviewLine: 'We use the authorization code flow with PKCE, and the tokens stay on the server.',
       animation: 'oauth-and-sign-in-with-google',
@@ -245,7 +250,7 @@ export const level: Level = {
           why: '“Sign in with Google” uses OpenID Connect, which is built on OAuth.',
           deeper: [
             '**OAuth** is about permission: this app may read your calendar. It doesn’t officially say who you are.',
-            '**OpenID Connect** adds an ID token with your name and email, signed by Google. That’s the login part.',
+            '**OpenID Connect** adds an ID token, signed by Google. It has your ID there, called `sub`, and your name and email if the app asks for them. That’s the login part.',
             '**Scopes** are the list on the consent screen. Ask for as few as possible. It’s safer, and more people say yes.',
           ],
         },
@@ -255,12 +260,26 @@ export const level: Level = {
           question: 'Before you accept an ID token from Google, what must your server check?',
           right: 'The signature, who made it, who it’s for, and the expiry',
           wrong: ['Only that it has an email in it', 'That it’s longer than 100 characters in total'],
-          setup: 'The token arrives and contains Ana’s email address.',
+          setup: 'The token arrives. It contains Ana’s ID at Google, called “sub”, and her email address.',
           why: 'Otherwise a token made for another app could log someone in.',
           deeper: [
             'The **signature** proves Google made it. The **audience** says it was made for your app and not for someone else’s. The **expiry** stops old ones.',
             'If you skip the audience, a bad app where Ana also logged in could use her token on your site.',
             'Libraries do all this. Know the reasons, and let the library do the work.',
+          ],
+        },
+        {
+          id: '13-46',
+          type: 'choice',
+          question: 'Ana signed in with Google and got an account in your app. How do you recognize her next time?',
+          right: 'By the “sub” in the ID token',
+          wrong: ['By her email address in the ID token', 'By her full name'],
+          setup: 'The ID token is valid and contains her “sub”, her name and her email address.',
+          why: 'The “sub” never changes and is never given to someone else.',
+          deeper: [
+            'People change their email address, and a company can give an old address to a new employee. That person would land in Ana’s account.',
+            'So save the `sub` together with who made the token. Another login company could use the same value for a different person.',
+            'Keep the email too, but only to write to her.',
           ],
         },
       ],
@@ -274,8 +293,8 @@ export const level: Level = {
       steps: [
         'Log logins, permission changes and big exports.',
         'Alert on strange patterns, not on everything.',
-        'Stop the damage first, then look for the cause.',
-        'Write down what happened, without blaming anyone.',
+        'Stop the damage first and save the logs. Then find and fix the cause.',
+        'Bring everything back to normal, and write down what you learned, without blaming anyone.',
       ],
       useWhen: 'Prepare it before you need it, and practice once or twice a year.',
       avoidWhen: 'Don’t log passwords, tokens or card numbers. Logs get stolen too.',

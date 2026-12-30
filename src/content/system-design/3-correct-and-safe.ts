@@ -18,15 +18,17 @@ export const level: Level = {
         'If 0 rows changed, it’s sold out, so undo everything. Without that check, the faster of two requests decides the result: a race condition.',
         'Create the order and commit.',
         'If the server crashes before the commit, the database undoes it all.',
+        'If people need time to pay, hold the item for them for a few minutes. Mark it as sold only when the payment is confirmed. If that comes too late, refund it.',
       ],
       useWhen:
-        'Use a transaction when changes belong together. Use an atomic update when two people may want the same thing.',
+        'Use a transaction when changes belong together. Use an atomic update when two people may want the same thing. For money, also add rows to a ledger in the same transaction. A ledger is a list of every movement of money. You never change its old rows, and you fix a mistake with a new one.',
       avoidWhen:
         'Don’t call other services inside a transaction. They can be slow, and if you undo the transaction, the email or payment has already happened.',
       cost: 'While a transaction is open, other people who want to change the same rows must wait. So do only what’s needed inside it and finish quickly.',
       interviewLine:
         'The atomic update stops two buyers from taking the same item, and the transaction keeps stock and order together.',
       animation: 'transaction-and-atomic-update',
+      stepsInAnimation: [0, 4],
       questions: [
         {
           id: '1-0',
@@ -138,8 +140,8 @@ export const level: Level = {
           type: 'order',
           question: 'A person buys a ticket. Put the steps in order.',
           steps: [
-            'Wait in the waiting room',
-            'Pick a seat and hold it',
+            'Pick a free seat',
+            'The seat is held for a few minutes',
             'Pay',
             'The provider confirms the payment',
             'Mark the seat as sold',
@@ -179,19 +181,6 @@ export const level: Level = {
             'Many systems also keep the current balance in its own column, because adding up thousands of rows each time is slow. A nightly job checks that the balance matches the rows.',
           ],
         },
-        {
-          id: '1-7',
-          type: 'type',
-          question: 'Every night you compare your records with the bank’s to find differences. What is this called?',
-          accepted: ['reconciliation', 'reconciling', 'reconcile'],
-          setup: 'You have a list of transfers, and so does the bank. They should match.',
-          why: 'Reconciliation is your safety net for whatever slipped through.',
-          deeper: [
-            'Reconciliation means comparing two lists that should be the same. Every night a job goes through both and looks for three things: rows only you have, rows only they have, and rows with different amounts.',
-            'Simple differences can be fixed automatically. For example, the bank says “done” and you still say “pending”. Strange ones go to a person.',
-            'It doesn’t prevent problems. It finds them, usually within a day. That’s why it’s called a safety net, and why every company that handles money has one.',
-          ],
-        },
       ],
     },
     {
@@ -204,15 +193,18 @@ export const level: Level = {
       steps: [
         'The browser creates one random key for each purchase.',
         'It sends the same key every time it tries.',
-        'The server saves the key with a unique rule.',
+        'The server saves the key with a unique rule. If the whole change is in your own database, it saves the key and the change in one transaction.',
         'If the key already has a result, it returns that result. If the first try is still running, it answers 409: try again in a moment.',
-        'It sends the same key to the payment provider, so a retry after a crash can’t charge twice.',
+        'It sends the same key to the payment provider, so a retry after a crash can’t charge twice. Some email services accept a key too.',
       ],
-      useWhen: 'Use it for payments, orders, webhooks and jobs: everything that may arrive twice.',
-      avoidWhen: 'Requests that only read data don’t need a key. Reading twice changes nothing.',
-      cost: 'You have to store each key with its result for a while, for example one day, so you can recognize a repeat. For money, also compare your records with the provider’s every night, called reconciliation.',
+      useWhen:
+        'Use it for payments, orders, webhooks and jobs: everything that may arrive twice. For files, saving under the same name each time has the same effect.',
+      avoidWhen:
+        'Requests that only read data don’t need a key. Reading twice changes nothing. And a key can’t fix a crash between two changes. That’s what a transaction is for.',
+      cost: 'You have to store each key with its result for a while, for example one day, so you can recognize a repeat. If the provider doesn’t answer, keep the payment as pending and ask what happened. For money, also compare your records with the provider’s every night, called reconciliation.',
       interviewLine: 'Every retry carries the same key, so a repeat returns the first result and never charges twice.',
       animation: 'idempotency',
+      stepsInAnimation: [1],
       questions: [
         {
           id: '1-4',
@@ -298,6 +290,19 @@ export const level: Level = {
           ],
           animation: 'send-once',
         },
+        {
+          id: '1-7',
+          type: 'type',
+          question: 'Every night you compare your records with the bank’s to find differences. What is this called?',
+          accepted: ['reconciliation', 'reconciling', 'reconcile'],
+          setup: 'You have a list of transfers, and so does the bank. They should match.',
+          why: 'Reconciliation is your safety net for whatever slipped through.',
+          deeper: [
+            'Reconciliation means comparing two lists that should be the same. Every night a job goes through both and looks for three things: rows only you have, rows only they have, and rows with different amounts.',
+            'Simple differences can be fixed automatically. For example, the bank says “done” and you still say “pending”. Strange ones go to a person.',
+            'It doesn’t prevent problems. It finds them, usually within a day. That’s why it’s called a safety net, and why every company that handles money has one.',
+          ],
+        },
       ],
     },
     {
@@ -309,17 +314,17 @@ export const level: Level = {
         'You call a friend and the line is busy. You don’t redial 50 times in a minute. You wait a bit, then longer, and in the end you leave a note.',
       diagram: 'fail > wait 1 s, 2 s, 4 s* > still failing > dead-letter queue + alert',
       steps: [
-        'Decide if a retry can help. A 503 is temporary, but a 400 will fail again.',
+        'Decide if a retry can help. A 429, too many requests, and a 503, overloaded or down, are temporary. A 400, bad request, and a 403, not allowed, will fail again.',
         'Wait 1 second, then 2, then 4: exponential backoff.',
         'Add a little random time, so not everyone returns together: jitter.',
         'After about five tries, move it to the dead-letter queue.',
         'Alert a person.',
       ],
       useWhen:
-        'Use it for background jobs and for calls that are safe to repeat. Give every call a timeout, so you know when to try again. Retry in one place only, not in every layer.',
+        'Use it for background jobs, the work that can wait in a queue, and for calls that are safe to repeat. Give every call a timeout, so you know when to try again. Retry in one place only, not in every layer.',
       avoidWhen:
         'Don’t retry anything that creates or changes something, such as a payment, without sending the same key again. The first try may have worked, and the customer would pay twice.',
-      cost: 'If a service is already struggling, thousands of retries make it worse. That’s why you wait longer each time and stop after a few tries.',
+      cost: 'If a service is already struggling, thousands of retries make it worse. That’s why you wait longer each time and stop after a few tries. Also, most queues deliver a job at least once, so it can run twice. Save a key for each message you’ve sent, called a dedupe key, and skip a message that’s already there.',
       interviewLine:
         'I retry with exponential backoff and jitter, and after a few tries it goes to a dead-letter queue with an alert.',
       animation: 'retries-waiting-and-the-dead-letter-queue',
@@ -431,8 +436,10 @@ export const level: Level = {
         'Add 1 to their counter for this minute in Redis. Give it an expiry time in the same step, so it disappears by itself.',
         'If it’s under the limit, continue. A token bucket allows short bursts: each request takes a token, and tokens come back steadily.',
         'If it’s over, answer 429 and say when to try again.',
+        'Don’t mix up the codes: 401 means we don’t know who you are, 403 means you’re not allowed, and 503 means we’re overloaded or down.',
       ],
-      useWhen: 'Use it for public APIs, logins, and expensive actions such as AI calls.',
+      useWhen:
+        'Use it for public APIs, logins, and expensive actions such as AI calls. One customer who slows down everyone else is called a noisy neighbor. For a big sale, a waiting room does something similar: it lets people in at a pace the system can handle.',
       avoidWhen:
         'Don’t count in each server’s own memory. With ten servers, each one counts alone, so a customer could send ten times more than you wanted.',
       cost: 'If the limit is too low, you block good customers who are just busy. So give bigger customers a higher limit, and tell everyone how much they have left.',

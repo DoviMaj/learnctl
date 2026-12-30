@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join, normalize } from 'node:path';
+import { buffer } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { sendFile } from './send-file.ts';
 
@@ -14,12 +15,12 @@ const [{ headers: HEADERS }]: { headers: { key: string; value: string }[] }[] = 
 
 /** Hands a request to the API in the form Vercel uses, and sends its answer back. */
 async function askApi(api: Api, request: IncomingMessage, response: ServerResponse) {
-  const chunks: Buffer[] = await Array.fromAsync(request);
+  const body = await buffer(request);
   const answer = await api(
     new Request(`http://${request.headers.host}${request.url}`, {
       method: request.method,
       headers: request.headers as Record<string, string>,
-      body: chunks.length > 0 ? Buffer.concat(chunks) : undefined,
+      body: body.length > 0 ? new Uint8Array(body) : undefined,
     }),
   );
   response.writeHead(answer.status, [...answer.headers].flat());

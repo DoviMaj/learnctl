@@ -7,4 +7,17 @@ export default defineConfig({
   appType: 'mpa',
   plugins: [react(), voiceFiles()],
   server: { port: 5180 },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Browsers keep the parts that a new version didn't change
+        codeSplitting: {
+          groups: [
+            { name: 'libraries', test: /node_modules/ },
+            { name: 'lessons', test: /src\/content\// },
+          ],
+        },
+      },
+    },
+  },
 });

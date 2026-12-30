@@ -1,9 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { animationByName } from '../content/index.ts';
 import type { Animation, NodeState } from '../content/types.ts';
 import { clearStage, lineName, nodeTop, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
 import { shortcut } from '../shortcuts.ts';
+import { narrates, type Narration } from '../voice/lines.ts';
+import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
 import { IconTile } from './IconTile.tsx';
 import { classes } from './style.ts';
 
@@ -16,8 +18,14 @@ const STILL_FRAME_MS = 150;
 
 interface Step {
   frame: number;
-  /** "arriving": the nodes appear. "stepped": this frame moves, then waits for the person. */
-  mode: 'arriving' | 'playing' | 'stepped' | 'paused' | 'finished';
+  /**
+   * arriving: the nodes appear. playing: frame after frame by itself. stepped: this frame moves, then waits for the
+   * person. waiting: the voice reads what stands above. narrated: this frame moves while the voice reads its caption.
+   */
+  mode: 'arriving' | 'playing' | 'stepped' | 'paused' | 'finished' | 'waiting' | 'narrated';
+  /** For "paused": the voice waits too, and goes on with the animation. */
+  isVoiceWaiting?: boolean;
+  whenArrived?: () => void;
 }
 
 function linesOf({ frames }: Animation) {
@@ -98,6 +106,26 @@ const APPEAR = [
   { opacity: 1, transform: 'none' },
 ];
 
+/** Lets the voice lead the animation, as long as Listen is on. */
+function narrationFor(animation: Animation, setStep: Dispatch<SetStateAction<Step>>): Narration {
+  const last = animation.frames.length - 1;
+  return {
+    captions: animation.frames.map(({ caption }) => caption),
+    waitAtStart: () => setStep({ frame: 0, mode: 'waiting' }),
+    playFrame: (frame, signal) =>
+      new Promise((resolve) => {
+        signal.addEventListener('abort', () => resolve());
+        setStep({ frame, mode: 'narrated', whenArrived: resolve });
+      }),
+    finish: () => setStep({ frame: last, mode: 'finished' }),
+    release: () =>
+      setStep((step) => {
+        if (step.mode === 'waiting') return { frame: 0, mode: 'playing' };
+        return step.mode === 'narrated' || step.isVoiceWaiting ? { frame: step.frame, mode: 'paused' } : step;
+      }),
+  };
+}
+
 export function AnimationPlayer({ name }: { name: string }) {
   const animation = animationByName(name);
   const lastFrame = animation.frames.length - 1;
@@ -105,9 +133,11 @@ export function AnimationPlayer({ name }: { name: string }) {
   const timeline = useRef<HTMLElement>(null);
   const captionLine = useRef<HTMLParagraphElement>(null);
   const [step, setStep] = useState<Step>(() => ({ frame: 0, mode: hasReducedMotion() ? 'stepped' : 'arriving' }));
-  // The frame whose results stand under the nodes: they change when its moves have arrived
-  const [settledFrame, setSettledFrame] = useState(-1);
+  const narration = useMemo(() => narrationFor(animation, setStep), [animation]);
+  // The step whose moves have all arrived. Until then the results of the frame before stand under the nodes.
+  const [settled, setSettled] = useState<Step | null>(null);
   const { frame, mode } = step;
+  const isSettled = settled === step || mode === 'paused' || mode === 'finished';
   const { caption } = animation.frames[frame];
 
   useLayoutEffect(() => {
@@ -126,15 +156,16 @@ export function AnimationPlayer({ name }: { name: string }) {
     if (mode === 'arriving') {
       const arrivalMs = Object.keys(animation.nodes).length * 70 + 350;
       later(() => setStep({ frame: 0, mode: 'playing' }), arrivalMs);
-    } else if (mode === 'paused' || mode === 'finished') {
-      setSettledFrame(frame);
-    } else {
-      setSettledFrame(frame - 1);
+    } else if (mode === 'playing' || mode === 'stepped' || mode === 'narrated') {
       const { moves, end } = schedule(animation, frame);
       const isStill = hasReducedMotion();
       if (!isStill)
         for (const { move, start } of moves) later(() => timers.push(sendMove(element, animation, move)), start);
-      later(() => setSettledFrame(frame), isStill || moves.length === 0 ? STILL_FRAME_MS : end);
+      const arrive = () => {
+        setSettled(step);
+        step.whenArrived?.();
+      };
+      later(arrive, isStill || moves.length === 0 ? STILL_FRAME_MS : end);
       if (mode === 'playing') {
         const restMs = end + Math.max(MIN_REST_MS, animation.frames[frame].caption.length * REST_MS_PER_LETTER);
         if (!isStill) {
@@ -150,17 +181,31 @@ export function AnimationPlayer({ name }: { name: string }) {
       clearStage(element);
       for (const running of bar?.getAnimations() ?? []) running.cancel();
     };
-  }, [animation, frame, mode, lastFrame]);
+  }, [animation, step, frame, mode, lastFrame]);
 
-  const isRunning = mode === 'playing' || mode === 'arriving';
+  const isWithVoice = mode === 'waiting' || mode === 'narrated';
+  const isLedByVoice = isWithVoice || step.isVoiceWaiting;
+  const isRunning = mode === 'playing' || mode === 'arriving' || isWithVoice;
   const isAtEnd = frame === lastFrame;
   const togglePlay = () => {
-    if (isRunning) setStep({ frame, mode: 'paused' });
-    else setStep({ frame: isAtEnd ? 0 : frame, mode: 'playing' });
+    if (isRunning) {
+      if (isWithVoice) pauseReading();
+      setStep({ frame, mode: 'paused', isVoiceWaiting: isWithVoice });
+    } else if (step.isVoiceWaiting) {
+      continueReading();
+    } else {
+      setStep({ frame: isAtEnd ? 0 : frame, mode: 'playing' });
+    }
   };
-  const states = statesAfter(animation, settledFrame);
+  const moveTo = (next: number) => {
+    if (isLedByVoice) readFrame(narration, next);
+    else setStep({ frame: next, mode: 'stepped' });
+  };
+  // Nobody knows how long the voice takes for a frame, so the line then shows how many are done
+  const lineLength = mode === 'finished' ? 1 : isLedByVoice ? frame / animation.frames.length : undefined;
+  const states = statesAfter(animation, isSettled ? frame : frame - 1);
   return (
-    <div className="animation" role="group" aria-label="Step-by-step animation">
+    <div className="animation" role="group" aria-label="Step-by-step animation" ref={narrates(narration)}>
       <div className="stage" ref={stage}>
         <svg aria-hidden="true">
           {linesOf(animation).map(({ name: line, ends }) => {
@@ -184,7 +229,7 @@ export function AnimationPlayer({ name }: { name: string }) {
         ))}
       </div>
       <div className="timeline" aria-hidden="true">
-        <i ref={timeline} style={mode === 'finished' ? { transform: 'scaleX(1)' } : undefined} />
+        <i ref={timeline} style={lineLength === undefined ? undefined : { transform: `scaleX(${lineLength})` }} />
       </div>
       <p className="caption" aria-live="polite" ref={captionLine}>
         {caption}
@@ -195,7 +240,7 @@ export function AnimationPlayer({ name }: { name: string }) {
           className="button-side"
           aria-label="Previous step"
           disabled={frame === 0}
-          onClick={() => setStep({ frame: frame - 1, mode: 'stepped' })}
+          onClick={() => moveTo(frame - 1)}
           {...shortcut(',')}
         >
           Back
@@ -208,7 +253,7 @@ export function AnimationPlayer({ name }: { name: string }) {
           className="button-side"
           aria-label="Next step"
           disabled={isAtEnd}
-          onClick={() => setStep({ frame: frame + 1, mode: 'stepped' })}
+          onClick={() => moveTo(frame + 1)}
           {...shortcut('.')}
         >
           Step

@@ -12,8 +12,8 @@ export const level: Level = {
         'In a good bookstore, books on similar topics stand near each other, even if their titles share no words.',
       diagram: 'Text > numbers* > find the closest',
       steps: [
-        'A small model turns each text into numbers.',
-        'You save them in a database that can compare them.',
+        'You cut long texts into parts, and a small model turns each part into numbers.',
+        'You save the numbers in a database that can compare them.',
         'The question becomes numbers in the same way.',
         'The database returns the closest texts.',
       ],
@@ -22,6 +22,7 @@ export const level: Level = {
       cost: 'If you change the embedding model, you must turn all your texts into numbers again, because the old and new numbers don’t fit together.',
       interviewLine: 'I’d combine vector search for meaning with normal search for exact words, such as product codes.',
       animation: 'embeddings-and-vector-search',
+      stepsInAnimation: [3],
       questions: [
         {
           id: '14-15',
@@ -89,6 +90,7 @@ export const level: Level = {
       cost: 'You now have a search system to run. Documents must stay up to date, and every search must respect who may read what.',
       interviewLine: 'I’d use RAG: find the right pages, let the model answer only from those, and link the source.',
       animation: 'rag-answers-from-your-own-data',
+      stepsInAnimation: [0, 2],
       questions: [
         {
           id: '14-18',
@@ -149,10 +151,12 @@ export const level: Level = {
         'You send the result back, and the model goes on.',
       ],
       useWhen: 'Use it when the model needs fresh data or has to do something in another system.',
-      avoidWhen: 'Don’t give it a tool that can do anything, such as running any SQL.',
+      avoidWhen:
+        'Don’t give it a tool that can do anything, such as running any SQL. And don’t let the model say who the customer is. Your code knows that from the login.',
       cost: 'Each round of tool calls means one more trip to the model, so the user waits longer. Every tool is also something an attacker might misuse.',
       interviewLine: 'The model only suggests a call. My code checks the user’s rights and decides whether to run it.',
       animation: 'tool-use',
+      stepsInAnimation: [3],
       questions: [
         {
           id: '14-21',
@@ -211,7 +215,7 @@ export const level: Level = {
       example: 'You give people a form with fields and not an empty page.',
       diagram: 'Messy email > LLM > JSON* > your check > database',
       steps: [
-        'Describe the fields and their types.',
+        'Describe the fields and their types, and allow an empty value for what’s missing.',
         'Use the provider’s setting for a fixed format.',
         'Check the result in your code.',
         'If it’s wrong, try once more or ask a person.',
@@ -272,7 +276,7 @@ export const level: Level = {
       steps: [
         'Estimate: tokens per call × calls per day × price.',
         'Try the smallest model that passes your tests.',
-        'Show the answer while it’s being written.',
+        'Stream the answer: show it while it’s being written. It feels faster but costs the same.',
         'Reuse work when the same text comes again.',
       ],
       useWhen: 'Think of it before launch, and each time the number of users grows.',

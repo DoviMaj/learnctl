@@ -17,7 +17,8 @@ export const level: Level = {
         'Fix the likely and expensive problems first.',
       ],
       useWhen: 'Do it when you design something new, or when a feature touches money or personal data.',
-      avoidWhen: 'Don’t try to list every possible attack. An hour on the biggest risks beats a report nobody reads.',
+      avoidWhen:
+        'Don’t try to list every possible attack. An hour on the biggest risks beats a report nobody reads. You can accept a small risk, as long as someone decides it.',
       cost: 'It takes time from the whole team, and you repeat it when the system changes.',
       interviewLine: 'First I’d ask what an attacker would want here. Then I’d protect that path before anything else.',
       questions: [
@@ -77,14 +78,16 @@ export const level: Level = {
       steps: [
         'The server shows a certificate that proves its name.',
         'Both sides agree on a secret key.',
-        'Everything after that is encrypted.',
-        'Data saved on disk gets its own encryption.',
+        'After that, everything is encrypted in transit, which means on its way. The protocol that does this is called TLS.',
+        'Data saved on disk gets its own encryption, called encryption at rest.',
       ],
       useWhen: 'Use it on every page and between your own services too.',
-      avoidWhen: 'Don’t think HTTPS makes your app safe. It protects the road, not the house.',
+      avoidWhen:
+        'Don’t think HTTPS makes your app safe. It protects the road, not the house. And a scam site can have HTTPS too: a certificate proves a name, not honesty.',
       cost: 'Very little. Certificates expire after a while, so set up automatic renewal, or one day your site shows a big warning.',
       interviewLine: 'All traffic uses HTTPS, and sensitive data is also encrypted where it’s stored.',
       animation: 'https-and-encryption',
+      stepsInAnimation: [0, 1],
       questions: [
         {
           id: '13-3',
@@ -144,7 +147,8 @@ export const level: Level = {
         'At login, do the same again and compare.',
       ],
       useWhen: 'Use it whenever your app has its own passwords. Letting a login service handle it is even better.',
-      avoidWhen: 'Don’t use fast hashes like MD5 or SHA-256 alone. They let an attacker try billions of guesses.',
+      avoidWhen:
+        'Don’t use fast hashes like MD5 or SHA-256 alone. They let an attacker try billions of guesses. And don’t encrypt passwords: encryption can be undone with a key. Keep it for data you must read again, such as an address.',
       cost: 'Each login takes your server a little longer, because the hash is slow on purpose. You barely notice it, but an attacker who needs billions of tries does.',
       interviewLine: 'Passwords are hashed with Argon2 and a salt for each user, so a leaked table is slow to crack.',
       questions: [
@@ -201,12 +205,13 @@ export const level: Level = {
       steps: [
         'The user logs in with a password or a passkey.',
         'The server creates a session with a random ID.',
-        'The ID goes into a cookie that page code can’t read.',
+        'The ID goes into a cookie. HttpOnly hides it from page scripts, Secure sends it only over HTTPS, and SameSite limits sending it from other sites.',
         'Each request sends it, and the server looks it up.',
       ],
       useWhen:
         'For most websites, use a session in a secure cookie. Signed tokens (JWT) help when several services must check the user.',
-      avoidWhen: 'Don’t keep tokens in localStorage. Any script on the page can read them.',
+      avoidWhen:
+        'Don’t keep tokens in localStorage. Any script on the page can read them. And don’t put secrets in a JWT: it’s signed, not hidden, so anyone who has it can read it.',
       cost: 'With sessions, all your servers need one shared place to look them up, such as Redis. Signed tokens don’t need that, but they keep working until they expire, even if you want to block someone now.',
       interviewLine: 'I’d use a server session in an HttpOnly, Secure cookie, because I can cancel it at any time.',
       questions: [
@@ -260,7 +265,7 @@ export const level: Level = {
       id: 34,
       name: 'Phishing and passkeys',
       summary:
-        'Many break-ins start with a stolen password. A second proof helps, and a passkey can’t be tricked away.',
+        'Phishing means tricking people into giving away their login, often with a fake site. A second proof helps, and a passkey can’t be tricked away.',
       example:
         'Someone in a uniform asks for your house key at a fake door. A passkey is a key that only fits your real door.',
       diagram: 'Password > code from app > passkey*',
@@ -275,6 +280,7 @@ export const level: Level = {
       cost: 'People lose devices, so you need a safe way to recover an account.',
       interviewLine: 'Admins must use passkeys, because a normal code can still be phished.',
       animation: 'phishing-and-passkeys',
+      stepsInAnimation: [2],
       questions: [
         {
           id: '13-12',

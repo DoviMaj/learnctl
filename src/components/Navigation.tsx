@@ -1,10 +1,10 @@
 // A sidebar on wide screens, a top bar with a menu on small ones.
 import { useEffect, useRef } from 'react';
-import { BIG_QUIZZES, levelOfLesson, levelsOfPath } from '../content/index.ts';
-import type { CourseLevel } from '../content/index.ts';
+import { bigQuizLength } from '../content/course-text.ts';
+import { bigQuizById, levelOfLesson, levelsOfPath, projectOfLevel, type CourseLevel } from '../content/index.ts';
 import { useProgress } from '../progress/progress.ts';
 import { isRead, missedInPath, nextStep, unreadLessons } from '../progress/status.ts';
-import { openLesson, openStart, startQuiz, useSession } from '../session.ts';
+import { openLesson, openProject, openStart, startQuiz, useSession } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { openDialog, setMenuOpen, useUi } from '../ui.ts';
 import { AccountButton } from './AccountButton.tsx';
@@ -12,11 +12,12 @@ import { PathPicker } from './PathPicker.tsx';
 
 /** What is open now, as a name that the button to it has too. */
 function useCurrentPlace() {
-  return useSession(({ view, place, quiz }) => {
+  return useSession(({ view, place, project, quiz }) => {
     if (view === 'lesson') return `lesson ${place?.lesson}`;
+    if (view === 'project') return `project ${project}`;
     if (view !== 'quiz' || !quiz) return 'start';
     const { about } = quiz;
-    return 'index' in about ? `${about.kind} ${about.index}` : about.kind;
+    return 'id' in about ? `${about.kind} ${about.id}` : about.kind;
   });
 }
 const markCurrent = (isCurrent: boolean) => (isCurrent ? { 'aria-current': 'page' as const } : {});
@@ -54,7 +55,7 @@ function MainButtons() {
 function LevelLinks({ level, isOpen }: { level: CourseLevel; isOpen: boolean }) {
   const progress = useProgress();
   const current = useCurrentPlace();
-  const score = progress.levelScores[level.index];
+  const score = progress.levelScores[level.id];
   const readCount = level.lessons.length - unreadLessons(progress, level).length;
   return (
     <details open={isOpen}>
@@ -76,29 +77,35 @@ function LevelLinks({ level, isOpen }: { level: CourseLevel; isOpen: boolean }) 
       <button
         type="button"
         className="quiz-link"
-        onClick={() => startQuiz({ kind: 'level', index: level.index })}
-        {...markCurrent(current === `level ${level.index}`)}
+        onClick={() => startQuiz({ kind: 'level', id: level.id })}
+        {...markCurrent(current === `level ${level.id}`)}
       >
         <span>Level {level.number} quiz</span>
         <em>{score && `${score.best}/10`}</em>
       </button>
+      {projectOfLevel(level.id) && (
+        <button type="button" onClick={() => openProject(level.id)} {...markCurrent(current === `project ${level.id}`)}>
+          <span>Build it</span>
+          <em>{progress.projects[level.id]?.isDone && 'Done'}</em>
+        </button>
+      )}
     </details>
   );
 }
 
-function BigQuizLink({ index }: { index: number }) {
+function BigQuizLink({ id }: { id: number }) {
   const current = useCurrentPlace();
-  const score = useProgress((progress) => progress.bigQuizScores[index]);
-  const quiz = BIG_QUIZZES[index];
+  const score = useProgress((progress) => progress.bigQuizScores[id]);
+  const quiz = bigQuizById(id);
   return (
     <button
       type="button"
       className="quiz-link"
-      onClick={() => startQuiz({ kind: 'big', index })}
-      {...markCurrent(current === `big ${index}`)}
+      onClick={() => startQuiz({ kind: 'big', id })}
+      {...markCurrent(current === `big ${id}`)}
     >
       <span>{quiz.isFinal ? 'Final' : quiz.name} quiz</span>
-      <em>{score && `${score.best}/${quiz.questionCount}`}</em>
+      <em>{score && `${score.best}/${bigQuizLength(quiz).questionCount}`}</em>
     </button>
   );
 }
@@ -106,15 +113,16 @@ function BigQuizLink({ index }: { index: number }) {
 /** The level of what is open now, else the one to go on with. */
 function useOpenLevel(levels: CourseLevel[]) {
   const progress = useProgress();
-  const { view, place, quiz } = useSession();
-  if (view === 'lesson' && place) return levelOfLesson(place.lesson).index;
-  if (view === 'quiz' && quiz?.about.kind === 'level') return quiz.about.index;
+  const { view, place, project, quiz } = useSession();
+  if (view === 'lesson' && place) return levelOfLesson(place.lesson).id;
+  if (view === 'project' && project !== null) return project;
+  if (view === 'quiz' && quiz?.about.kind === 'level') return quiz.about.id;
   if (view === 'quiz' && quiz?.about.kind === 'big') return -1;
   const next = nextStep(progress);
   if (next && 'lesson' in next) return next.level;
   if (next && 'levelQuiz' in next) return next.levelQuiz;
-  if (next && 'bigQuiz' in next) return BIG_QUIZZES[next.bigQuiz].levels.at(-1)?.index;
-  return levels[0].index;
+  if (next && 'bigQuiz' in next) return bigQuizById(next.bigQuiz).levels.at(-1)?.id;
+  return levels[0].id;
 }
 
 function scrollToCurrent(sidebar: HTMLElement) {
@@ -134,7 +142,7 @@ export function Sidebar() {
   const openLevel = useOpenLevel(levels);
 
   useEffect(() => {
-    if (sidebar.current) scrollToCurrent(sidebar.current);
+    if (sidebar.current && current !== 'start') scrollToCurrent(sidebar.current);
   }, [current]);
   useEffect(() => {
     if (isMenuOpen) sidebar.current?.querySelector<HTMLElement>('[aria-current], button')?.focus();
@@ -149,12 +157,12 @@ export function Sidebar() {
       </div>
       {levels.map((level, position) => {
         const isFirstOfSection = levels[position - 1]?.section !== level.section;
-        const isLastOfQuiz = BIG_QUIZZES[level.bigQuiz].levels.at(-1)?.index === level.index;
+        const isLastOfQuiz = bigQuizById(level.bigQuiz).levels.at(-1)?.id === level.id;
         return (
-          <div key={level.index}>
+          <div key={level.id}>
             {isFirstOfSection && <h4>{level.section}</h4>}
-            <LevelLinks level={level} isOpen={level.index === openLevel} />
-            {isLastOfQuiz && <BigQuizLink index={level.bigQuiz} />}
+            <LevelLinks level={level} isOpen={level.id === openLevel} />
+            {isLastOfQuiz && <BigQuizLink id={level.bigQuiz} />}
           </div>
         );
       })}

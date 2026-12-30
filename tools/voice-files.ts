@@ -34,7 +34,8 @@ export const voiceFiles = (): Plugin => ({
   writeBundle({ dir }) {
     const recorded = VOICES.filter(isRecorded);
     mkdirSync(`${dir}/voices`, { recursive: true });
-    for (const { id } of recorded) cpSync(`${root}/voices/${id}`, `${dir}/voices/${id}`, { recursive: true });
+    for (const { id } of recorded)
+      cpSync(`${root}/voices/${id}`, `${dir}/voices/${id}`, { recursive: true, dereference: true });
     writeFileSync(`${dir}/voices/voices.json`, JSON.stringify(recorded));
     this.info(`${recorded.length} of ${VOICES.length} voices are recorded and included`);
   },

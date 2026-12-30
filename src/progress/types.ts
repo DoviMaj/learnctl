@@ -3,10 +3,18 @@ export interface QuizScore {
   times: number;
 }
 
+export interface ProjectMark {
+  isDone: boolean;
+  /** The newer mark wins when two devices are put together, also when it takes "done" back. */
+  changedAt: number;
+}
+
 export interface Progress {
   readLessons: Record<number, 1>;
   levelScores: Record<number, QuizScore>;
   bigQuizScores: Record<number, QuizScore>;
+  /** By the id of their level. */
+  projects: Record<number, ProjectMark>;
   /** How often each question was answered: quizzes start with the ones seen least. */
   timesSeen: Record<string, number>;
   /** Questions to review. */
@@ -24,6 +32,7 @@ export const EMPTY_PROGRESS: Progress = {
   readLessons: {},
   levelScores: {},
   bigQuizScores: {},
+  projects: {},
   timesSeen: {},
   missed: [],
   days: {},
@@ -52,6 +61,7 @@ const fromFirst = (first: FirstProgress): Progress => ({
   readLessons: first.read ?? {},
   levelScores: first.V ?? {},
   bigQuizScores: first.D ?? {},
+  projects: {},
   timesSeen: first.seen ?? {},
   missed: first.miss ?? [],
   days: first.days ?? {},

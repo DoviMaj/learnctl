@@ -1,6 +1,13 @@
 // Questions about someone's progress that several screens ask.
-import { BIG_QUIZZES, hasQuestion, lessonsOfPath, levelsOfPath, pathOfQuestion } from '../content/index.ts';
-import type { CourseLevel } from '../content/index.ts';
+import {
+  bigQuizById,
+  hasQuestion,
+  levelOfLesson,
+  lessonsOfPath,
+  levelsOfPath,
+  pathOfQuestion,
+  type CourseLevel,
+} from '../content/index.ts';
 import type { Progress } from './types.ts';
 
 const twoDigits = (number: number) => String(number).padStart(2, '0');
@@ -31,17 +38,16 @@ export type NextStep = { lesson: number; level: number } | { levelQuiz: number }
 export function nextStep(progress: Progress): NextStep {
   const levels = levelsOfPath(progress.path);
   for (const level of levels) {
-    if (!progress.levelScores[level.index]) {
+    if (!progress.levelScores[level.id]) {
       const [unread] = unreadLessons(progress, level);
-      return unread ? { lesson: unread.id, level: level.index } : { levelQuiz: level.index };
+      return unread ? { lesson: unread.id, level: level.id } : { levelQuiz: level.id };
     }
-    const quiz = BIG_QUIZZES[level.bigQuiz];
-    const isLast = quiz.levels.at(-1)?.index === level.index;
-    const isReady = quiz.levels.every(({ index }) => progress.levelScores[index]);
-    if (isLast && isReady && !progress.bigQuizScores[quiz.index]) return { bigQuiz: quiz.index };
+    const quiz = bigQuizById(level.bigQuiz);
+    const isLast = quiz.levels.at(-1)?.id === level.id;
+    const isReady = quiz.levels.every(({ id }) => progress.levelScores[id]);
+    if (isLast && isReady && !progress.bigQuizScores[quiz.id]) return { bigQuiz: quiz.id };
   }
   const unread = lessonsOfPath(progress.path).find((lesson) => !isRead(progress, lesson));
   if (!unread) return null;
-  const level = levels.find(({ lessons }) => lessons.includes(unread));
-  return { lesson: unread.id, level: level?.index ?? 0 };
+  return { lesson: unread.id, level: levelOfLesson(unread.id).id };
 }

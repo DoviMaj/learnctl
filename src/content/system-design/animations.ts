@@ -368,22 +368,22 @@ export const animations: AnimationSet = {
         },
       },
       {
-        caption: 'B goes first and gets through.',
+        caption: 'Worker B goes first and gets through.',
         moves: [{ from: 'worker-b', to: 'email-service', label: 'call' }],
         states: { 'worker-b': { text: 'done', tone: 'good' }, 'email-service': { text: 'recovering' } },
       },
       {
-        caption: 'A tries too early and fails again, so its next wait is longer.',
+        caption: 'Worker A tries too early and fails again, so its next wait is longer.',
         moves: [{ from: 'worker-a', to: 'email-service', label: 'call' }],
         states: { 'worker-a': { text: 'wait 2.3 s' } },
       },
       {
-        caption: 'C gets through.',
+        caption: 'Worker C gets through.',
         moves: [{ from: 'worker-c', to: 'email-service', label: 'call' }],
         states: { 'worker-c': { text: 'done', tone: 'good' } },
       },
       {
-        caption: 'A tries again. Spread out like this, the service could recover.',
+        caption: 'Worker A tries again. Spread out like this, the service could recover.',
         moves: [{ from: 'worker-a', to: 'email-service', label: 'call' }],
         states: { 'worker-a': { text: 'done', tone: 'good' }, 'email-service': { text: 'healthy', tone: 'good' } },
       },
@@ -487,7 +487,7 @@ export const animations: AnimationSet = {
         states: { redis: { text: 'A: 100' } },
       },
       {
-        caption: 'A sends one more and goes over the limit.',
+        caption: 'Customer A sends one more and goes over the limit.',
         moves: [
           { from: 'customer-a', to: 'api-servers', label: 'request' },
           { from: 'api-servers', to: 'redis', label: 'add 1' },
@@ -671,7 +671,7 @@ export const animations: AnimationSet = {
         states: { 'database-a': { text: 'saved', tone: 'good' } },
       },
       {
-        caption: 'An order for store 250 goes to C. The work is shared.',
+        caption: 'An order for store 250 goes to database C. The work is shared.',
         moves: [{ from: 'node', to: 'database-c', label: 'store 250' }],
         states: { 'database-a': { text: 'stores 1–100' }, 'database-c': { text: 'saved', tone: 'good' } },
       },
@@ -1126,7 +1126,7 @@ export const animations: AnimationSet = {
         },
       },
       {
-        caption: 'B and C get the old copy right away. They’re done.',
+        caption: 'Requests B and C get the old copy right away. They’re done.',
         moves: [
           { from: 'redis', to: 'request-b', label: 'old copy' },
           { from: 'redis', to: 'request-c', label: 'old copy' },
@@ -1134,12 +1134,12 @@ export const animations: AnimationSet = {
         states: { 'request-b': { text: 'done' }, 'request-c': { text: 'done' } },
       },
       {
-        caption: 'Only A reads the database.',
+        caption: 'Only request A reads the database.',
         moves: [{ from: 'request-a', to: 'postgres', label: 'read' }],
         states: { postgres: { text: '1 query' } },
       },
       {
-        caption: 'A saves the new copy and releases the lock. One query, not three.',
+        caption: 'Request A saves the new copy and releases the lock. One query, not three.',
         moves: [
           { from: 'postgres', to: 'request-a', label: 'new data' },
           { from: 'request-a', to: 'redis', label: 'save' },
@@ -1209,22 +1209,22 @@ export const animations: AnimationSet = {
         states: { 'stock-row': { text: '1 left' } },
       },
       {
-        caption: 'The database lets A go first. B has to wait for the row.',
+        caption: 'The database lets buyer A go first. Buyer B has to wait for the row.',
         moves: [],
         states: { 'buyer-a': { text: 'updating' }, 'buyer-b': { text: 'waiting' } },
       },
       {
-        caption: 'At least 1 available? Yes. A’s update changes one row.',
+        caption: 'At least 1 available? Yes. Buyer A’s update changes one row.',
         moves: [{ from: 'stock-row', to: 'buyer-a', label: '1 row' }],
         states: { 'stock-row': { text: '0 left' }, 'buyer-a': { text: 'got it', tone: 'good' } },
       },
       {
-        caption: 'Now B’s turn. The database checks again: at least 1 available? No.',
+        caption: 'Now it’s buyer B’s turn. The database checks again: at least 1 available? No.',
         moves: [],
         states: { 'buyer-b': { text: 'checking' } },
       },
       {
-        caption: 'B’s update changes nothing, so B sees “sold out”.',
+        caption: 'Buyer B’s update changes nothing, so they see “sold out”.',
         moves: [{ from: 'stock-row', to: 'buyer-b', label: '0 rows' }],
         states: { 'buyer-b': { text: 'sold out', tone: 'bad' } },
       },
@@ -1482,6 +1482,512 @@ export const animations: AnimationSet = {
         caption: 'The backup isn’t connected, so it still has the orders. You restore from it.',
         moves: [{ from: 'backup-10-00', to: 'main-database', label: 'orders' }],
         states: { 'main-database': { text: 'orders back', tone: 'good' } },
+      },
+    ],
+  },
+  'redirects-301-and-302': {
+    nodes: {
+      browser: { label: 'Browser', x: 17, y: 50 },
+      'your-server': { label: 'Your server', x: 80, y: 22 },
+      'new-page': { label: 'New page', x: 80, y: 78 },
+    },
+    frames: [
+      {
+        caption: 'The browser asks for the old address.',
+        moves: [{ from: 'browser', to: 'your-server', label: 'old address' }],
+        states: { browser: { text: 'waiting' }, 'your-server': { text: '1 click' } },
+      },
+      {
+        caption: 'With a 301, the server says: this moved forever, and here’s the new address.',
+        moves: [{ from: 'your-server', to: 'browser', label: '301' }],
+        states: { browser: { text: 'may remember it' } },
+      },
+      {
+        caption: 'The browser goes to the new address by itself.',
+        moves: [{ from: 'browser', to: 'new-page', label: 'open' }],
+        states: { 'new-page': { text: 'opened', tone: 'good' } },
+      },
+      {
+        caption:
+          'The browser may remember a 301. Then the next click goes straight to the new page, and your server doesn’t see it.',
+        moves: [{ from: 'browser', to: 'new-page', label: 'open' }],
+        states: { 'your-server': { text: 'still 1 click', tone: 'bad' } },
+      },
+      {
+        caption: 'With a 302, the server says: it’s there only for now.',
+        moves: [
+          { from: 'browser', to: 'your-server', label: 'old address' },
+          { from: 'your-server', to: 'browser', label: '302' },
+        ],
+        states: { browser: { text: 'only for now' }, 'your-server': { text: '1 click' } },
+      },
+      {
+        caption: 'After a 302, the browser normally asks your server again each time, so you see every click.',
+        moves: [
+          { from: 'browser', to: 'your-server', label: 'old address' },
+          { from: 'your-server', to: 'browser', label: '302' },
+          { from: 'browser', to: 'new-page', label: 'open' },
+        ],
+        states: { 'your-server': { text: '2 clicks', tone: 'good' } },
+      },
+    ],
+  },
+  'scaling-up-and-out': {
+    nodes: {
+      users: { label: 'Users', x: 17, y: 50 },
+      'server-1': { label: 'Server 1', x: 80, y: 16 },
+      'server-2': { label: 'Server 2', x: 80, y: 50 },
+      'server-3': { label: 'Server 3', x: 80, y: 84 },
+    },
+    frames: [
+      {
+        caption: 'One server gets more requests than it can handle.',
+        moves: [{ from: 'users', to: 'server-1', label: 'requests' }],
+        states: {
+          users: { text: 'waiting', tone: 'bad' },
+          'server-1': { text: 'full', tone: 'bad' },
+          'server-2': { text: 'not there' },
+          'server-3': { text: 'not there' },
+        },
+      },
+      {
+        caption: 'Scaling up: you move to a bigger machine, and the code stays the same.',
+        moves: [{ from: 'users', to: 'server-1', label: 'requests' }],
+        states: { users: { text: 'fast', tone: 'good' }, 'server-1': { text: 'bigger', tone: 'good' } },
+      },
+      {
+        caption: 'But it’s still only one. When it stops, everything stops.',
+        moves: [{ from: 'users', to: 'server-1', label: 'requests', isLost: true }],
+        states: { users: { text: 'no answer', tone: 'bad' }, 'server-1': { text: 'stopped', tone: 'bad' } },
+      },
+      {
+        caption: 'Scaling out: three servers share the requests.',
+        moves: [
+          { from: 'users', to: 'server-1', label: 'request' },
+          { from: 'users', to: 'server-2', label: 'request' },
+          { from: 'users', to: 'server-3', label: 'request' },
+        ],
+        states: {
+          users: { text: 'fast', tone: 'good' },
+          'server-1': { text: 'a third' },
+          'server-2': { text: 'a third' },
+          'server-3': { text: 'a third' },
+        },
+      },
+      {
+        caption: 'Now one of them can stop, and the other two keep answering.',
+        moves: [
+          { from: 'users', to: 'server-1', label: 'request' },
+          { from: 'users', to: 'server-3', label: 'request' },
+        ],
+        states: {
+          'server-1': { text: 'half', tone: 'good' },
+          'server-2': { text: 'stopped', tone: 'bad' },
+          'server-3': { text: 'half', tone: 'good' },
+        },
+      },
+    ],
+  },
+  'cache-eviction': {
+    nodes: {
+      node: { label: 'Node', x: 17, y: 50 },
+      'place-1': { label: 'Place 1', x: 80, y: 16 },
+      'place-2': { label: 'Place 2', x: 80, y: 50 },
+      'place-3': { label: 'Place 3', x: 80, y: 84 },
+    },
+    frames: [
+      {
+        caption: 'This small cache has three places, and all of them are taken.',
+        moves: [],
+        states: {
+          'place-1': { text: 'shoes, 9 min ago' },
+          'place-2': { text: 'hat, 5 min ago' },
+          'place-3': { text: 'bag, 1 min ago' },
+        },
+      },
+      {
+        caption: 'Someone opens the shoes, so they’ve just been used.',
+        moves: [{ from: 'place-1', to: 'node', label: 'shoes' }],
+        states: { 'place-1': { text: 'shoes, just now', tone: 'good' } },
+      },
+      {
+        caption: 'Now a coat should go into the cache, but there’s no free place.',
+        moves: [],
+        states: { node: { text: 'has a coat' }, 'place-1': { text: 'shoes, just now' } },
+      },
+      {
+        caption: 'The hat hasn’t been used for the longest time, so the hat has to go.',
+        moves: [],
+        states: { 'place-2': { text: 'hat, removed', tone: 'bad' } },
+      },
+      {
+        caption: 'The coat takes its place. Whoever wants the hat next has to wait for the database.',
+        moves: [{ from: 'node', to: 'place-2', label: 'coat' }],
+        states: { node: { text: 'done' }, 'place-2': { text: 'coat, just now', tone: 'good' } },
+      },
+    ],
+  },
+  'connection-pooling': {
+    nodes: {
+      'request-a': { label: 'Request A', x: 17, y: 18 },
+      'request-b': { label: 'Request B', x: 17, y: 50 },
+      'request-c': { label: 'Request C', x: 17, y: 82 },
+      pool: { label: 'Pool', x: 51, y: 50 },
+      database: { label: 'Database', x: 84, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'This small pool keeps two connections to the database open.',
+        moves: [],
+        states: { pool: { text: '2 free' }, database: { text: '2 connections' } },
+      },
+      {
+        caption: 'Request A and request B each borrow one and run their query.',
+        moves: [
+          { from: 'request-a', to: 'pool', label: 'borrow' },
+          { from: 'request-b', to: 'pool', label: 'borrow' },
+          { from: 'pool', to: 'database', label: '2 queries' },
+        ],
+        states: { 'request-a': { text: 'has one' }, 'request-b': { text: 'has one' }, pool: { text: '0 free' } },
+      },
+      {
+        caption: 'Both connections are in use, so request C has to wait for a moment.',
+        moves: [{ from: 'request-c', to: 'pool', label: 'borrow' }],
+        states: { 'request-c': { text: 'waiting', tone: 'bad' } },
+      },
+      {
+        caption: 'Request A is finished and gives its connection back.',
+        moves: [{ from: 'request-a', to: 'pool', label: 'give back' }],
+        states: { 'request-a': { text: 'done', tone: 'good' }, pool: { text: '1 free' } },
+      },
+      {
+        caption: 'Request C gets the same connection. The database never needed a third one.',
+        moves: [
+          { from: 'pool', to: 'request-c', label: 'your turn' },
+          { from: 'pool', to: 'database', label: 'query' },
+        ],
+        states: {
+          'request-c': { text: 'has one', tone: 'good' },
+          pool: { text: '0 free' },
+          database: { text: 'still 2', tone: 'good' },
+        },
+      },
+    ],
+  },
+  deadlock: {
+    nodes: {
+      'transfer-1': { label: 'Transfer 1', x: 18, y: 22 },
+      'transfer-2': { label: 'Transfer 2', x: 18, y: 78 },
+      'ana-row': { label: 'Ana’s row', x: 80, y: 22 },
+      'ben-row': { label: 'Ben’s row', x: 80, y: 78 },
+    },
+    frames: [
+      {
+        caption: 'Transfer 1 sends money from Ana to Ben. It locks Ana’s row first.',
+        moves: [{ from: 'transfer-1', to: 'ana-row', label: 'lock' }],
+        states: { 'ana-row': { text: 'locked by 1' }, 'transfer-1': { text: 'has Ana’s row' } },
+      },
+      {
+        caption: 'At the same moment, transfer 2 sends money from Ben to Ana. It locks Ben’s row first.',
+        moves: [{ from: 'transfer-2', to: 'ben-row', label: 'lock' }],
+        states: { 'ben-row': { text: 'locked by 2' }, 'transfer-2': { text: 'has Ben’s row' } },
+      },
+      {
+        caption: 'Now each one needs the row that the other one holds, so both wait for each other. That’s a deadlock.',
+        moves: [
+          { from: 'transfer-1', to: 'ben-row', label: 'lock?', isLost: true },
+          { from: 'transfer-2', to: 'ana-row', label: 'lock?', isLost: true },
+        ],
+        states: { 'transfer-1': { text: 'waiting', tone: 'bad' }, 'transfer-2': { text: 'waiting', tone: 'bad' } },
+      },
+      {
+        caption: 'The database notices it and cancels one of them, here transfer 2.',
+        moves: [],
+        states: { 'transfer-2': { text: 'canceled', tone: 'bad' }, 'ben-row': { text: 'free' } },
+      },
+      {
+        caption: 'Transfer 1 can finish. After that, transfer 2 runs again from the beginning.',
+        moves: [{ from: 'transfer-1', to: 'ben-row', label: 'lock' }],
+        states: {
+          'transfer-1': { text: 'done', tone: 'good' },
+          'transfer-2': { text: 'runs again' },
+          'ana-row': { text: 'free' },
+        },
+      },
+      {
+        caption: 'It’s better if both start with Ana’s row. Then one simply waits until the other is done.',
+        moves: [
+          { from: 'transfer-1', to: 'ana-row', label: 'lock' },
+          { from: 'transfer-2', to: 'ana-row', label: 'lock' },
+        ],
+        states: {
+          'transfer-1': { text: 'goes first', tone: 'good' },
+          'transfer-2': { text: 'waits its turn', tone: 'good' },
+          'ana-row': { text: 'locked by 1' },
+        },
+      },
+    ],
+  },
+  'event-streams': {
+    nodes: {
+      orders: { label: 'Orders', x: 17, y: 50 },
+      stream: { label: 'Stream', x: 50, y: 50 },
+      email: { label: 'Email', x: 83, y: 22 },
+      reports: { label: 'Reports', x: 83, y: 78 },
+    },
+    frames: [
+      {
+        caption: 'Order 901 is paid. The orders service adds an event at the end of the stream.',
+        moves: [{ from: 'orders', to: 'stream', label: '901 paid' }],
+        states: { stream: { text: '3 events' }, email: { text: 'read 2' }, reports: { text: 'read 0' } },
+      },
+      {
+        caption: 'The email service reads it and sends the confirmation.',
+        moves: [{ from: 'stream', to: 'email', label: '901 paid' }],
+        states: { email: { text: 'read 3', tone: 'good' } },
+      },
+      {
+        caption: 'The event is still in the stream. Reading doesn’t remove it.',
+        moves: [],
+        states: { stream: { text: 'still 3 events', tone: 'good' } },
+      },
+      {
+        caption: 'The reports service comes later and reads all three at its own pace.',
+        moves: [{ from: 'stream', to: 'reports', label: '3 events' }],
+        states: { reports: { text: 'read 3', tone: 'good' } },
+      },
+      {
+        caption: 'The report had a bug? Fix it, go back to the start and read the events again.',
+        moves: [{ from: 'stream', to: 'reports', label: '3 events' }],
+        states: { reports: { text: 'correct now', tone: 'good' } },
+      },
+    ],
+  },
+  'consistent-hashing': {
+    nodes: {
+      'server-a': { label: 'Server A', x: 50, y: 16 },
+      'server-d': { label: 'Server D', x: 83, y: 50 },
+      'server-b': { label: 'Server B', x: 50, y: 84 },
+      'server-c': { label: 'Server C', x: 17, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'Three servers, A, B and C, stand on a ring. Each key belongs to the next server on the ring.',
+        moves: [],
+        states: {
+          'server-a': { text: 'keys 5, 6' },
+          'server-b': { text: 'keys 1, 2' },
+          'server-c': { text: 'keys 3, 4' },
+          'server-d': { text: 'not there yet' },
+        },
+      },
+      {
+        caption: 'Server D joins, between server A and server B.',
+        moves: [],
+        states: { 'server-d': { text: 'new, no keys' } },
+      },
+      {
+        caption: 'It takes over only the key just before it. Key 1 moves there from server B.',
+        moves: [{ from: 'server-b', to: 'server-d', label: 'key 1' }],
+        states: { 'server-d': { text: 'key 1', tone: 'good' }, 'server-b': { text: 'key 2' } },
+      },
+      {
+        caption: 'All the other keys stay where they are. With the simple way, most of them would have moved.',
+        moves: [],
+        states: {
+          'server-a': { text: 'still 5, 6', tone: 'good' },
+          'server-b': { text: 'still 2', tone: 'good' },
+          'server-c': { text: 'still 3, 4', tone: 'good' },
+        },
+      },
+    ],
+  },
+  'canary-release': {
+    nodes: {
+      users: { label: 'Users', x: 17, y: 50 },
+      'old-version': { label: 'Old version', x: 80, y: 22 },
+      'new-version': { label: 'New version', x: 80, y: 78 },
+    },
+    frames: [
+      {
+        caption: 'All the traffic goes to the old version. The new one is ready, but nobody uses it yet.',
+        moves: [{ from: 'users', to: 'old-version', label: '100%' }],
+        states: { 'old-version': { text: '100%' }, 'new-version': { text: 'ready' } },
+      },
+      {
+        caption: 'Now 5% of the traffic goes to the new version.',
+        moves: [
+          { from: 'users', to: 'old-version', label: '95%' },
+          { from: 'users', to: 'new-version', label: '5%' },
+        ],
+        states: { 'old-version': { text: '95%' }, 'new-version': { text: '5%' } },
+      },
+      {
+        caption: 'You compare the two. The new version has many more errors.',
+        moves: [],
+        states: { 'old-version': { text: 'few errors' }, 'new-version': { text: 'many errors', tone: 'bad' } },
+      },
+      {
+        caption: 'So all the traffic goes back to the old version. Only a few people met the bug.',
+        moves: [{ from: 'users', to: 'old-version', label: '100%' }],
+        states: { 'old-version': { text: '100%', tone: 'good' }, 'new-version': { text: '0%' } },
+      },
+      {
+        caption: 'You fix the bug and try again: first 5%, then half, and then everyone.',
+        moves: [{ from: 'users', to: 'new-version', label: '100%' }],
+        states: { 'old-version': { text: '0%' }, 'new-version': { text: '100%', tone: 'good' } },
+      },
+    ],
+  },
+  'chat-delivery': {
+    nodes: {
+      ana: { label: 'Ana', x: 17, y: 50 },
+      server: { label: 'Server', x: 50, y: 50 },
+      ben: { label: 'Ben', x: 83, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'Ana sends a message. The server saves it as number 57 and tells her phone.',
+        moves: [
+          { from: 'ana', to: 'server', label: 'hi' },
+          { from: 'server', to: 'ana', label: 'saved' },
+        ],
+        states: { ana: { text: 'sent' }, server: { text: 'saved 57' }, ben: { text: 'online' } },
+      },
+      {
+        caption: 'Ben’s phone gets it and answers: got it.',
+        moves: [
+          { from: 'server', to: 'ben', label: '57' },
+          { from: 'ben', to: 'server', label: 'got it' },
+        ],
+        states: { ana: { text: 'delivered', tone: 'good' }, ben: { text: 'has 57' } },
+      },
+      {
+        caption: 'Ben’s train goes into a tunnel, and the next message can’t reach him. The server keeps it.',
+        moves: [
+          { from: 'ana', to: 'server', label: 'coffee?' },
+          { from: 'server', to: 'ben', label: '58', isLost: true },
+        ],
+        states: { ana: { text: 'sent' }, server: { text: 'saved 58' }, ben: { text: 'offline', tone: 'bad' } },
+      },
+      {
+        caption: 'After the tunnel, Ben’s phone connects again and says: my last one is 57.',
+        moves: [{ from: 'ben', to: 'server', label: 'last: 57' }],
+        states: { ben: { text: 'online' } },
+      },
+      {
+        caption: 'The server sends everything after that. Nothing got lost.',
+        moves: [{ from: 'server', to: 'ben', label: '58' }],
+        states: { ben: { text: 'has 58', tone: 'good' }, ana: { text: 'delivered', tone: 'good' } },
+      },
+    ],
+  },
+  'leader-election': {
+    nodes: {
+      'server-1': { label: 'Server 1', x: 17, y: 22 },
+      'server-2': { label: 'Server 2', x: 17, y: 78 },
+      'server-3': { label: 'Server 3', x: 52, y: 50 },
+      'server-4': { label: 'Server 4', x: 84, y: 22 },
+      'server-5': { label: 'Server 5', x: 84, y: 78 },
+    },
+    frames: [
+      {
+        caption: 'Server 1 is the leader. It regularly tells the others that it’s still there. That’s its heartbeat.',
+        moves: [
+          { from: 'server-1', to: 'server-2', label: 'here' },
+          { from: 'server-1', to: 'server-3', label: 'here' },
+          { from: 'server-1', to: 'server-4', label: 'here' },
+          { from: 'server-1', to: 'server-5', label: 'here' },
+        ],
+        states: { 'server-1': { text: 'leader', tone: 'good' } },
+      },
+      {
+        caption: 'A connection breaks. Server 1 can only reach server 2 now.',
+        moves: [
+          { from: 'server-1', to: 'server-2', label: 'here' },
+          { from: 'server-1', to: 'server-3', label: 'here', isLost: true },
+        ],
+        states: { 'server-3': { text: 'hears nothing', tone: 'bad' } },
+      },
+      {
+        caption: 'The other three haven’t heard the leader for a while, so server 3 asks for votes.',
+        moves: [
+          { from: 'server-3', to: 'server-4', label: 'vote?' },
+          { from: 'server-3', to: 'server-5', label: 'vote?' },
+        ],
+        states: { 'server-3': { text: '1 vote' } },
+      },
+      {
+        caption: 'With its own vote, it has three of five. That’s more than half, so it’s the new leader.',
+        moves: [
+          { from: 'server-4', to: 'server-3', label: 'yes' },
+          { from: 'server-5', to: 'server-3', label: 'yes' },
+        ],
+        states: { 'server-3': { text: 'new leader', tone: 'good' } },
+      },
+      {
+        caption: 'Servers 1 and 2 are only two of five, so no change can be made there.',
+        moves: [],
+        states: { 'server-1': { text: 'can’t save', tone: 'bad' }, 'server-2': { text: 'can’t save', tone: 'bad' } },
+      },
+      {
+        caption: 'When the connection is back, server 1 sees the new leader and steps down.',
+        moves: [
+          { from: 'server-3', to: 'server-1', label: 'here' },
+          { from: 'server-3', to: 'server-2', label: 'here' },
+        ],
+        states: { 'server-1': { text: 'follows', tone: 'good' }, 'server-2': { text: 'follows', tone: 'good' } },
+      },
+    ],
+  },
+  'two-phase-commit': {
+    nodes: {
+      coordinator: { label: 'Coordinator', x: 19, y: 50 },
+      orders: { label: 'Orders', x: 80, y: 22 },
+      stock: { label: 'Stock', x: 80, y: 78 },
+    },
+    frames: [
+      {
+        caption: 'Phase 1: the coordinator asks both databases if they can save the change.',
+        moves: [
+          { from: 'coordinator', to: 'orders', label: 'can you?' },
+          { from: 'coordinator', to: 'stock', label: 'can you?' },
+        ],
+        states: { coordinator: { text: 'asking' } },
+      },
+      {
+        caption: 'Both prepare the change, lock their rows and say yes.',
+        moves: [
+          { from: 'orders', to: 'coordinator', label: 'yes' },
+          { from: 'stock', to: 'coordinator', label: 'yes' },
+        ],
+        states: { coordinator: { text: '2 of 2 yes' }, orders: { text: 'locked' }, stock: { text: 'locked' } },
+      },
+      {
+        caption: 'Phase 2: the coordinator tells both to commit, and both save.',
+        moves: [
+          { from: 'coordinator', to: 'orders', label: 'commit' },
+          { from: 'coordinator', to: 'stock', label: 'commit' },
+        ],
+        states: {
+          coordinator: { text: 'done', tone: 'good' },
+          orders: { text: 'saved', tone: 'good' },
+          stock: { text: 'saved', tone: 'good' },
+        },
+      },
+      {
+        caption: 'The weak spot: imagine that the coordinator crashes after both said yes.',
+        moves: [{ from: 'coordinator', to: 'orders', label: 'commit', isLost: true }],
+        states: {
+          coordinator: { text: 'crashed', tone: 'bad' },
+          orders: { text: 'locked' },
+          stock: { text: 'locked' },
+        },
+      },
+      {
+        caption: 'Both databases have to wait until it’s back, and their rows stay locked.',
+        moves: [],
+        states: { orders: { text: 'waiting', tone: 'bad' }, stock: { text: 'waiting', tone: 'bad' } },
       },
     ],
   },

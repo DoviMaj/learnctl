@@ -13,23 +13,13 @@ import {
   type LessonPlace,
 } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
-import { speaks } from '../voice/lines.ts';
+import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
 import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { Diagram } from './Diagram.tsx';
+import { Part } from './Part.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 
 const Title = ({ text }: { text: string }) => <h2 ref={speaks(text)}>{text}</h2>;
-
-function Part({ title, text }: { title: string; text: string }) {
-  return (
-    <>
-      <h3 ref={speaks(title)}>{title}</h3>
-      <p className="text" ref={speaks(text)}>
-        {text}
-      </p>
-    </>
-  );
-}
 
 const InShort = ({ lesson }: { lesson: Lesson }) => (
   <>
@@ -44,8 +34,8 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
     <Title text="How it works" />
     {lesson.animation ? <AnimationPlayer name={lesson.animation} /> : <Diagram text={lesson.diagram} />}
     <ol className="steps">
-      {lesson.steps.map((step) => (
-        <li key={step} ref={speaks(step)}>
+      {lesson.steps.map((step, index) => (
+        <li key={step} ref={lesson.stepsInAnimation?.includes(index) ? speaksWithoutNarration(step) : speaks(step)}>
           {step}
         </li>
       ))}

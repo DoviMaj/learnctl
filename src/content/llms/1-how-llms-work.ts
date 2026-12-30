@@ -21,6 +21,7 @@ export const level: Level = {
       cost: 'Each answer costs money and takes seconds, and two answers to the same question can be different.',
       interviewLine: 'An LLM predicts text. So I use it for language, and normal code for anything that must be exact.',
       animation: 'what-an-llm-does',
+      stepsInAnimation: [0, 1, 2, 3],
       questions: [
         {
           id: '14-0',
@@ -263,7 +264,8 @@ export const level: Level = {
         'Show one or two good examples.',
         'Say what the answer should look like.',
       ],
-      useWhen: 'Always start here. It’s the cheapest way to improve an answer.',
+      useWhen:
+        'Always start here. It’s the cheapest way to improve an answer. Rules for every chat go in the system prompt, which your app sends before the user’s message.',
       avoidWhen: 'Don’t write a page of rules for problems you haven’t seen yet.',
       cost: 'Long prompts cost more with every call, and one change can break something that worked before.',
       interviewLine: 'I start with a clear prompt and an example, and I test each change on the same set of questions.',

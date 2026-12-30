@@ -18,7 +18,7 @@ function useSample(onProblem: () => void) {
     const sample = new Audio(`/voices/${voice.id}/sample.mp3`);
     audio.current = sample;
     setPlaying(voice.id);
-    sample.onended = stop;
+    sample.addEventListener('ended', stop);
     sample.play().catch(() => {
       // Another sample or a stop also ends here, and neither is a problem
       if (audio.current !== sample) return;

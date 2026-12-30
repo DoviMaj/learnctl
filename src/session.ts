@@ -1,7 +1,15 @@
 // Which screen is open, and what every button does.
 import { create } from 'zustand';
-import { LEVELS, BIG_QUIZZES, hasLesson, lessonOfQuestion, levelOfLesson, pathOfQuestion } from './content/index.ts';
-import type { CourseLevel } from './content/index.ts';
+import {
+  bigQuizById,
+  hasLesson,
+  lessonOfQuestion,
+  levelById,
+  levelOfLesson,
+  pathOfQuestion,
+  projectOfLevel,
+  type CourseLevel,
+} from './content/index.ts';
 import { updateProgress, useProgress } from './progress/progress.ts';
 import { unreadLessons } from './progress/status.ts';
 import { canCheck, isAnswerRight, openQuestion, pickOption, takeBack, type OpenQuestion } from './quiz/question.ts';
@@ -11,6 +19,7 @@ import { playTone } from './voice/tone.ts';
 
 const QUIZ_KEY = 'learnctl-quiz';
 const LESSON_KEY = 'learnctl-lesson';
+const PROJECT_KEY = 'learnctl-project';
 export const LAST_LESSON_SCREEN = 3;
 const MISMATCH_SHOWN_MS = 500;
 
@@ -23,8 +32,10 @@ export interface LessonPlace {
 }
 
 interface Session {
-  view: 'start' | 'lesson' | 'quiz' | 'result';
+  view: 'start' | 'lesson' | 'quiz' | 'result' | 'project';
   place: LessonPlace | null;
+  /** The level whose project is open. */
+  project: number | null;
   /** The running quiz or, for "result", the finished one. */
   quiz: Quiz | null;
   question: OpenQuestion | null;
@@ -47,6 +58,7 @@ function firstSession(): Session {
   const quiz = readQuiz(saved?.quiz);
   const nothing = {
     place: null,
+    project: null,
     quiz: null,
     question: null,
     waitingQuiz: null,
@@ -56,6 +68,10 @@ function firstSession(): Session {
   if (quiz && !saved?.isWaiting && quiz.position < quiz.questions.length) {
     const question = quiz.position < 0 ? null : openQuestion(quiz.questions[quiz.position]);
     return { ...nothing, view: 'quiz', quiz, question };
+  }
+  const project = readSaved(PROJECT_KEY);
+  if (typeof project === 'number' && projectOfLevel(project)) {
+    return { ...nothing, view: 'project', project, waitingQuiz: quiz };
   }
   const place = savedPlace();
   if (!place) return { ...nothing, view: 'start', waitingQuiz: quiz };
@@ -72,17 +88,17 @@ const get = useSession.getState;
 
 function show(change: Partial<Session>) {
   useSession.setState({ hasActed: true, direction: 1, ...change });
-  const { view, place, quiz, waitingQuiz } = get();
+  const { view, place, project, quiz, waitingQuiz } = get();
+  writeSaved(PROJECT_KEY, view === 'project' ? project : null);
   writeSaved(LESSON_KEY, view === 'lesson' ? place : null);
   const running = view === 'quiz' ? quiz : null;
   const kept = running ?? waitingQuiz;
   writeSaved(QUIZ_KEY, kept && { quiz: kept, isWaiting: !running });
 }
 
-addEventListener('forget', () => {
-  writeSaved(LESSON_KEY, null);
-  writeSaved(QUIZ_KEY, null);
-});
+export function forgetSession() {
+  for (const key of [LESSON_KEY, PROJECT_KEY, QUIZ_KEY]) writeSaved(key, null);
+}
 
 /** Changes to view, keeping a quiz that has begun. */
 function leaveQuiz() {
@@ -112,9 +128,19 @@ function showLesson(place: LessonPlace, change: Partial<Session> = {}) {
 
 export const openLesson = (lesson: number) => showLesson({ lesson, screen: 0, isFromQuiz: false }, leaveQuiz());
 
+export function openProject(level: number) {
+  setPath(levelById(level).path);
+  show({ ...leaveQuiz(), view: 'project', project: level });
+}
+
+export function markProject(level: number, isDone: boolean) {
+  const { projects } = useProgress.getState();
+  updateProgress({ projects: { ...projects, [level]: { isDone, changedAt: Date.now() } } });
+}
+
 export function startQuiz(about: QuizKind) {
-  if (about.kind === 'level') setPath(LEVELS[about.index].path);
-  if (about.kind === 'big') setPath(BIG_QUIZZES[about.index].path);
+  if (about.kind === 'level') setPath(levelById(about.id).path);
+  if (about.kind === 'big') setPath(bigQuizById(about.id).path);
   goOn(newQuiz(about, useProgress.getState()), { waitingQuiz: null });
 }
 
@@ -143,7 +169,7 @@ export function resumeQuiz() {
 export function isEndOfLevel(level: CourseLevel, lesson: number) {
   const progress = useProgress.getState();
   const isAllRead = unreadLessons(progress, level).length === 0;
-  return level.lessons.at(-1)?.id === lesson || (isAllRead && !progress.levelScores[level.index]);
+  return level.lessons.at(-1)?.id === lesson || (isAllRead && !progress.levelScores[level.id]);
 }
 
 export function lessonAfter(lesson: number): number {
@@ -169,7 +195,7 @@ export function moveInLesson(direction: 1 | -1) {
     return;
   }
   const level = levelOfLesson(place.lesson);
-  if (isEndOfLevel(level, place.lesson)) startQuiz({ kind: 'level', index: level.index });
+  if (isEndOfLevel(level, place.lesson)) startQuiz({ kind: 'level', id: level.id });
   else openLesson(lessonAfter(place.lesson));
 }
 
@@ -194,7 +220,7 @@ export function openLessonOfQuiz() {
     return;
   }
   if (about.kind !== 'level' && about.kind !== 'big') return;
-  const level = about.kind === 'level' ? LEVELS[about.index] : BIG_QUIZZES[about.index].levels.at(-1);
+  const level = about.kind === 'level' ? levelById(about.id) : bigQuizById(about.id).levels.at(-1);
   const lesson = level?.lessons.at(-1);
   if (!lesson) return;
   showLesson({ lesson: lesson.id, screen: LAST_LESSON_SCREEN, isFromQuiz: false }, { ...leaveQuiz(), direction: -1 });
@@ -252,8 +278,9 @@ export function checkAnswer() {
 }
 
 /** Changes with every new screen, and only then. */
-export function screenKey({ view, place, quiz, question }: Session, path: number): string {
+export function screenKey({ view, place, project, quiz, question }: Session, path: number): string {
   if (view === 'lesson') return `lesson ${place?.lesson} ${place?.screen}`;
+  if (view === 'project') return `project ${project}`;
   if (view === 'quiz') return `quiz ${JSON.stringify(quiz?.about)} ${quiz?.position} ${question?.isAnswered}`;
   return `${view} ${path}`;
 }

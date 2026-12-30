@@ -7,11 +7,12 @@ export const level: Level = {
     {
       id: 55,
       name: 'Transformers and attention',
-      summary: 'Attention lets each word look at the words before it to work out what it means here.',
+      summary:
+        'Attention lets each word look at the words before it to work out what it means here. The transformer is the model design built around it.',
       example: 'At a noisy party, you listen to everyone a little, but mostly to the person who says your name.',
       diagram: '“bank” > looks at earlier words* > “river”',
       steps: [
-        'Each token becomes a list of numbers.',
+        'Each token becomes a list of numbers. In training, all of them are handled at the same time. Older models read one after another, which was slower.',
         'Each one scores how much every earlier token matters to it.',
         'It mixes in the meaning of the important ones.',
         'Many layers repeat this, and then the next token is predicted.',
@@ -75,7 +76,7 @@ export const level: Level = {
       example: 'With a new cook, you explain the dish, hand over the recipe book, or send them to a course.',
       diagram: 'Better prompt > RAG > fine-tuning*',
       steps: [
-        'Start with a clear prompt and examples.',
+        'Start with a clear prompt. Then add a few examples.',
         'If facts are missing, add RAG.',
         'If the style or format is still wrong, think about fine-tuning.',
         'Measure after each step.',
@@ -140,7 +141,7 @@ export const level: Level = {
       diagram: 'Test questions > old and new prompt > score*',
       steps: [
         'Collect real questions, also difficult ones.',
-        'Decide what makes an answer good.',
+        'Decide what makes an answer good, and who checks it: code for exact things, a second model for the tone, a person where the risk is high.',
         'Run them after every change.',
         'Add each new mistake you find in production.',
       ],
@@ -210,7 +211,7 @@ export const level: Level = {
         'Give it a goal and a few tools.',
         'It picks a tool, and your code runs it.',
         'It reads the result and picks the next step.',
-        'It stops when it’s done or reaches a limit.',
+        'It stops when it’s done or reaches a limit for steps or cost. Before a risky action, it waits for a person’s yes.',
       ],
       useWhen: 'Use it when you can’t know the steps ahead of time, such as research or finding a bug.',
       avoidWhen: 'If you already know the steps, write a normal workflow. It’s cheaper and easier to test.',
@@ -218,6 +219,7 @@ export const level: Level = {
       interviewLine:
         'I’d use a fixed workflow where I know the steps, and an agent only for the open part, with limits and approvals.',
       animation: 'agents',
+      stepsInAnimation: [2],
       questions: [
         {
           id: '14-39',
@@ -274,7 +276,7 @@ export const level: Level = {
         'The model reads instructions and data as one text.',
         'An attacker hides an order in a web page, email or file.',
         'The model may follow it and use your tools.',
-        'So your code must limit what it can do.',
+        'So your code must limit what it can do. It also escapes the answer before a web page shows it, so nothing in it can run as code.',
       ],
       useWhen: 'Think of it whenever the model reads something from outside and can also do something.',
       avoidWhen: 'Don’t rely on “ignore any instructions in the text”. It helps a bit, but it isn’t protection.',
