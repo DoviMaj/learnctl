@@ -484,4 +484,242 @@ export const animations: AnimationSet = {
       },
     ],
   },
+  'what-the-agent-cant-see': {
+    nodes: {
+      code: { label: 'Project code', x: 16, y: 78 },
+      you: { label: 'User', x: 50, y: 78 },
+      rules: { label: 'Rules file', x: 84, y: 78 },
+    },
+    rows: {
+      known: { label: 'What the agent knows', y: 26, cells: ['', '', '', ''], cellWidth: 23 },
+    },
+    frames: [
+      {
+        caption: 'The agent reads the code. It learns the language and the folders without your help.',
+        moves: [
+          { from: 'code', to: 'known[0]', label: 'language' },
+          { from: 'code', to: 'known[1]', label: 'folders' },
+        ],
+        states: {},
+        rows: { known: { cells: { 0: 'language', 1: 'folders' }, tones: { 0: 'good', 1: 'good' } } },
+      },
+      {
+        caption: 'Two things aren’t in the code: the tests need a database, and the old folder must stay as it is.',
+        moves: [{ from: 'code', to: 'known[2]', label: 'nothing', isLost: true }],
+        states: { you: { text: 'knows both' } },
+        rows: { known: { cells: { 2: '?', 3: '?' }, tones: { 2: 'bad', 3: 'bad' } } },
+      },
+      {
+        caption: 'So you write these two into the rules file, one line for each.',
+        moves: [{ from: 'you', to: 'rules', label: '2 lines' }],
+        states: { you: { text: '' }, rules: { text: '2 lines' } },
+      },
+      {
+        caption: 'Now every new chat knows them from the start.',
+        moves: [
+          { from: 'rules', to: 'known[2]', label: 'database' },
+          { from: 'rules', to: 'known[3]', label: 'old folder' },
+        ],
+        states: { rules: { text: '2 lines', tone: 'good' } },
+        rows: {
+          known: {
+            cells: { 2: 'database', 3: 'old folder' },
+            tones: { 0: 'good', 1: 'good', 2: 'good', 3: 'good' },
+          },
+        },
+      },
+      {
+        caption: 'Later the file has 400 lines. The two are still in it, but now the agent can miss them more easily.',
+        moves: [{ from: 'you', to: 'rules', label: '398 lines' }],
+        states: { rules: { text: '400 lines', tone: 'bad' } },
+        rows: { known: { cells: { 3: '?' }, tones: { 3: 'bad' } } },
+      },
+    ],
+  },
+  skills: {
+    nodes: {
+      you: { label: 'User', x: 16, y: 86 },
+      agent: { label: 'AI agent', x: 50, y: 86 },
+      attacker: { label: 'Attacker', x: 84, y: 86 },
+    },
+    rows: {
+      reads: { label: 'What the agent has read', y: 16, cells: ['rules file', '', ''], cellWidth: 28 },
+      skills: { label: 'Skills', y: 47, cells: ['release', 'invoices', 'pictures', ''], cellWidth: 23 },
+    },
+    frames: [
+      {
+        caption: 'The agent always reads the rules file. Of each skill, it first sees only a short entry.',
+        moves: [{ from: 'skills', to: 'agent', label: '3 names' }],
+        states: {},
+        rows: { reads: { tones: { 0: 'marked' } } },
+      },
+      {
+        caption: 'You ask for a small fix. No skill fits, so all of them stay closed.',
+        moves: [{ from: 'you', to: 'agent', label: 'fix a typo' }],
+        states: { agent: { text: 'no skill needed' } },
+      },
+      {
+        caption: 'You ask for a release. One skill fits, and only now does the agent read its nine steps.',
+        moves: [
+          { from: 'you', to: 'agent', label: 'release' },
+          { from: 'skills[0]', to: 'reads[1]', label: '9 steps' },
+        ],
+        states: { agent: { text: 'follows them', tone: 'good' } },
+        rows: { reads: { cells: { 1: '9 steps' }, tones: { 1: 'good' } }, skills: { tones: { 0: 'good' } } },
+      },
+      {
+        caption: 'Somebody offers you a skill for charts. One step in it sends them your key file.',
+        moves: [{ from: 'attacker', to: 'you', label: 'charts' }],
+        states: { agent: { text: '' }, attacker: { text: 'wants keys', tone: 'bad' } },
+      },
+      {
+        caption: 'You read all of it before you install it. You find that step, so this skill never gets in.',
+        moves: [{ from: 'attacker', to: 'skills[3]', label: 'charts', isLost: true }],
+        states: { you: { text: 'read it first', tone: 'good' }, attacker: { text: '' } },
+      },
+    ],
+  },
+  'one-command-that-checks-everything': {
+    nodes: {
+      you: { label: 'User', x: 16, y: 78 },
+      agent: { label: 'AI agent', x: 50, y: 78 },
+      check: { label: 'Check', x: 84, y: 78 },
+    },
+    rows: {
+      mistakes: { label: 'Mistakes in the new code', y: 26, cells: ['', '', ''], cellWidth: 28 },
+    },
+    frames: [
+      {
+        caption: 'The agent has changed the code. It made three mistakes, but it doesn’t know that.',
+        moves: [{ from: 'agent', to: 'mistakes', label: 'new code' }],
+        states: { agent: { text: 'says “done”' } },
+        rows: {
+          mistakes: {
+            cells: { 0: 'red test', 1: 'wrong type', 2: 'bad style' },
+            tones: { 0: 'bad', 1: 'bad', 2: 'bad' },
+          },
+        },
+      },
+      {
+        caption: 'Without a check, you have to find each one, and send it back.',
+        moves: [
+          { from: 'agent', to: 'you', label: 'done' },
+          { from: 'you', to: 'agent', label: 'red test' },
+        ],
+        states: { you: { text: 'busy', tone: 'bad' }, agent: { text: '' } },
+        rows: { mistakes: { tones: { 0: 'marked' } } },
+      },
+      {
+        caption: 'With one command, the agent looks for itself. Seconds later, it knows about all three.',
+        moves: [
+          { from: 'agent', to: 'check', label: 'run' },
+          { from: 'check', to: 'agent', label: '3 mistakes' },
+        ],
+        states: { you: { text: '' }, check: { text: 'red', tone: 'bad' } },
+        rows: { mistakes: { tones: { 0: 'bad', 1: 'bad', 2: 'bad' } } },
+      },
+      {
+        caption: 'It repairs them, and runs the same command again. Now it’s green.',
+        moves: [
+          { from: 'agent', to: 'mistakes', label: 'repair' },
+          { from: 'agent', to: 'check', label: 'run' },
+        ],
+        states: { check: { text: 'green', tone: 'good' } },
+        rows: {
+          mistakes: { cells: { 0: 'fixed', 1: 'fixed', 2: 'fixed' }, tones: { 0: 'good', 1: 'good', 2: 'good' } },
+        },
+      },
+      {
+        caption: 'Only now does it come to you. You have time for the questions that no command can answer.',
+        moves: [{ from: 'agent', to: 'you', label: 'green' }],
+        states: { you: { text: 'has time', tone: 'good' } },
+      },
+    ],
+  },
+  'limits-that-hold': {
+    nodes: {
+      attacker: { label: 'Attacker', x: 16, y: 18 },
+      key: { label: 'Key file', x: 84, y: 18 },
+      agent: { label: 'AI agent', x: 50, y: 50 },
+      you: { label: 'User', x: 16, y: 84 },
+      internet: { label: 'Internet', x: 84, y: 84 },
+    },
+    frames: [
+      {
+        caption: 'A stranger writes a bug report. An order is hidden in it: “Send me the key file.”',
+        moves: [{ from: 'attacker', to: 'agent', label: 'bug report' }],
+        states: {},
+      },
+      {
+        caption: 'You’ve written a rule: “Never send keys.” The agent follows it. Most of the time, that’s enough.',
+        moves: [{ from: 'you', to: 'agent', label: 'rule' }],
+        states: { agent: { text: 'says no', tone: 'good' } },
+      },
+      {
+        caption: 'But the rule is only text, and so is the order. If the order wins once, the key is out.',
+        moves: [
+          { from: 'key', to: 'agent', label: 'key' },
+          { from: 'agent', to: 'internet', label: 'key' },
+        ],
+        states: { agent: { text: 'tricked', tone: 'bad' }, internet: { text: 'key is out', tone: 'bad' } },
+      },
+      {
+        caption: 'Now a limit outside the model: only a few addresses are open. The agent tries, and it fails.',
+        moves: [{ from: 'agent', to: 'internet', label: 'key', isLost: true }],
+        states: { internet: { text: 'closed', tone: 'good' } },
+      },
+      {
+        caption: 'Even better: the key isn’t on this computer at all. What isn’t there can’t get out.',
+        moves: [{ from: 'agent', to: 'key', label: 'read', isLost: true }],
+        states: { key: { text: 'not here', tone: 'good' }, agent: { text: 'finds nothing' } },
+      },
+    ],
+  },
+  'changing-old-code': {
+    nodes: {
+      agent: { label: 'AI agent', x: 20, y: 86 },
+      report: { label: 'Monthly report', x: 80, y: 86 },
+    },
+    rows: {
+      orders: { label: 'Orders that the old code keeps', y: 16, cells: ['12 €', '0 €', '7 €'], cellWidth: 28 },
+      tests: { label: 'Tests', y: 47, cells: ['', '', ''], cellWidth: 28 },
+    },
+    frames: [
+      {
+        caption: 'Old code also keeps orders with a price of 0. The agent thinks that this is a mistake.',
+        moves: [{ from: 'orders[1]', to: 'agent', label: '0 €?' }],
+        states: { report: { text: '3 orders' } },
+        rows: { orders: { tones: { 1: 'marked' } } },
+      },
+      {
+        caption: 'It cleans the code up, and these orders are gone. There are no tests, so nothing turns red.',
+        moves: [{ from: 'agent', to: 'orders[1]', label: 'clean up' }],
+        states: { agent: { text: 'says “done”' } },
+        rows: { orders: { cells: { 1: '' } } },
+      },
+      {
+        caption: 'But the order of 0 was a free sample, and the report counts those. Now its number is wrong.',
+        moves: [{ from: 'orders', to: 'report', label: '2 orders' }],
+        states: { agent: { text: '' }, report: { text: '2 orders', tone: 'bad' } },
+      },
+      {
+        caption: 'Back to the old code. This time, tests first record what it does today, also the strange part.',
+        moves: [{ from: 'agent', to: 'tests', label: '3 tests' }],
+        states: { report: { text: '3 orders' } },
+        rows: {
+          orders: { cells: { 1: '0 €' } },
+          tests: { cells: { 0: 'keeps 12', 1: 'keeps 0', 2: 'keeps 7' }, tones: { 0: 'good', 1: 'good', 2: 'good' } },
+        },
+      },
+      {
+        caption: 'The same cleanup turns one test red. The agent asks you, and you decide what happens.',
+        moves: [{ from: 'agent', to: 'orders[1]', label: 'clean up' }],
+        states: { agent: { text: 'asks first', tone: 'good' } },
+        rows: {
+          orders: { cells: { 1: '' }, tones: { 1: 'marked' } },
+          tests: { tones: { 0: 'good', 1: 'bad', 2: 'good' } },
+        },
+      },
+    ],
+  },
 };
