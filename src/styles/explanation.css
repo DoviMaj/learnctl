@@ -12,7 +12,7 @@
   align-items: baseline;
 }
 .result b {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   color: var(--good);
 }
@@ -24,26 +24,26 @@
   color: var(--bad);
 }
 .result span {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .explanation h2 {
   margin-top: 24px;
-  font-size: clamp(20px, 3.6vw, 23px);
+  font-size: clamp(1.25rem, 3.6vw, 1.4375rem);
 }
 .explanation > .text {
   margin-top: 6px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .your-answer {
   margin-top: 12px;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--bad);
 }
 .short-answer {
   margin-top: 20px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .short-answer > * + * {
   margin-top: 8px;
@@ -52,7 +52,7 @@
 .watch h3,
 .lesson h3,
 .review h3 {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .short-answer b {
   font-weight: 600;
@@ -74,7 +74,7 @@
 .steps {
   margin: 22px 0 0;
   padding-left: 24px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .steps li {
   margin-block: 9px;
@@ -100,11 +100,11 @@
 }
 .lesson-links span {
   flex-basis: 100%;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--soft);
 }
 .lesson-links .button-side {
-  font-size: 15px;
+  font-size: 0.9375rem;
   min-height: 44px;
   padding: 8px 14px;
 }
@@ -119,14 +119,14 @@
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--sheet);
-  font: 14px var(--font-code);
+  font: 0.875rem var(--font-code);
   overflow-wrap: anywhere;
 }
 .quiz-end {
   padding-top: 30px;
 }
 .quiz-end h2 {
-  font-size: clamp(28px, 5vw, 36px);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
 }
 .quiz-end .end-note {
   margin-top: 12px;
@@ -140,12 +140,23 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-.review p b {
-  display: block;
-  font-weight: 600;
+.review :is(h4, h5) {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.35;
 }
-.review .deeper b {
-  display: inline;
+.review .short-answer {
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+}
+.review .short-answer h5 {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--soft);
+}
+.review .short-answer > * + * {
+  margin-top: 2px;
 }
 .review .deeper {
   margin-top: 12px;
@@ -156,17 +167,17 @@
   border-top: 1px solid var(--line);
   border-radius: 0;
   padding-top: 18px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .deeper h3 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   margin-bottom: 8px;
 }
 .review .deeper {
   border-top: 0;
   padding-top: 0;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .review .deeper h3 {
-  font-size: 16px;
+  font-size: 1rem;
 }

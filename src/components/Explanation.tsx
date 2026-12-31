@@ -33,15 +33,18 @@ function Verdict({ open }: { open: OpenQuestion }) {
   );
 }
 
-const OnlyAnswer = ({ text }: { text: string }) => (
-  <p ref={speaks(text)}>
+/** Text of an answer that the voice reads, or not where the answer is only shown again. */
+type Speaks = (text: string) => ReturnType<typeof speaks> | undefined;
+
+const OnlyAnswer = ({ text, says }: { text: string; says: Speaks }) => (
+  <p ref={says(text)}>
     <b>{text}</b>
   </p>
 );
 
 /** The sentence with its words filled in. */
-const FilledSentence = ({ sentence }: { sentence: string }) => (
-  <p ref={speaks(filledSentence(sentence))}>
+const FilledSentence = ({ sentence, says }: { sentence: string; says: Speaks }) => (
+  <p ref={says(filledSentence(sentence))}>
     {sentence.split(/\{(.+?)\}/).map((piece, index) => (
       // Every second piece is a word that was missing
       <Fragment key={index}>{index % 2 ? <b>{piece}</b> : piece}</Fragment>
@@ -49,21 +52,22 @@ const FilledSentence = ({ sentence }: { sentence: string }) => (
   </p>
 );
 
-function RightAnswer({ question }: { question: Question }) {
+export function RightAnswer({ question, isSpoken = false }: { question: Question; isSpoken?: boolean }) {
+  const says: Speaks = (text) => (isSpoken ? speaks(text) : undefined);
   switch (question.type) {
     case 'choice':
-      return <OnlyAnswer text={question.right} />;
+      return <OnlyAnswer text={question.right} says={says} />;
     case 'true-false':
-      return <OnlyAnswer text={question.isTrue ? 'True' : 'False'} />;
+      return <OnlyAnswer text={question.isTrue ? 'True' : 'False'} says={says} />;
     case 'type':
-      return <OnlyAnswer text={question.accepted[0]} />;
+      return <OnlyAnswer text={question.accepted[0]} says={says} />;
     case 'fill':
-      return <FilledSentence sentence={question.sentence} />;
+      return <FilledSentence sentence={question.sentence} says={says} />;
     case 'order':
       return (
         <ol>
           {question.steps.map((step) => (
-            <li key={step} ref={speaks(step)}>
+            <li key={step} ref={says(step)}>
               {step}
             </li>
           ))}
@@ -73,7 +77,7 @@ function RightAnswer({ question }: { question: Question }) {
       return (
         <ul>
           {question.pairs.map(([left, right]) => (
-            <li key={left} ref={speaks(`${left}: ${right}`)}>
+            <li key={left} ref={says(`${left}: ${right}`)}>
               {left}: <b>{right}</b>
             </li>
           ))}
@@ -83,7 +87,7 @@ function RightAnswer({ question }: { question: Question }) {
       return (
         <ul>
           {question.right.map((answer) => (
-            <li key={answer} ref={speaks(answer)}>
+            <li key={answer} ref={says(answer)}>
               <b>{answer}</b>
             </li>
           ))}
@@ -120,7 +124,7 @@ export function Explanation({ quiz, open }: { quiz: Quiz; open: OpenQuestion }) 
       <YourAnswer open={open} />
       <div className="short-answer">
         <h3 ref={speaks('Short answer')}>Short answer</h3>
-        <RightAnswer question={question} />
+        <RightAnswer question={question} isSpoken />
         <p ref={speaks(question.why)}>{question.why}</p>
       </div>
       {question.animation && (
