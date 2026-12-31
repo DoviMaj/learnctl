@@ -13,17 +13,16 @@ export const level: Level = {
         'In a restaurant, you (the browser) ask the waiter (the server) for a dish. The waiter checks the order and gets it from the kitchen (the database). You never walk into the kitchen yourself.',
       diagram: 'React in the browser > Node API* > Postgres',
       steps: [
-        'The browser sends a request, such as “show product 12”.',
-        'Node checks who is asking and what they’re allowed to see.',
-        'Node asks the database for the data.',
-        'The answer goes back, and React shows it.',
+        'React turns the answer into the page you see. It never talks to the database itself.',
+        'Anybody can send a request without using your page, so a check in React protects nothing. The real check is in Node.',
+        'Every answer starts with a status code. 200 means it worked, 404 means not found, and 500 means your server failed.',
+        'Keep the database off the public internet. Only your server should be able to reach it.',
       ],
       useWhen: 'Start every design with this. Then ask what breaks first when more people come.',
       avoidWhen: 'Don’t start with ten services and a queue. Add a part only when you can name the problem it solves.',
       cost: 'Each extra part, such as a cache or a queue, adds a little waiting time and one more thing that can break.',
       remember: 'Start with a browser, an API and one database. Add a part only when something breaks.',
       animation: 'how-a-request-travels',
-      stepsInAnimation: [0, 1, 2],
       questions: [
         {
           id: '12-0',
@@ -71,17 +70,15 @@ export const level: Level = {
       diagram: '1 million per day > ÷ 86,400 seconds* > about 12 per second',
       steps: [
         'Find out how many people use it, and how often.',
-        'Per day? 1 million a day is about 12 per second.',
-        'Per hour? Divide by 3,600. If each person sends something every 10 seconds, divide the number of people by 10.',
-        'Multiply by 5 to 10 for the busiest moment.',
-        'Write down what it means for your design.',
+        'For numbers per hour, divide by 3,600. If each person sends something every 10 seconds, divide the number of people by 10.',
+        'If you have no real numbers yet, 5 to 10 times the average is a common guess for the busiest moment.',
+        'Do the same for storage. One million photos of 2 MB each need about 2 terabytes.',
       ],
       useWhen: 'Use it at the start of a design, before you choose any tools.',
       avoidWhen: 'Don’t spend five minutes on exact math. Round everything.',
       cost: 'It’s only a guess. Before you launch, you confirm it with a load test, which means sending fake traffic to see what the system can handle.',
       remember: 'Work out the requests per second before you choose any tools. One database can often handle 1,000.',
       animation: 'rough-numbers',
-      stepsInAnimation: [1],
       questions: [
         {
           id: '0-7',
@@ -124,12 +121,10 @@ export const level: Level = {
         'SQL is like a filing cabinet with labeled drawers and fixed forms. NoSQL is like a folder per person, where you throw in everything about them.',
       diagram: 'Orders, payments > Postgres (SQL)* · Carts, chats > MongoDB or Firestore (NoSQL)*',
       steps: [
-        'In SQL, an order points to a customer by ID, and a JOIN brings them together.',
-        'A SQL database can also enforce rules. With a unique rule, it refuses a second row with the same value, even if two servers save at the same moment.',
+        'The database checks a unique rule itself. So it stops a duplicate even if two servers save at the same moment.',
         'SQL transactions across many tables are normal, so related changes stay together. MongoDB and Firestore have transactions too, but you usually design so you rarely need them.',
-        'In a document store, you often save everything about one thing, such as a cart, in a single document. For a list that keeps growing, such as a chat, save one document per message, because documents have a size limit.',
-        'You read that document by its ID, very fast.',
-        'A third kind, such as Redis, keeps data in memory. That’s very fast, so people use it for copies of popular data.',
+        'For a list that keeps growing, such as a chat, save one document per message, because documents have a size limit. In MongoDB, it’s 16 MB.',
+        'A third kind of database, such as Redis, keeps data in memory. That’s very fast, so people use it for copies of popular data.',
       ],
       useWhen: 'Choose SQL for money, orders, stock and anything with many connections. It’s a good default.',
       avoidWhen: 'Avoid NoSQL if you’ll need many different searches and reports later.',
@@ -137,7 +132,6 @@ export const level: Level = {
       remember:
         'Use SQL for connected data that needs strict rules and transactions. Use a document store for data you always read by ID.',
       animation: 'sql-and-nosql',
-      stepsInAnimation: [0],
       questions: [
         {
           id: '12-2',
@@ -181,10 +175,9 @@ export const level: Level = {
         'You look up a phone number once and write it on a note next to the phone. The next time, you just read the note. If the number changes, the note is wrong until you update it.',
       diagram: 'Node > Redis (copy)* > only if missing: Postgres',
       steps: [
-        'Look in the cache first. Redis, a very fast store in memory, is a common choice.',
-        'If it’s there, use it. That’s called a hit.',
-        'If not, ask the database. That’s a miss.',
-        'Save a copy with an expiry time. If a popular copy expires and everyone asks the database at once, that’s a cache stampede.',
+        'Redis is a common choice for a cache. It’s fast because it keeps its data in memory, not on a disk.',
+        'An answer from the cache is called a hit. If there’s no copy and the database has to answer, that’s a miss.',
+        'Give every copy an expiry time. If a popular one expires and everyone asks the database at once, that’s a cache stampede.',
         'When the data changes, delete or replace the copy. The database stays the source of truth: the place you trust when the two disagree.',
       ],
       useWhen: 'Use it for data that’s read often and changes rarely: products, settings, home pages.',
@@ -289,10 +282,10 @@ export const level: Level = {
         'A bakery with one shop makes everyone travel. With small shops in every city that sell the same bread, everyone gets it nearby.',
       diagram: 'User in Madrid > CDN in Madrid* > only the first time: your server',
       steps: [
-        'The first person in a region asks for an image.',
-        'The CDN gets it from your server and keeps a copy.',
-        'The next people get it from the CDN, close to them.',
         'After the expiry time, the CDN asks your server again.',
+        'Your server says how long a copy may be kept, in a header called Cache-Control.',
+        'Distance costs time. From Europe to the west coast of the USA and back, a signal often needs about 0.15 seconds.',
+        'Well-known CDNs are Cloudflare, Fastly and Amazon CloudFront. They fetch the files from your server by themselves.',
       ],
       useWhen: 'Use it for images, videos, scripts and pages that look the same for everyone.',
       avoidWhen:
@@ -300,7 +293,6 @@ export const level: Level = {
       cost: 'When you replace an image, the CDN can keep showing the old copy until it expires, maybe for hours. The safest fix is a new name, such as logo-v2.png, because no copy of that name exists yet. You can also tell the CDN to delete its copy, called a purge, but copies in people’s browsers stay.',
       remember: 'Put images and public pages on a CDN. They load faster, and your own servers do less.',
       animation: 'cdn',
-      stepsInAnimation: [0, 1, 2],
       questions: [
         {
           id: '2-6',
