@@ -157,7 +157,8 @@ function coveredText(text: SVGTextElement) {
     parts.map((up) => {
       const point = new DOMPoint(left + across * width, -up * letterHeight).matrixTransform(toScreen);
       const front = document.elementFromPoint(point.x, point.y);
-      if (!front || front === text) return false;
+      // The light of a van shines on a text and leaves it readable
+      if (!front || front === text || front.matches('.beam')) return false;
       return (text.compareDocumentPosition(front) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     }),
   );

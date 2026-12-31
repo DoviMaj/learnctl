@@ -1,6 +1,7 @@
 // The recorded voices. tools/record.py makes them: every sentence as a piece of a few MP3 files.
 import { create } from 'zustand';
 import { updateProgress, useProgress } from '../progress/progress.ts';
+import { mediaAddress } from './media.ts';
 import { keyOf, spokenText } from './speech-text.ts';
 
 export interface Voice {
@@ -27,12 +28,14 @@ interface Voices {
   voices: Voice[];
   current: Voice | null;
   recordings: Recordings | null;
+  /** No voice could be loaded. */
+  hasFailed: boolean;
 }
 
-export const useVoices = create<Voices>(() => ({ voices: [], current: null, recordings: null }));
+export const useVoices = create<Voices>(() => ({ voices: [], current: null, recordings: null, hasFailed: false }));
 
 async function load(path: string): Promise<Response> {
-  const response = await fetch(`/voices/${path}`);
+  const response = await fetch(mediaAddress(path));
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return response;
 }
@@ -75,6 +78,7 @@ export async function loadVoices() {
   } catch {
     // Without recordings the device's own voice reads
   }
+  useVoices.setState({ hasFailed: true });
 }
 
 let latestChoice = 0;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { closeDialog } from '../ui.ts';
+import { mediaAddress } from '../voice/media.ts';
 import { continueReading, pauseReading } from '../voice/reader.ts';
 import { chooseVoice, useVoices, type Voice } from '../voice/voices.ts';
 import { Dialog } from './Dialog.tsx';
@@ -16,7 +17,7 @@ function useSample(onProblem: () => void) {
   };
   const play = (voice: Voice) => {
     stop();
-    const sample = new Audio(`/voices/${voice.id}/sample.mp3`);
+    const sample = new Audio(mediaAddress(`${voice.id}/sample.mp3`));
     audio.current = sample;
     setPlaying(voice.id);
     // Another sample or a stop also ends in these, and neither is a problem

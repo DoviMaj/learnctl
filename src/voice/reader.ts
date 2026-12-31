@@ -61,6 +61,12 @@ export function stopReading() {
   for (const narration of narrationsOnScreen()) narration.release();
 }
 
+/** The person or the end of a lesson stops it, so there is nothing left to explain. */
+function endReading() {
+  stopReading();
+  useReader.setState({ note: '' });
+}
+
 /** One voice reads the whole screen: a recorded one if it has enough, else the device's. */
 function chooseVoiceFor(mayUseRecordings: boolean) {
   const narrated = linesOnScreen({ isNarrated: true });
@@ -70,6 +76,20 @@ function chooseVoiceFor(mayUseRecordings: boolean) {
   const lines = linesOnScreen({ isNarrated: false });
   return mayUseRecordings && hasRecordings(lines) ? { lines, play: playRecordings, isRecording: true } : null;
 }
+
+/** Why the chosen voice doesn't read this screen: never change to another voice without a word. */
+function noteOnMissingVoice(isRead: boolean) {
+  const { current, recordings, hasFailed } = useVoices.getState();
+  const instead = isRead ? 'so another voice is reading' : 'so it can’t be read aloud';
+  if (recordings) return `${current?.name} has no recording of this page yet, ${instead}.`;
+  return hasFailed ? `The recorded voices didn’t load, ${instead}. Reload the page to try again.` : '';
+}
+
+// Someone may turn the voice on before it is known that no recording loads
+useVoices.subscribe(({ hasFailed }, before) => {
+  if (hasFailed && !before.hasFailed && useReader.getState().isReading)
+    useReader.setState({ note: noteOnMissingVoice(true) });
+});
 
 /** Lines that are read in one go. Each caption of an animation stands alone, because its frame decides when to go on. */
 function piecesOf(lines: Line[], from: number) {
@@ -85,6 +105,8 @@ function piecesOf(lines: Line[], from: number) {
 export async function readScreen(from = 0, mayUseRecordings = true) {
   stopSound();
   const voice = chooseVoiceFor(mayUseRecordings);
+  // Without mayUseRecordings there is a note already
+  if (mayUseRecordings) useReader.setState({ note: voice?.isRecording ? '' : noteOnMissingVoice(voice !== null) });
   if (!voice || voice.lines.length === 0) {
     stopReading();
     return;
@@ -112,7 +134,7 @@ export async function readScreen(from = 0, mayUseRecordings = true) {
     }
     markLine();
     await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_SCREENS_MS));
-    if (!signal.aborted && !moveAfterReading()) stopReading();
+    if (!signal.aborted && !moveAfterReading()) endReading();
   } catch (error) {
     if (signal.aborted) return;
     const problem = error instanceof SpeechError ? error.problem : 'failed';
@@ -146,7 +168,7 @@ export const canListen = () => useVoices.getState().recordings !== null || hasDe
 
 export function toggleReading() {
   if (useReader.getState().isReading) {
-    stopReading();
+    endReading();
     return;
   }
   if (!canListen()) return;

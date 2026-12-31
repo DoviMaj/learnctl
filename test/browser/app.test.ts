@@ -113,6 +113,39 @@ test('a voice that does not load leaves the old one and says so', async () => {
   assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[0].id);
 });
 
+test('a page without a recording in the chosen voice says so, until another voice has one', async () => {
+  const { page } = await openApp();
+  const nothing = { f: ['ui.mp3'], s: [0, 0, 840], g: [0, 840, 2400], c: {} };
+  await page.route(`**/voices/${VOICES[1].id}/voice.json`, (route) => route.fulfill({ json: nothing }));
+  const choose = async (place: number) => {
+    await page.keyboard.press('c');
+    await page.locator(`#voices input[value="${VOICES[place].id}"]`).click();
+    await page.waitForFunction((id) => window.inside.voice() === id, VOICES[place].id);
+    await page.getByRole('button', { name: 'Done' }).click();
+  };
+  const note = page.getByText(`${VOICES[1].name} has no recording of this page yet, so another voice is reading.`);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('l');
+  await readingAt(page, 0);
+  assert.equal(await note.count(), 0);
+  await choose(1);
+  await note.waitFor();
+  await choose(0);
+  await readingAt(page, 0);
+  assert.equal(await note.count(), 0);
+  await page.context().close();
+});
+
+test('when no recorded voice loads, the page says that another one is reading', async () => {
+  const { page } = await openApp();
+  await page.route('**/voices/**', (route) => route.abort());
+  await page.reload();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('l');
+  await page.getByText('The recorded voices didn’t load, so another voice is reading.').waitFor();
+  await page.context().close();
+});
+
 test('one sample plays at a time, stops by itself or with its button, and chooses no voice', async () => {
   const { page } = await openApp();
   await page.keyboard.press('c');
