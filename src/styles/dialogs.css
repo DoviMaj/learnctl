@@ -19,7 +19,7 @@ dialog::backdrop {
 }
 dialog h2 {
   padding: 22px var(--gap) 12px;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .dialog-content {
   flex: 0 1 auto;
@@ -79,7 +79,7 @@ dialog h2 {
 }
 .voice-row label small {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--soft);
 }
@@ -126,7 +126,7 @@ dialog h2 {
   grid-template-columns: auto 1fr;
   gap: 9px 18px;
   margin: 4px 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #keys dt {
   white-space: nowrap;
@@ -142,5 +142,5 @@ dialog h2 {
   border: 1px solid var(--line);
   border-radius: 5px;
   text-align: center;
-  font: 500 13px/1.4 var(--font);
+  font: 500 0.8125rem/1.4 var(--font);
 }

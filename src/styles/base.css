@@ -74,7 +74,7 @@ body {
   min-height: 100svh;
   background: var(--sky);
   color: var(--ink);
-  font: 500 17px/1.5 var(--font);
+  font: 500 1.0625rem/1.5 var(--font);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
@@ -100,7 +100,7 @@ h3 {
   text-wrap: balance;
 }
 h1 {
-  font-size: 30px;
+  font-size: 1.875rem;
   line-height: 1.1;
   letter-spacing: -0.025em;
 }
@@ -146,7 +146,7 @@ h2:focus {
   min-height: 56px;
   padding: 8px 22px;
   border-radius: 12px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -177,10 +177,10 @@ h2:focus {
 }
 @media (min-width: 1100px) {
   body {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   h1 {
-    font-size: 46px;
+    font-size: 2.875rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

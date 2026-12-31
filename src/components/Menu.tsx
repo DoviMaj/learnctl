@@ -120,13 +120,15 @@ export function Menu() {
   }, [isOpen]);
   return (
     <nav id="menu-panel" aria-label="Menu" ref={panel}>
-      <h2>Paths</h2>
-      <PathPicker />
-      <Stats />
-      <Tools />
-      <p id="sync" className="status-note" role="status">
-        {message}
-      </p>
+      <div className="menu-content">
+        <h2>Paths</h2>
+        <PathPicker />
+        <Stats />
+        <Tools />
+        <p id="sync" className="status-note" role="status">
+          {message}
+        </p>
+      </div>
       <button type="button" className="button-side" onClick={() => setMenuOpen(false)}>
         Close
       </button>
