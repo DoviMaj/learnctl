@@ -1,16 +1,14 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Animation, NodeState } from '../content/types.ts';
 import { lineName } from '../motion/flight.ts';
 import { animate } from '../motion/motion.ts';
 import { centreOf, nodeTop, pictureAt } from '../motion/stage.ts';
-import { Arrows } from './Arrows.tsx';
-import { CellRow } from './CellRow.tsx';
 import { IconTile } from './IconTile.tsx';
 import { classes } from './style.ts';
 
-/** The dotted lines between nodes that send each other something. Cells and arrows do without. */
-function linesOf({ nodes, frames }: Animation) {
-  const moves = frames.flatMap((frame) => frame.moves).filter(({ from, to }) => nodes[from] && nodes[to]);
+/** The dotted lines between nodes that send each other something. */
+function linesOf({ frames }: Animation) {
+  const moves = frames.flatMap((frame) => frame.moves);
   const names = new Set(moves.map(({ from, to }) => lineName(from, to)));
   return [...names].map((name) => ({ name, ends: name.split('>') }));
 }
@@ -66,21 +64,6 @@ function enterStage(stage: HTMLElement) {
   });
 }
 
-/** Follows the size of the stage, because arrows end at the edges of boxes that are partly measured in pixels. */
-function useSizeOf(element: RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useLayoutEffect(() => {
-    const { current } = element;
-    if (!current) return;
-    const measure = () => setSize({ width: current.clientWidth, height: current.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(current);
-    return () => observer.disconnect();
-  }, [element]);
-  return size;
-}
-
 interface StageProps {
   animation: Animation;
   frame: number;
@@ -88,10 +71,10 @@ interface StageProps {
   isSettled: boolean;
   root: RefObject<HTMLDivElement | null>;
 }
+/** An animation drawn flat: nodes with icons and lines between them. */
 export function Stage({ animation, frame, isSettled, root }: StageProps) {
-  const { states, rows, arrows, hidden } = pictureAt(animation, frame, isSettled);
+  const { states, hidden } = pictureAt(animation, frame, isSettled);
   const shownNodes = Object.keys(animation.nodes).filter((name) => !hidden.has(name));
-  const size = useSizeOf(root);
   const nodesBefore = useRef(shownNodes);
   useLayoutEffect(() => {
     if (root.current) enterStage(root.current);
@@ -123,14 +106,6 @@ export function Stage({ animation, frame, isSettled, root }: StageProps) {
       {shownNodes.map((name) => (
         <StageNode key={name} name={name} node={animation.nodes[name]} state={states[name]} />
       ))}
-      {Object.entries(animation.rows ?? {})
-        .filter(([name]) => !hidden.has(name))
-        .map(([name, row]) => (
-          <CellRow key={name} name={name} row={row} shown={rows[name]} />
-        ))}
-      <svg aria-hidden="true">
-        <Arrows animation={animation} arrows={arrows} size={size} />
-      </svg>
     </div>
   );
 }

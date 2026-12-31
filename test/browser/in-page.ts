@@ -11,6 +11,11 @@ import { clipOf, useVoices } from '../../src/voice/voices.ts';
 
 const wasDrawn = () => new Promise((resolve) => setTimeout(resolve));
 
+/** By more than a pixel in both directions. */
+const doCover = (first: DOMRect, second: DOMRect) =>
+  Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
+  Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1;
+
 const inside = {
   content,
   session,
@@ -55,6 +60,36 @@ const inside = {
         .map(({ name }) => `${first.name} covers ${name}`),
     );
     return [...outside.map(({ name }) => `${name} sticks out`), ...covering];
+  },
+
+  /** In a model: signs that cover a value or another sign, or stick out, and values with something in front of them. */
+  crowdedModel() {
+    const stage = document.querySelector('.stage.model');
+    if (!stage) return ['there is no model'];
+    const edge = stage.getBoundingClientRect();
+    const shown = (selector: string) =>
+      [...stage.querySelectorAll(selector)]
+        .filter((part) => !part.closest('.is-gone, .cargo'))
+        .map((part) => ({ part, name: part.textContent ?? '', box: part.getBoundingClientRect() }));
+    const signs = shown('.model-label');
+    const values = shown('.value').filter(({ name }) => name);
+    const covering = signs.flatMap((sign, index) =>
+      [...signs.slice(index + 1), ...values]
+        .filter(({ box }) => doCover(sign.box, box))
+        .map(({ name }) => `the sign ${sign.name} covers ${name}`),
+    );
+    const outside = [...signs, ...values].filter(
+      ({ box }) => box.left < edge.left || box.right > edge.right || box.top < edge.top || box.bottom > edge.bottom,
+    );
+    const hidden = values.filter(({ part, box }) => {
+      const inFront = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+      return inFront?.closest('.cell') !== part.closest('.cell');
+    });
+    return [
+      ...covering,
+      ...outside.map(({ name }) => `${name} sticks out`),
+      ...hidden.map(({ name }) => `something stands in front of ${name}`),
+    ];
   },
 
   showLesson: (lesson: number, screen: number) =>

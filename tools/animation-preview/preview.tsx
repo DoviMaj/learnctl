@@ -6,96 +6,72 @@ import '../../src/styles/base.css';
 import '../../src/styles/question.css';
 import '../../src/styles/screen.css';
 import '../../src/styles/animation.css';
+import '../../src/styles/model.css';
+import '../../src/styles/voice.css';
+import '../../src/styles/shortcuts.css';
 import '../../src/styles/motion.css';
 import { AnimationPlayer } from '../../src/components/AnimationPlayer.tsx';
-import { animations } from '../../src/content/computer-science/animations.ts';
-import type { AskingLesson } from '../../src/content/types.ts';
+import { ScreenBar } from '../../src/components/ScreenBar.tsx';
 import { useSession } from '../../src/session.ts';
+import { listenForShortcuts } from '../../src/shortcuts.ts';
+import { speaks } from '../../src/voice/lines.ts';
+import { stopReading } from '../../src/voice/reader.ts';
+import { loadVoices } from '../../src/voice/voices.ts';
+import { animationOf, SAMPLES } from './samples.ts';
 import './preview.css';
-
-const SHOWN: { name: string; title: string; about: string; lesson: AskingLesson }[] = [
-  {
-    name: 'cs-binary',
-    title: 'Binary and bytes',
-    about: 'Shows cells that change their value.',
-    lesson: {
-      id: 200,
-      whatNext: {
-        frame: 3,
-        question: 'We have 12 and want 13. Which bit becomes 1 next?',
-        right: 'The one worth 1',
-        wrong: ['The one worth 2', 'The one worth 16'],
-        why: '12 plus 2 would be 14, and that’s too much. Only 1 is missing.',
-      },
-    },
-  },
-  {
-    name: 'cs-stack',
-    title: 'The stack',
-    about: 'Shows boxes and arrows that come and go.',
-    lesson: {
-      id: 206,
-      whatNext: {
-        frame: 3,
-        question: 'The call sum(1) now has its result, 1. What happens next?',
-        right: 'It returns 1 to sum(2)',
-        wrong: ['Your program gets 1 and is done', 'It calls sum(0) again'],
-        why: 'Each call returns to the one below it, and sum(2) is still waiting to add its own number.',
-      },
-    },
-  },
-  {
-    name: 'cs-collisions',
-    title: 'Collisions and growing',
-    about: 'Shows an arrow that turns, signs under the cells, and a row that takes the place of another.',
-    lesson: {
-      id: 214,
-      whatNext: {
-        frame: 1,
-        question: 'Slot 2 is already taken. What does this table do with “bird”?',
-        right: 'It puts it in the next free slot',
-        wrong: ['It replaces “cat” with it', 'It refuses it'],
-        why: 'Both keys must be kept, so the table looks for another place.',
-      },
-    },
-  },
-];
 
 const setTheme = (theme: string) => {
   document.documentElement.dataset.theme = theme;
 };
 
+const nameInAddress = () => location.hash.slice(1);
+
 function Preview() {
+  const [name, setName] = useState(nameInAddress() || SAMPLES[0].name);
   const [isPhone, setIsPhone] = useState(false);
   const [round, setRound] = useState(0);
-  const startAgain = () => {
+  const sample = SAMPLES.find((each) => each.name === name) ?? SAMPLES[0];
+  const show = (next: string) => {
+    stopReading();
     useSession.setState({ guesses: {} });
+    history.replaceState(null, '', `#${next}`);
+    setName(next);
     setRound(round + 1);
   };
   return (
-    <main className={isPhone ? 'preview is-phone' : 'preview'}>
-      <h1>Animations to look at</h1>
+    <main id="app" className={isPhone ? 'preview is-phone' : 'preview'}>
       <div className="preview-bar">
-        <button className="button-side" type="button" onClick={startAgain}>
-          Start all again
+        {SAMPLES.map(({ name: other, title }) => (
+          <button
+            key={other}
+            className={other === sample.name ? 'button-main' : 'button-side'}
+            type="button"
+            onClick={() => show(other)}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      <div className="preview-bar">
+        <button className="button-side" type="button" onClick={() => show(sample.name)}>
+          Start again
         </button>
         <button className="button-side" type="button" onClick={() => setIsPhone(!isPhone)}>
           {isPhone ? 'Computer width' : 'Phone width'}
         </button>
         <button className="button-side" type="button" onClick={() => setTheme('light')}>
-          Light
+          Day
         </button>
         <button className="button-side" type="button" onClick={() => setTheme('dark')}>
-          Dark
+          Night
         </button>
       </div>
-      {SHOWN.map(({ name, title, about, lesson }) => (
-        <section key={`${name} ${round}`} id={name}>
-          <h2>{title}</h2>
-          <p>{about}</p>
-          <AnimationPlayer animation={animations[name]} lesson={lesson} />
-        </section>
-      ))}
+      <ScreenBar />
+      <section key={`${sample.name} ${round}`} id={sample.name}>
+        <h2 ref={speaks(sample.title)}>{sample.title}</h2>
+        <p ref={speaks(sample.about)}>{sample.about}</p>
+        <AnimationPlayer animation={animationOf(sample)} lesson={sample.lesson} />
+      </section>
     </main>
   );
 }
@@ -103,3 +79,5 @@ function Preview() {
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root');
 createRoot(root).render(<Preview />);
+listenForShortcuts();
+void loadVoices();

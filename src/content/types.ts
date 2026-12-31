@@ -121,23 +121,40 @@ export interface Level {
 export interface Animation {
   /** x and y are percentages of the stage. */
   nodes: Record<string, { label: string; x: number; y: number }>;
-  /** Cells with values, such as an array, the bits of a number, or one box in memory. */
-  rows?: Record<string, CellRow>;
+  /** Draws the animation as a model in 3D. It has rows of cells instead of nodes. */
+  model?: Model;
   frames: AnimationFrame[];
 }
-export interface CellRow {
-  /** Stands above the cells. */
-  label?: string;
-  /** The middle of the cells, as percentages of the stage. x is 50 if it's left out. */
-  x?: number;
-  y: number;
+/**
+ * A small world on a board. Places are in units, about as wide as one cell: x goes right and down on the screen,
+ * y goes left and down, z goes up. The board and the scale are worked out from what stands on it.
+ */
+export interface Model {
+  /** Sets the colours and what the board looks like. */
+  world: 'computer';
+  rows: Record<string, ModelRow>;
+  /** Lines on the board between two places. They light up while something goes that way. */
+  wires?: [from: StagePlace, to: StagePlace][];
+  /** Space in pixels for labels that stand next to the board. */
+  room?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
+}
+/** Cells with values, such as an array, the bits of a number, or one call on the stack. */
+export interface ModelRow {
+  /** What it's drawn with: src/motion/pieces.ts says what each piece is for. */
+  piece: PieceName;
+  /** The corner at the back: x, y, and z for what stands on something else. */
+  at: Point;
   /** What the cells hold at the start. '' is an empty cell. */
   cells: string[];
-  /** Shows 0, 1, 2 … above the cells. */
+  /** The name on a sign, and the point it stands above. */
+  label?: { text: string; at: Point };
+  /** Shows 0, 1, 2 … in front of the cells. */
   hasIndexes?: boolean;
-  /** A percentage of the stage. */
-  cellWidth?: number;
+  /** Width and depth of a cell, if not those of the piece. */
+  cellSize?: [width: number, depth: number];
 }
+export type PieceName = 'plate' | 'bit' | 'slot' | 'belt' | 'display' | 'slab' | 'held';
+export type Point = [x: number, y: number, z?: number];
 export interface AnimationFrame {
   caption: string;
   moves: AnimationMove[];
@@ -145,8 +162,6 @@ export interface AnimationFrame {
   states: Record<string, NodeState>;
   /** By the name of the row. Shown once the moves are done, like states. */
   rows?: Record<string, RowChange>;
-  /** By a name of your own. The same name with other ends turns the arrow, null removes it. */
-  arrows?: Record<string, Arrow | null>;
   /** Nodes and rows that come in when this frame starts. Until then they can't be seen. */
   appear?: string[];
   /** Nodes and rows that go once the moves are done. */
@@ -160,16 +175,12 @@ export interface AnimationMove {
   label: string;
   isLost?: boolean;
 }
-export interface Arrow {
-  from: StagePlace;
-  to: StagePlace;
-}
 export interface RowChange {
   /** New values by the place of their cell. They stay. */
   cells?: Record<number, string>;
   /** Only for this frame. */
   tones?: Record<number, CellTone>;
-  /** A small sign under a cell, such as "top". It stays until a later frame moves it, or null removes it. */
+  /** A small sign in front of a cell, such as "top". It stays until a later frame moves it, or null removes it. */
   pointers?: Record<string, number | null>;
 }
 export type CellTone = 'marked' | 'good' | 'bad';

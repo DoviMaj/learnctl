@@ -9,6 +9,7 @@ import './styles/screen.css';
 import './styles/question.css';
 import './styles/explanation.css';
 import './styles/animation.css';
+import './styles/model.css';
 import './styles/voice.css';
 import './styles/dialogs.css';
 import './styles/shortcuts.css';

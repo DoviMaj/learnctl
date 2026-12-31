@@ -90,9 +90,12 @@ npm run test:browser   # the app and sign-in, in your Chrome without a window
 npm run test:voices    # that every sentence is recorded
 ```
 
-To look at new animations before their lessons exist, add them to `tools/animation-preview/preview.tsx` and run
+To look at new animations before their lessons exist, add them to `tools/animation-preview/samples.ts` and run
 `npx vite --config tools/animation-preview/vite.config.ts`. Then open
 http://localhost:5191/tools/animation-preview/.
+
+An animation with a `model` is drawn in 3D from ready pieces, such as crates, slots, bits and piles. You only say which
+piece stands where: the comments in `src/motion/pieces.ts` and `src/content/types.ts` explain them.
 
 ### Add a lesson or a path
 

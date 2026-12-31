@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { chromium, type BrowserContextOptions, type Browser, type Page } from 'playwright-core';
+import { keyOf, spokenText } from '../../src/voice/speech-text.ts';
 import { sentencesOfApp } from '../../tools/sentences.ts';
 import type { Voice } from '../../tools/voice-files.ts';
 
@@ -18,16 +19,21 @@ function silence() {
   frame.set([0xff, 0xf3, 0x54, 0xc0]);
   return Buffer.concat(Array.from({ length: FRAMES }, () => frame));
 }
-const RECORDINGS = {
+const recordingsWith = (sentences: string[]) => ({
   f: ['ui.mp3'],
   s: [0, 0, 7 * FRAME_BYTES],
   g: [0, 0, 20 * FRAME_BYTES],
-  c: Object.fromEntries(sentencesOfApp().map(({ key }) => [key, [0, 0, SENTENCE_BYTES]])),
-};
+  c: Object.fromEntries(
+    [...sentencesOfApp().map(({ key }) => key), ...sentences.map((text) => keyOf(spokenText(text)))].map((key) => [
+      key,
+      [0, 0, SENTENCE_BYTES],
+    ]),
+  ),
+});
 
-async function standInForVoices(page: Page) {
+async function standInForVoices(page: Page, sentences: string[]) {
   await page.route('**/voices/voices.json', (route) => route.fulfill({ json: VOICES }));
-  await page.route('**/voices/*/voice.json', (route) => route.fulfill({ json: RECORDINGS }));
+  await page.route('**/voices/*/voice.json', (route) => route.fulfill({ json: recordingsWith(sentences) }));
   await page.route('**/voices/*/*.mp3', (route) => route.fulfill({ body: silence(), contentType: 'audio/mpeg' }));
 }
 
@@ -37,6 +43,8 @@ export async function openPage(
   address: string,
   options: BrowserContextOptions = {},
   problems: string[] = [],
+  /** What this page says and the app doesn't. */
+  sentences: string[] = [],
 ) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
   const page = await context.newPage();
@@ -45,7 +53,7 @@ export async function openPage(
     const isExpected = message.text().startsWith('Failed to load resource');
     if (message.type() === 'error' && !isExpected) problems.push(message.text());
   });
-  await standInForVoices(page);
+  await standInForVoices(page, sentences);
   await page.goto(address);
   return { page, problems };
 }
