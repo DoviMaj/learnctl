@@ -23,19 +23,38 @@ For every person and coding agent who adds or changes lessons, questions, animat
 
 ## The same format in every path
 
-Every lesson has the same four screens with the same headings, whatever it is about. The numbers are what most of the first 100
-lessons have.
+Every lesson has the same four pages, whatever it is about. The numbers of words are what most lessons have.
 
-1. `summary` (15 to 28 words) and `example` from everyday life (15 to 34).
-2. An animation with 4 to 6 frames, or only the `diagram`. Then 4 to 6 `steps` (7 to 24 words each).
-3. `useWhen` (12 to 33), `avoidWhen` (13 to 38) and `cost` (17 to 42). They stand under "Use it", "Avoid it" and "What it costs".
-4. `remember` (12 to 24): the one thing to take away, said to the reader in one or two short sentences. No quotation marks, no “I”, and
-   not the summary again.
+1. The drawing, with everything it tells: "In short" (`summary`, 15 to 28 words), then "How it works", the sentences of an
+   `animation` with 4 to 6 frames.
+2. "An everyday example" (`example`, 15 to 34) and "In more detail": 4 to 6 `steps` (7 to 24 words each). They add something new
+   and don't tell page 1 again.
+3. "When to use it": `useWhen` (12 to 33), `avoidWhen` (13 to 38) and `cost` (17 to 42) stand under "Use it", "Avoid it" and
+   "What it costs".
+4. "Remember": `remember` (12 to 24), the one thing to take away, said to the reader in one or two short sentences. No quotation
+   marks, no “I”, and not the summary again.
 
+A lesson without an animation has "In short" and the everyday example on page 1. "How it works" is its page 2: the row of pieces
+from its `diagram`, with the `steps` below it.
+
+- A drawing appears on one page only, and all text of page 1 can be read without pressing anything. On a laptop it needs no
+  scrolling.
 - No questions inside a lesson. A level has five lessons, and its quiz at the end takes from four questions for each.
 - A question has a `setup` (8 to 16), a `why` (8 to 16) and three paragraphs of `deeper` (15 to 33 each).
 - Each level ends with one project: 5 or 6 `steps` (13 to 25 words each), 3 to 8 hours, and a `doneWhen` that people can check.
 - Lessons are for work, not for an interview: don't tell people what to say to impress somebody.
+
+## Drawings
+
+- Everybody can name a thing in a drawing without reading. It looks alike by day and at night, and in every lesson.
+- Nothing covers a text at any step, also not while something moves.
+- Text that people have to read stands straight and faces them: rows of a table, numbers, values and signs on things. Use
+  `UprightText` and `Board` in `src/drawing/upright.tsx`, never the angle of the floor or of a wall. At 393 px, letters are at
+  least 12 px.
+- Only the title of a piece of land lies on the ground, such as "SQL" or "Madrid": `GroundSign`.
+- Draw no detail that the lesson doesn't tell.
+- `npm run test:browser` finds slanted and covered text in scenes. Look at every step yourself too, at 393 and 1280 px, by day and
+  at night.
 
 ## Never in this repository
 
