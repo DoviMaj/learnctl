@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
-import { freePort, launchBrowser, openPage, VOICES } from './setup.ts';
+import { freePort, launchBrowser, openPage, silenceDeviceVoice, VOICES } from './setup.ts';
 
 const PORT = await freePort();
 const ADDRESS = `http://localhost:${PORT}/`;
@@ -41,6 +41,25 @@ test('the app is called learnctl and starts with system design', async () => {
   assert.equal(await page.locator('h1').textContent(), 'System design');
   assert.equal(await page.locator('[data-account]').count(), 0, 'no sign-in without the API');
   assert.deepEqual(problems, []);
+});
+
+test('nobody hears the voice of the computer in a test', async () => {
+  const { page } = await openApp();
+  const events = await page.evaluate(async () => {
+    if (/native code/.test(speechSynthesis.speak.toString())) throw new Error('The real voice would speak');
+    const heard: string[] = [];
+    for (const isCancelled of [false, true]) {
+      const utterance = new SpeechSynthesisUtterance('Hello');
+      for (const type of ['start', 'end']) utterance.addEventListener(type, () => heard.push(type));
+      const end = new Promise((resolve) => utterance.addEventListener('end', resolve));
+      speechSynthesis.speak(utterance);
+      await Promise.resolve();
+      if (isCancelled) speechSynthesis.cancel();
+      await end;
+    }
+    return heard;
+  });
+  assert.deepEqual(events, ['start', 'end', 'start', 'end']);
 });
 
 test('a chosen voice goes on at the same line and is remembered', async () => {
@@ -110,6 +129,7 @@ test('one sample plays at a time, stops by itself or with its button, and choose
 
 test('progress from the first version of the app is taken over', async () => {
   const context = await browser.newContext();
+  await silenceDeviceVoice(context);
   await context.addInitScript(() => {
     const first = { read: { 0: 1, 1: 1 }, V: { 0: { best: 8, times: 1 } }, miss: ['12-1'], days: {}, p: 0, ts: 5 };
     localStorage.setItem('sd-path', JSON.stringify(first));

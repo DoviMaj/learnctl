@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
-import { chromium, type BrowserContextOptions, type Browser, type Page } from 'playwright-core';
+import { chromium, type BrowserContext, type BrowserContextOptions, type Browser, type Page } from 'playwright-core';
 import { sentencesOfApp } from '../../tools/sentences.ts';
 import type { Voice } from '../../tools/voice-files.ts';
 
@@ -43,6 +43,30 @@ async function standInForVoices(page: Page) {
   await page.route('**/voices/*/*.mp3', (route) => route.fulfill({ body: silence(), contentType: 'audio/mpeg' }));
 }
 
+/**
+ * The computer's own voice speaks aloud even in a muted browser. This stands in for it: it starts at once, ends a moment
+ * later or when it's cancelled, and nobody hears it. Every context needs it before its first page opens.
+ */
+export const silenceDeviceVoice = (context: BrowserContext) =>
+  context.addInitScript(() => {
+    const SENTENCE_MS = 300;
+    const ending = new Map<SpeechSynthesisUtterance, number>();
+    const end = (utterance: SpeechSynthesisUtterance) => {
+      clearTimeout(ending.get(utterance));
+      if (ending.delete(utterance)) utterance.dispatchEvent(new Event('end'));
+    };
+    SpeechSynthesis.prototype.speak = (utterance) => {
+      ending.set(
+        utterance,
+        window.setTimeout(() => end(utterance), SENTENCE_MS),
+      );
+      queueMicrotask(() => {
+        if (ending.has(utterance)) utterance.dispatchEvent(new Event('start'));
+      });
+    };
+    SpeechSynthesis.prototype.cancel = () => [...ending.keys()].forEach(end);
+  });
+
 /** A new person on a new device. Everything that goes wrong in the page is in problems, which several pages can share. */
 export async function openPage(
   browser: Browser,
@@ -51,6 +75,7 @@ export async function openPage(
   problems: string[] = [],
 ) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
+  await silenceDeviceVoice(context);
   const page = await context.newPage();
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
