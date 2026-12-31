@@ -97,4 +97,21 @@ export const projects: Record<number, Project> = {
     doneWhen:
       'You put a wrong plus or minus into the program so that one test fails. The agent makes all tests pass within ten rounds.',
   },
+  45: {
+    title: 'A name remover that stays at home',
+    goal: 'You build a tool that hides names, addresses and phone numbers in a text. It runs on your own computer, even without internet.',
+    needs:
+      'A programming language you know, a program that runs local models, such as Ollama, and one or two small models that fit in your memory. You also need ten letters that you make up, some with typing mistakes. Don’t use real ones.',
+    hours: 4,
+    steps: [
+      'Read the pages of two small models: size, license and publisher. Download only what fits in your memory with 3 gigabytes left over.',
+      'Write the ten letters. For each one, list its names, addresses and numbers in a second file. In two letters, there’s nothing to hide.',
+      'Send a letter to the address on your computer, and ask for a JSON list of parts to hide. Your code checks the format.',
+      'Let your code replace each part with a label such as [HIDDEN 1], and save the list. Ignore parts that aren’t in the letter.',
+      'For all ten letters, count what it missed and what it hid by mistake. Measure the time to the first word, too.',
+      'Turn off the internet and run it again. Then change one thing, the model or the prompt, and compare the numbers.',
+    ],
+    doneWhen:
+      'Without internet, one command handles all ten letters, prints how many parts it missed or hid by mistake, and can restore every original text. It doesn’t have to find everything: a person still reads a text before it goes out.',
+  },
 };

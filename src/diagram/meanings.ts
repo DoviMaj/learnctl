@@ -4,6 +4,21 @@
 import type { PieceName } from './pieces.tsx';
 
 const RULES: [piece: PieceName, matches: RegExp][] = [
+  // A model on your own computer, and what its reasons are worth
+  ['scales', /^size$/i],
+  ['badge', /^license$/i],
+  ['person', /^publisher$/i],
+  ['signpost', /^address on your computer$/i],
+  ['server', /^local program$/i],
+  ['book', /^reading$/i],
+  ['chat', /^first word$/i],
+  ['pencil', /^(writing|change one thing)$/i],
+  ['globe', /^cloud model$/i],
+  ['door', /^open door$/i],
+  ['question', /^“why\?”$/i],
+  ['dice', /^likely reason$/i],
+  ['repeat', /^ask again$/i],
+
   // Attacks, and what stops them
   ['bug', /^(attacker|bad site|threats$|tries to leak)/i],
   ['warning', /^(biggest risk|still failing|check crashes|now 6|failures$|1,000 may fail)/i],

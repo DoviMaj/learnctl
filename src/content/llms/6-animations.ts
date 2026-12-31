@@ -159,4 +159,46 @@ export const animations: AnimationSet = {
       },
     ],
   },
+  'the-first-in-the-row': {
+    nodes: {
+      letters: { label: 'Job letters', x: 17, y: 50 },
+      model: { label: 'Model', x: 50, y: 50 },
+      answer: { label: 'Answer', x: 83, y: 20 },
+      reason: { label: '“Why?”', x: 83, y: 80 },
+    },
+    frames: [
+      {
+        caption: 'You give the model three job letters and ask which one is best. It takes letter A.',
+        moves: [
+          { from: 'letters', to: 'model', label: 'A, B, C' },
+          { from: 'model', to: 'answer', label: 'A' },
+        ],
+        states: { letters: { text: 'A comes first' }, answer: { text: 'A is best' } },
+      },
+      {
+        caption: 'You ask why. Its reason sounds good.',
+        moves: [{ from: 'model', to: 'reason', label: 'reason' }],
+        states: { reason: { text: 'best experience' } },
+      },
+      {
+        caption: 'Now you change only the order of the letters and ask again.',
+        moves: [{ from: 'letters', to: 'model', label: 'C, B, A' }],
+        states: { letters: { text: 'C comes first' }, answer: { text: '' }, reason: { text: '' } },
+      },
+      {
+        caption: 'This time it takes letter C, which now comes first. And it gives the same reason.',
+        moves: [
+          { from: 'model', to: 'answer', label: 'C' },
+          { from: 'model', to: 'reason', label: 'reason' },
+        ],
+        states: { answer: { text: 'C is best', tone: 'bad' }, reason: { text: 'best experience' } },
+      },
+      {
+        caption:
+          'You repeat it several times. The first letter wins almost always, so the place decided, not the experience.',
+        moves: [],
+        states: { letters: { text: 'the first one wins' }, reason: { text: 'not the cause', tone: 'bad' } },
+      },
+    ],
+  },
 };
