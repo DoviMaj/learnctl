@@ -28,21 +28,22 @@ interface Customer {
 const ANA: Customer = { id: 1, tone: 'blue', email: 'ana@' };
 const BEN: Customer = { id: 2, tone: 'gold', email: 'ben@' };
 const CLEO: Customer = { id: 3, tone: 'teal', email: 'cleo@' };
-const customers = [ANA, BEN, CLEO];
+const customers = [ANA, BEN];
 const orders: { who: Customer; product: Product }[] = [
   { who: ANA, product: 'shoes' },
   { who: BEN, product: 'cap' },
   { who: ANA, product: 'mug' },
 ];
 
-const ROW_DEPTH = 1.3;
+const ROW_DEPTH = 1.7;
 const ROW_HEIGHT = 0.3;
 const EDGE = 0.1;
-const ID_WIDTH = 1.45;
-const EMAIL_WIDTH = 3.1;
-const PRODUCT_WIDTH = 2.3;
-const TEXT_SIZE = 1;
-const HEAD_SIZE = 0.82;
+const ID_WIDTH = 1.5;
+const EMAIL_WIDTH = 3.3;
+const PRODUCT_WIDTH = 2.5;
+const TEXT_SIZE = 1.08;
+const ID_SIZE = 1.25;
+const HEAD_SIZE = 0.85;
 const CELL_DEPTH = ROW_DEPTH - 3 * EDGE;
 
 interface CellProps {
@@ -62,12 +63,16 @@ interface CellTextProps {
   text: string;
   kind?: 'is-on-tone' | 'is-on-dark';
 }
+const sizeOf = (kind?: CellTextProps['kind']) => {
+  if (kind === 'is-on-dark') return HEAD_SIZE;
+  return kind === 'is-on-tone' ? ID_SIZE : TEXT_SIZE;
+};
 const CellText = ({ x, text, kind }: CellTextProps) => (
   <GroundSign
     className={classes('cell-text', kind)}
-    size={kind === 'is-on-dark' ? HEAD_SIZE : TEXT_SIZE}
+    size={sizeOf(kind)}
     text={text}
-    at={[x + 0.3, ROW_DEPTH - 0.38, ROW_HEIGHT]}
+    at={[x + 0.3, ROW_DEPTH - 0.5, ROW_HEIGHT]}
   />
 );
 const IdCell = ({ x, who }: { x: number; who: Customer }) => (
@@ -120,7 +125,7 @@ const OrderRow = ({ who, product }: (typeof orders)[number]) => (
     <IdCell x={0} who={who} />
     <Cell x={ID_WIDTH} width={PRODUCT_WIDTH}>
       <g className="rust">
-        <Placed at={[ID_WIDTH + PRODUCT_WIDTH / 2, ROW_DEPTH / 2, ROW_HEIGHT]} size={0.66}>
+        <Placed at={[ID_WIDTH + PRODUCT_WIDTH / 2 + 0.2, ROW_DEPTH - 0.6, ROW_HEIGHT]} size={0.82}>
           {PRODUCTS[product]}
         </Placed>
       </g>
@@ -128,36 +133,39 @@ const OrderRow = ({ who, product }: (typeof orders)[number]) => (
   </RowBase>
 );
 
-const LIFT = 'translateY(-13px)';
-interface LiftedProps {
-  isUp: boolean;
-  /** Something else is up, so this one steps back. */
-  isBack?: boolean;
+interface InTableProps {
+  width: number;
+  /** The step is about some of the rows. */
+  isAsked: boolean;
+  /** It's about this one. */
+  isMeant: boolean;
   children: ReactNode;
 }
-const Lifted = ({ isUp, isBack, children }: LiftedProps) => (
-  <g className="moving" style={{ transform: isUp ? LIFT : 'none', opacity: isBack ? 0.45 : 1 }}>
+const InTable = ({ width, isAsked, isMeant, children }: InTableProps) => (
+  <g className={classes('moving', isAsked && (isMeant ? 'is-marked' : 'is-beside'))}>
     {children}
+    {isAsked && isMeant && (
+      <OnTop className="row-mark" x={0} y={0} z={ROW_HEIGHT} width={width} depth={ROW_DEPTH - EDGE} />
+    )}
   </g>
 );
 
-const GAP = 1.3;
-const CUSTOMERS: Point = groundAt(-7.2, -4.6);
+const GAP = 1.2;
+const CUSTOMERS: Point = groundAt(-7.05, -4.6);
 const ORDERS: Point = [CUSTOMERS[0] + CUSTOMERS_WIDTH + GAP, CUSTOMERS[1]];
 /** Row 0 is the head. */
 const rowAt = ([x, y]: Point, row: number): Point => [x, y + row * ROW_DEPTH];
 const REFUSED_ROW = customers.length + 1;
 
-const LINK_Z = 0.95;
 const middleOf = (row: number) => CUSTOMERS[1] + (row + 0.5) * ROW_DEPTH;
-/** From each order of Ana to her row in the other table. */
+/** From an order of Ana to her row in the other table. It stays between the tables, so that it covers no number. */
 function Link({ row }: { row: number }) {
-  const [start, turn, end] = [ORDERS[0] + EDGE, ORDERS[0] - GAP / 2, ORDERS[0] - GAP - EDGE];
+  const [start, turn, end] = [ORDERS[0], ORDERS[0] - GAP / 2, ORDERS[0] - GAP];
   const stops: Point[] = [
-    [start, middleOf(row), LINK_Z],
-    [turn, middleOf(row), LINK_Z],
-    [turn, middleOf(1), LINK_Z],
-    [end, middleOf(1), LINK_Z],
+    [start, middleOf(row), ROW_HEIGHT],
+    [turn, middleOf(row), ROW_HEIGHT],
+    [turn, middleOf(1), ROW_HEIGHT],
+    [end, middleOf(1), ROW_HEIGHT],
   ];
   return (
     <>
@@ -177,9 +185,9 @@ interface Cart {
   turn: number;
 }
 const carts = {
-  anaCart: { who: ANA, at: groundAt(3.9, -0.75), nameAt: [-1.35, -4.4], products: ['shoes', 'mug'], turn: 0 },
+  anaCart: { who: ANA, at: groundAt(3.9, -0.35), nameAt: [-1.35, -4.8], products: ['shoes', 'mug'], turn: 0 },
   // The only one with a gift card: a document needs no column for it
-  cleoCart: { who: CLEO, at: groundAt(11, -0.75), nameAt: [-0.65, -4.4], products: ['mug'], turn: 1 },
+  cleoCart: { who: CLEO, at: groundAt(11, -0.35), nameAt: [-0.65, -4.8], products: ['mug'], turn: 1 },
   benCart: { who: BEN, at: groundAt(7.7, 2.4), nameAt: [0, 3.4], products: ['cap', 'giftCard'], turn: 2 },
 } satisfies Record<string, Cart>;
 
@@ -190,11 +198,9 @@ function cartNode({ who, at: [x, y], nameAt, products, turn }: Cart): SceneNode 
       const isTaken = moment.isDone(ONE_CART) && !moment.isDone(NEW_QUESTION);
       return (
         <Placed at={[x, y]}>
-          <Lifted isUp={isTaken && who === ANA} isBack={isTaken && who !== ANA}>
-            <g className={who.tone}>
-              <ShoppingCart products={products} />
-            </g>
-          </Lifted>
+          <g className={classes(who.tone, 'moving', isTaken && who !== ANA && 'is-beside')}>
+            <ShoppingCart products={products} />
+          </g>
           <g className="blue">
             <Appearing isThere={moment.isDone(NEW_QUESTION)} delay={turn * 550}>
               <Placed at={[1.6, 1.2, 0.9]} size={0.8}>
@@ -236,8 +242,8 @@ export const sqlAndNosql: Scene = {
         <Prism outline={TABLE_LAND} z={-LAND_HEIGHT} height={LAND_HEIGHT} />
         <Prism outline={CART_LAND} z={-LAND_HEIGHT} height={LAND_HEIGHT} />
       </g>
-      <GroundSign text="SQL" at={groundAt(-12, 1.6)} />
-      <GroundSign text="NoSQL" at={groundAt(10.9, 4)} along="y" size={1} />
+      <GroundSign text="SQL" at={groundAt(-12.3, 1.7)} />
+      <GroundSign text="NoSQL" at={groundAt(11.4, 3.8)} along="y" size={0.88} />
     </>
   ),
   nodes: {
@@ -252,18 +258,18 @@ export const sqlAndNosql: Scene = {
             </Placed>
             {customers.map((who, place) => (
               <Placed key={who.id} at={rowAt(CUSTOMERS, place + 1)}>
-                <Lifted isUp={isAboutAna && who === ANA} isBack={isAboutAna && who !== ANA}>
+                <InTable width={CUSTOMERS_WIDTH} isAsked={isAboutAna} isMeant={who === ANA}>
                   <CustomerRow who={who} />
-                </Lifted>
+                </InTable>
               </Placed>
             ))}
             <Appearing isThere={isRefusing} from={{ left: -30, top: 40 }}>
-              <Placed at={rowAt(CUSTOMERS, REFUSED_ROW + 0.15)}>
+              <Placed at={rowAt(CUSTOMERS, REFUSED_ROW + 0.13)}>
                 <g className="is-refused">
                   <CustomerRow who={{ ...ANA, id: 4 }} />
                 </g>
                 <g className="alert">
-                  <Placed at={[EMAIL_WIDTH - 0.4, -0.6, 0.35]} size={0.9}>
+                  <Placed at={[CUSTOMERS_WIDTH + 1.5, ROW_DEPTH + 0.15]} size={0.5}>
                     <Standing {...SIGNS.cross} />
                   </Placed>
                 </g>
@@ -272,14 +278,14 @@ export const sqlAndNosql: Scene = {
           </>
         );
       },
-      label: [CUSTOMERS[0] + CUSTOMERS_WIDTH / 2, CUSTOMERS[1], 1.4],
+      label: groundAt(-5.5, -4.9),
       tone: '',
     },
     orders: {
       Drawing: ({ moment }) => {
         const isJoining = moment.isDone(JOIN) && !moment.isDone(REFUSED);
         const isAsked = moment.isDone(NEW_QUESTION);
-        const isUp = ({ who, product }: (typeof orders)[number]) =>
+        const isMeant = ({ who, product }: (typeof orders)[number]) =>
           (isJoining && who === ANA) || (isAsked && product === 'shoes');
         return (
           <>
@@ -288,9 +294,9 @@ export const sqlAndNosql: Scene = {
             </Placed>
             {orders.map((order, place) => (
               <Placed key={place} at={rowAt(ORDERS, place + 1)}>
-                <Lifted isUp={isUp(order)} isBack={(isJoining || isAsked) && !isUp(order)}>
+                <InTable width={ORDERS_WIDTH} isAsked={isJoining || isAsked} isMeant={isMeant(order)}>
                   <OrderRow {...order} />
-                </Lifted>
+                </InTable>
               </Placed>
             ))}
             <g className={ANA.tone}>
@@ -302,7 +308,7 @@ export const sqlAndNosql: Scene = {
           </>
         );
       },
-      label: groundAt(-3.6, 5.8),
+      label: groundAt(-1.3, 5.85),
       tone: '',
     },
     anaCart: cartNode(carts.anaCart),

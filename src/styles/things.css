@@ -202,3 +202,34 @@
 .gift-card .sign.is-filled ~ .sign.is-mark {
   stroke: var(--left);
 }
+
+.shoe-sole {
+  --top: #fff;
+  --left: #fff;
+  --right: #e3e9ed;
+}
+.shoe-opening {
+  fill: var(--dark);
+  stroke: none;
+}
+.shoe-laces {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+/* A row of a table that a step is about. It stays in its place, so that it covers no other row. */
+.is-marked .field {
+  fill: light-dark(#cfe3ff, #2b5488);
+}
+.is-beside {
+  opacity: 0.45;
+}
+.row-mark {
+  fill: none;
+  stroke: light-dark(#2a5fb8, #8cbcff);
+  stroke-width: 3.6;
+  stroke-linejoin: round;
+}

@@ -410,7 +410,7 @@ test('day or night follows the device until someone chooses, and the choice is r
   assert.deepEqual(problems, []);
 });
 
-test('in a scene, no name covers another one or leaves a small phone, also while a van drives', async () => {
+test('in a scene, no name covers another one or a text in the drawing, or leaves a small phone, also while a van drives', async () => {
   const { page, problems } = await openApp({ viewport: { width: 360, height: 780 } });
   const crowded = new Set<string>();
   const lessons = await page.evaluate(() => window.inside.lessonsWithScene());
@@ -422,7 +422,9 @@ test('in a scene, no name covers another one or leaves a small phone, also while
     for (let frame = 0; frame < (await sentences.count()); frame++) {
       await sentences.nth(frame).click();
       const problemsOnTheWay = await page.evaluate(() => window.inside.watchScene(3500));
-      for (const problem of problemsOnTheWay) crowded.add(`lesson ${lesson}, step ${frame + 1}: ${problem}`);
+      const covered = await page.evaluate(() => window.inside.coveredTexts());
+      for (const problem of [...problemsOnTheWay, ...covered])
+        crowded.add(`lesson ${lesson}, step ${frame + 1}: ${problem}`);
     }
   }
   assert.deepEqual([...crowded], []);

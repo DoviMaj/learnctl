@@ -144,6 +144,26 @@ function tooSmall(elements: HTMLElement[]) {
 
 const SAMPLE_PX = 2;
 /** How much of a thing in a drawing nothing else stands in front of, from 0 to 1. A node of a scene has things in it. */
+/** How much of the letters may lie under something. */
+const MAX_COVERED = 0.04;
+/** Letters of a drawing with something in front of them, such as a number in a table. */
+function coveredText(text: SVGTextElement) {
+  const toScreen = text.getScreenCTM();
+  if (!toScreen || !text.checkVisibility({ opacityProperty: true })) return 0;
+  const { x: left, width } = text.getBBox();
+  const letterHeight = parseFloat(getComputedStyle(text).fontSize) * 0.7;
+  const parts = Array.from({ length: 21 }, (_, part) => part / 20);
+  const inFront = parts.flatMap((across) =>
+    parts.map((up) => {
+      const point = new DOMPoint(left + across * width, -up * letterHeight).matrixTransform(toScreen);
+      const front = document.elementFromPoint(point.x, point.y);
+      if (!front || front === text) return false;
+      return (text.compareDocumentPosition(front) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    }),
+  );
+  return inFront.filter(Boolean).length / inFront.length;
+}
+
 function visiblePart(thing: SVGGElement) {
   // Parts of a thing can be moved or turned, so each shape has its own way from the screen
   const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse')]
@@ -253,17 +273,26 @@ function tooCloseToEnd(elements: HTMLElement[]) {
     .map((element) => `${nameOf(element)} is too close to the end of the page`);
 }
 
+const coveredTexts = () =>
+  [...document.querySelectorAll<SVGTextElement>('.stage svg text')]
+    .map((text) => ({ text, part: coveredText(text) }))
+    .filter(({ part }) => part > MAX_COVERED)
+    .map(({ text, part }) => `something covers ${Math.round(part * 100)}% of “${text.textContent}” in the drawing`);
+
 export const layout = {
+  coveredTexts,
+
   /** What stands behind something else in the drawings on this screen, with how much of it there is to see. */
-  hiddenThings: () =>
-    [
-      ...document.querySelectorAll<SVGGElement>(
-        '.picture [data-thing], .path-overview [data-thing], .stage [data-thing]',
-      ),
-    ]
+  hiddenThings() {
+    const things = document.querySelectorAll<SVGGElement>(
+      '.picture [data-thing], .path-overview [data-thing], .stage [data-thing]',
+    );
+    const hidden = [...things]
       .map((thing) => ({ name: thing.dataset.thing ?? '', part: visiblePart(thing) }))
       .filter(({ name, part }) => part < (name === 'tree' ? 0.98 : 0.75))
-      .map(({ name, part }) => `only ${Math.round(part * 100)}% of the ${name} can be seen`),
+      .map(({ name, part }) => `only ${Math.round(part * 100)}% of the ${name} can be seen`);
+    return [...hidden, ...coveredTexts()];
+  },
 
   brokenLayout() {
     const elements = shownElements();
