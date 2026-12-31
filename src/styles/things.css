@@ -117,14 +117,53 @@
 .field {
   fill: light-dark(#eaf1f5, #35505f);
 }
-.written {
-  fill: light-dark(#8ea4b3, #8ba5b8);
+.cell-text {
+  fill: light-dark(#12283a, #f1f6f9);
+  font-family: var(--font);
+  font-weight: 800;
 }
-.bag-handle {
+.cell-text.is-on-dark {
+  fill: #fff;
+}
+.cell-text.is-on-tone {
+  fill: #12283a;
+}
+.table-head {
+  fill: light-dark(#3f5a6e, #0d1b27);
+}
+
+/* A shopping cart and what lies in it: see things/shopping.tsx */
+.wire-side {
+  fill: var(--top);
+  fill-opacity: 0.3;
+}
+.wire,
+.wire-edge,
+.cart-frame,
+.cart-handle {
+  fill: none;
+  stroke: var(--left);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wire {
+  stroke-width: 1.3;
+}
+.wire-edge {
+  stroke-width: 4;
+}
+.cart-frame {
+  stroke: var(--right);
+  stroke-width: 4;
+}
+.cart-handle {
+  stroke: var(--right);
+  stroke-width: 7.5;
+}
+.mug-handle {
   fill: none;
   stroke: var(--right);
-  stroke-width: 3;
-  stroke-linejoin: round;
+  stroke-width: 5;
 }
 .link-edge,
 .link {
@@ -146,4 +185,20 @@
 .is-asking {
   --dark: var(--ink);
   --edge: light-dark(#5f7a8d, #0f1d2a);
+}
+
+.dome {
+  fill: var(--left);
+  stroke: var(--edge);
+}
+.dome-seam {
+  fill: none;
+  stroke: var(--dark);
+  stroke-width: 1.5;
+}
+.gift-card .sign.is-filled.is-front {
+  fill: #fff6f0;
+}
+.gift-card .sign.is-filled ~ .sign.is-mark {
+  stroke: var(--left);
 }

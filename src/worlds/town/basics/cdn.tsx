@@ -126,7 +126,7 @@ export const cdn: Scene = {
         ]}
       />
       <Road stops={[[BEN[0] + 1.3, BEN[1]], BENS_TURN, [BENS_TURN[0], 0.9]]} />
-      <GroundSign text="Madrid" at={groundAt(-0.4, 5.1)} along="y" />
+      <GroundSign text="Madrid" at={groundAt(-1.2, 5.5)} along="y" />
       <GroundSign text="US" at={groundAt(11.7, 3)} />
       <Tree x={-4.4} y={-0.8} size={0.9} />
     </>

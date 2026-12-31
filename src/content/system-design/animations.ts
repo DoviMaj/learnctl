@@ -76,11 +76,13 @@ export const animations: AnimationSet = {
     nodes: {
       customers: { label: 'Customers', x: 17, y: 50 },
       orders: { label: 'Orders', x: 50, y: 50 },
-      carts: { label: 'Carts', x: 83, y: 50 },
+      anaCart: { label: 'Ana’s cart', x: 70, y: 25 },
+      benCart: { label: 'Ben’s cart', x: 77, y: 75 },
+      cleoCart: { label: 'Cleo’s cart', x: 87, y: 25 },
     },
     frames: [
       {
-        caption: 'SQL keeps tables of equal rows. A document store keeps folders.',
+        caption: 'SQL keeps tables of equal rows. In a document store, every cart can differ.',
         moves: [],
         states: {},
       },
@@ -95,12 +97,12 @@ export const animations: AnimationSet = {
         states: {},
       },
       {
-        caption: 'Her cart is one folder, with everything in it.',
+        caption: 'Her cart is one document, with everything in it.',
         moves: [],
         states: {},
       },
       {
-        caption: 'Who wants shoes? SQL can tell. You may have to look into every folder.',
+        caption: 'Who wants shoes? SQL can tell. You may have to look into every cart.',
         moves: [],
         states: {},
       },
