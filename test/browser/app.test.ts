@@ -253,9 +253,10 @@ test('an animation in a quiz plays, waits and steps', async () => {
     const { LEVELS, animationByName } = window.inside.content;
     const questions = LEVELS.flatMap((level) => level.lessons).flatMap((lesson) => lesson.questions);
     const question = questions.find(
-      ({ animation }) => animation && animationByName(animation).frames[0].moves.length > 0,
+      ({ animation }) =>
+        animation && window.inside.isFlat(animation) && animationByName(animation).frames[0].moves.length > 0,
     );
-    if (!question?.animation) throw new Error('No question has an animation that starts with a move');
+    if (!question?.animation) throw new Error('No question has a flat animation that starts with a move');
     window.inside.ask(question.id);
     window.inside.answer(true);
     return animationByName(question.animation).frames.map(({ caption }) => caption);
