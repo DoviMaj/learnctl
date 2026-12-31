@@ -180,11 +180,23 @@
 .is-refused {
   --edge: #e2432e;
 }
+.is-refused > g > polygon {
+  stroke-width: 2.4;
+}
 
 /* The question mark on a white van */
 .is-asking {
-  --dark: var(--ink);
   --edge: light-dark(#5f7a8d, #0f1d2a);
+}
+.question-plate {
+  fill: #fff;
+  stroke: #12283a;
+  stroke-width: 2;
+}
+.question {
+  fill: #12283a;
+  font-family: var(--font);
+  font-weight: 800;
 }
 
 .dome {
@@ -226,6 +238,10 @@
 }
 .is-beside {
   opacity: 0.45;
+}
+/* Its words can still be read, also at night */
+.is-other-row {
+  opacity: 0.65;
 }
 .row-mark {
   fill: none;

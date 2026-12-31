@@ -1,8 +1,9 @@
-// SQL and NoSQL: two tables whose rows are all alike and point to each other, and shopping carts that each hold
-// something else.
-import type { ReactNode } from 'react';
-import { groundAt, type Point } from '../../../drawing/projection.ts';
-import { Box, Line, OnTop, Prism } from '../../../drawing/shapes.tsx';
+// SQL and NoSQL: two boards with tables, whose rows are all alike and point to each other, and shopping carts that each
+// hold something else.
+import { Fragment, type ReactNode } from 'react';
+import { groundAt, toScreen, UNIT, type Point } from '../../../drawing/projection.ts';
+import { Line, Prism } from '../../../drawing/shapes.tsx';
+import { Board, UprightArea, UprightText, type Area } from '../../../drawing/upright.tsx';
 import { Standing } from '../../../diagram/shapes3d.tsx';
 import { SIGNS } from '../../../diagram/signs.ts';
 import { Placed } from '../../../things/Placed.tsx';
@@ -29,109 +30,110 @@ const ANA: Customer = { id: 1, tone: 'blue', email: 'ana@' };
 const BEN: Customer = { id: 2, tone: 'gold', email: 'ben@' };
 const CLEO: Customer = { id: 3, tone: 'teal', email: 'cleo@' };
 const customers = [ANA, BEN];
-const orders: { who: Customer; product: Product }[] = [
+const orders: { who: Customer; product: keyof typeof IN_CELL }[] = [
   { who: ANA, product: 'shoes' },
   { who: BEN, product: 'cap' },
   { who: ANA, product: 'mug' },
 ];
 
-const ROW_DEPTH = 1.7;
-const ROW_HEIGHT = 0.3;
+const ROW_HEIGHT = 1.65;
+/** Free space between two cells, and around them. */
 const EDGE = 0.1;
-const ID_WIDTH = 1.5;
-const EMAIL_WIDTH = 3.3;
-const PRODUCT_WIDTH = 2.5;
+const ID_WIDTH = 1.7;
+const EMAIL_WIDTH = 3.7;
+const ITEM_WIDTH = 3.2;
 const TEXT_SIZE = 1.08;
-const ID_SIZE = 1.25;
-const HEAD_SIZE = 0.85;
-const CELL_DEPTH = ROW_DEPTH - 3 * EDGE;
 
-interface CellProps {
-  x: number;
+interface Column {
+  name: string;
   width: number;
-  className?: string;
-  children?: ReactNode;
 }
-const Cell = ({ x, width, className = 'field', children }: CellProps) => (
-  <>
-    <OnTop className={className} x={x + EDGE} y={EDGE} z={ROW_HEIGHT} width={width - 2 * EDGE} depth={CELL_DEPTH} />
-    {children}
-  </>
-);
+const EMAIL: Column = { name: 'Email', width: EMAIL_WIDTH };
+const ID: Column = { name: 'ID', width: ID_WIDTH };
+const ITEM: Column = { name: 'Item', width: ITEM_WIDTH };
+
+interface Table {
+  /** Its middle on the ground. */
+  at: Point;
+  legs: number;
+  columns: Column[];
+  rows: number;
+}
+const widthOf = ({ columns }: Pick<Table, 'columns'>) => columns.reduce((sum, { width }) => sum + width, 0);
+/** With the row that says what is in each column. */
+const heightOf = ({ rows }: Pick<Table, 'rows'>) => (rows + 1) * ROW_HEIGHT;
+
+// The IDs of both tables are next to each other
+const CUSTOMERS: Table = { at: groundAt(-9.6, 2.6), legs: 2.4, columns: [EMAIL, ID], rows: customers.length };
+const ORDERS: Table = { at: groundAt(-2.65, 4.35), legs: 0.35, columns: [ID, ITEM], rows: orders.length };
+
+/** Where the cell of a column is in a row whose upper left corner is at 0, 0. */
+function cellOf(columns: Column[], column: Column): Area {
+  const before = widthOf({ columns: columns.slice(0, columns.indexOf(column)) });
+  return { left: before + EDGE, top: EDGE, width: column.width - 2 * EDGE, height: ROW_HEIGHT - 2 * EDGE };
+}
 interface CellTextProps {
-  x: number;
+  area: Area;
   text: string;
-  kind?: 'is-on-tone' | 'is-on-dark';
+  className?: string;
 }
-const sizeOf = (kind?: CellTextProps['kind']) => {
-  if (kind === 'is-on-dark') return HEAD_SIZE;
-  return kind === 'is-on-tone' ? ID_SIZE : TEXT_SIZE;
-};
-const CellText = ({ x, text, kind }: CellTextProps) => (
-  <GroundSign
-    className={classes('cell-text', kind)}
-    size={sizeOf(kind)}
+const CellText = ({ area: { left, top, width, height }, text, className }: CellTextProps) => (
+  <UprightText
+    className={classes('cell-text', className)}
+    size={TEXT_SIZE}
     text={text}
-    at={[x + 0.3, ROW_DEPTH - 0.5, ROW_HEIGHT]}
+    at={groundAt(left + width / 2, top + height / 2)}
   />
 );
-const IdCell = ({ x, who }: { x: number; who: Customer }) => (
+
+/** Says what is in each column. */
+const HeadRow = ({ columns }: Pick<Table, 'columns'>) =>
+  columns.map((column) => {
+    const area = cellOf(columns, column);
+    return (
+      <Fragment key={column.name}>
+        <UprightArea className="table-head" {...area} />
+        <CellText area={area} text={column.name} className="is-on-dark" />
+      </Fragment>
+    );
+  });
+const IdCell = ({ area, who }: { area: Area; who: Customer }) => (
   <g className={who.tone}>
-    <Cell x={x} width={ID_WIDTH} className="is-top">
-      <CellText x={x + 0.12} text={String(who.id)} kind="is-on-tone" />
-    </Cell>
+    <UprightArea className="is-top" {...area} />
+    <CellText area={area} text={String(who.id)} className="is-on-tone" />
   </g>
 );
-
-const RowBase = ({ width, children }: { width: number; children: ReactNode }) => (
-  <>
-    <Box x={0} y={0} width={width} depth={ROW_DEPTH - EDGE} height={ROW_HEIGHT} />
-    {children}
-  </>
-);
-/** Says what is in each column. */
-const HeadRow = ({ columns }: { columns: { x: number; width: number; name: string }[] }) => (
-  <RowBase width={columns.reduce((sum, { width }) => sum + width, 0)}>
-    {columns.map(({ x, width, name }) => (
-      <Cell key={name} x={x} width={width} className="table-head">
-        <CellText x={x - 0.08} text={name} kind="is-on-dark" />
-      </Cell>
-    ))}
-  </RowBase>
-);
-
-const CUSTOMERS_WIDTH = EMAIL_WIDTH + ID_WIDTH;
-const ORDERS_WIDTH = ID_WIDTH + PRODUCT_WIDTH;
-// The IDs of both tables are next to each other
-const CUSTOMER_COLUMNS = [
-  { x: 0, width: EMAIL_WIDTH, name: 'Email' },
-  { x: EMAIL_WIDTH, width: ID_WIDTH, name: 'ID' },
-];
-const ORDER_COLUMNS = [
-  { x: 0, width: ID_WIDTH, name: 'ID' },
-  { x: ID_WIDTH, width: PRODUCT_WIDTH, name: 'Item' },
-];
-
-const CustomerRow = ({ who }: { who: Customer }) => (
-  <RowBase width={CUSTOMERS_WIDTH}>
-    <Cell x={0} width={EMAIL_WIDTH}>
-      <CellText x={0} text={who.email} />
-    </Cell>
-    <IdCell x={EMAIL_WIDTH} who={who} />
-  </RowBase>
-);
-const OrderRow = ({ who, product }: (typeof orders)[number]) => (
-  <RowBase width={ORDERS_WIDTH}>
-    <IdCell x={0} who={who} />
-    <Cell x={ID_WIDTH} width={PRODUCT_WIDTH}>
+function CustomerRow({ who }: { who: Customer }) {
+  const email = cellOf(CUSTOMERS.columns, EMAIL);
+  return (
+    <>
+      <UprightArea className="field" {...email} />
+      <CellText area={email} text={who.email} />
+      <IdCell area={cellOf(CUSTOMERS.columns, ID)} who={who} />
+    </>
+  );
+}
+/** How big it is in a cell, and how far its middle on the ground is above the lower edge, so that it stays in its row. */
+const IN_CELL = {
+  shoes: { size: 0.6, lift: 0.36 },
+  cap: { size: 0.68, lift: 0.57 },
+  mug: { size: 0.68, lift: 0.36 },
+};
+function OrderRow({ who, product }: (typeof orders)[number]) {
+  const item = cellOf(ORDERS.columns, ITEM);
+  const { size, lift } = IN_CELL[product];
+  return (
+    <>
+      <IdCell area={cellOf(ORDERS.columns, ID)} who={who} />
+      <UprightArea className="field" {...item} />
       <g className="rust">
-        <Placed at={[ID_WIDTH + PRODUCT_WIDTH / 2 + 0.2, ROW_DEPTH - 0.6, ROW_HEIGHT]} size={0.82}>
+        <Placed at={groundAt(item.left + item.width / 2, item.top + item.height - lift)} size={size}>
           {PRODUCTS[product]}
         </Placed>
       </g>
-    </Cell>
-  </RowBase>
-);
+    </>
+  );
+}
 
 interface InTableProps {
   width: number;
@@ -142,30 +144,50 @@ interface InTableProps {
   children: ReactNode;
 }
 const InTable = ({ width, isAsked, isMeant, children }: InTableProps) => (
-  <g className={classes('moving', isAsked && (isMeant ? 'is-marked' : 'is-beside'))}>
+  <g className={classes('moving', isAsked && (isMeant ? 'is-marked' : 'is-other-row'))}>
     {children}
-    {isAsked && isMeant && (
-      <OnTop className="row-mark" x={0} y={0} z={ROW_HEIGHT} width={width} depth={ROW_DEPTH - EDGE} />
-    )}
+    {isAsked && isMeant && <UprightArea className="row-mark" left={0} top={0} width={width} height={ROW_HEIGHT} />}
   </g>
 );
 
-const GAP = 1.2;
-const CUSTOMERS: Point = groundAt(-7.05, -4.6);
-const ORDERS: Point = [CUSTOMERS[0] + CUSTOMERS_WIDTH + GAP, CUSTOMERS[1]];
-/** Row 0 is the head. */
-const rowAt = ([x, y]: Point, row: number): Point => [x, y + row * ROW_DEPTH];
-const REFUSED_ROW = customers.length + 1;
+/** The upper left corner of a row on the screen. Row 0 is the head. */
+function rowAt(table: Table, row: number) {
+  const { left, top } = toScreen(table.at);
+  return {
+    left: left / UNIT - widthOf(table) / 2,
+    top: top / UNIT - table.legs - heightOf(table) + row * ROW_HEIGHT,
+  };
+}
+function InRow({ table, row, children }: { table: Table; row: number; children: ReactNode }) {
+  const { left, top } = rowAt(table, row);
+  return <Placed at={groundAt(left, top)}>{children}</Placed>;
+}
+const TableBoard = ({ table }: { table: Table }) => (
+  <>
+    <Placed at={table.at}>
+      <Board width={widthOf(table)} height={heightOf(table)} legs={table.legs} />
+    </Placed>
+    <InRow table={table} row={0}>
+      <HeadRow columns={table.columns} />
+    </InRow>
+  </>
+);
 
-const middleOf = (row: number) => CUSTOMERS[1] + (row + 0.5) * ROW_DEPTH;
+/** Below the last row, with free space between, because it doesn't get into the table. */
+const REFUSED_ROW = customers.length + 1.2;
+
 /** From an order of Ana to her row in the other table. It stays between the tables, so that it covers no number. */
 function Link({ row }: { row: number }) {
-  const [start, turn, end] = [ORDERS[0], ORDERS[0] - GAP / 2, ORDERS[0] - GAP];
-  const stops: Point[] = [
-    [start, middleOf(row), ROW_HEIGHT],
-    [turn, middleOf(row), ROW_HEIGHT],
-    [turn, middleOf(1), ROW_HEIGHT],
-    [end, middleOf(1), ROW_HEIGHT],
+  const start = rowAt(ORDERS, row);
+  const end = rowAt(CUSTOMERS, 1);
+  const endLeft = end.left + widthOf(CUSTOMERS);
+  const turn = (start.left + endLeft) / 2;
+  const middle = ROW_HEIGHT / 2;
+  const stops = [
+    groundAt(start.left, start.top + middle),
+    groundAt(turn, start.top + middle),
+    groundAt(turn, end.top + middle),
+    groundAt(endLeft, end.top + middle),
   ];
   return (
     <>
@@ -220,8 +242,8 @@ const LAND_HEIGHT = 0.7;
 const TABLE_LAND = [
   groundAt(1.3, -1.2),
   groundAt(1.3, 3.6),
-  groundAt(-3, 5.4),
-  groundAt(-12.9, 1.6),
+  groundAt(-5, 5.4),
+  groundAt(-12.9, 2.6),
   groundAt(-12.9, -1.6),
   groundAt(-7.6, -4.6),
 ];
@@ -242,8 +264,8 @@ export const sqlAndNosql: Scene = {
         <Prism outline={TABLE_LAND} z={-LAND_HEIGHT} height={LAND_HEIGHT} />
         <Prism outline={CART_LAND} z={-LAND_HEIGHT} height={LAND_HEIGHT} />
       </g>
-      <GroundSign text="SQL" at={groundAt(-12.3, 1.7)} />
-      <GroundSign text="NoSQL" at={groundAt(11.4, 3.8)} along="y" size={0.88} />
+      <GroundSign text="SQL" at={groundAt(-9.5, 3.1)} />
+      <GroundSign text="NoSQL" at={groundAt(11.2, 3.88)} along="y" size={0.88} />
     </>
   ),
   nodes: {
@@ -253,32 +275,34 @@ export const sqlAndNosql: Scene = {
         const isAboutAna = moment.isDone(JOIN) && !moment.isDone(ONE_CART);
         return (
           <>
-            <Placed at={CUSTOMERS}>
-              <HeadRow columns={CUSTOMER_COLUMNS} />
-            </Placed>
+            <TableBoard table={CUSTOMERS} />
             {customers.map((who, place) => (
-              <Placed key={who.id} at={rowAt(CUSTOMERS, place + 1)}>
-                <InTable width={CUSTOMERS_WIDTH} isAsked={isAboutAna} isMeant={who === ANA}>
+              <InRow key={who.id} table={CUSTOMERS} row={place + 1}>
+                <InTable width={widthOf(CUSTOMERS)} isAsked={isAboutAna} isMeant={who === ANA}>
                   <CustomerRow who={who} />
                 </InTable>
-              </Placed>
+              </InRow>
             ))}
-            <Appearing isThere={isRefusing} from={{ left: -30, top: 40 }}>
-              <Placed at={rowAt(CUSTOMERS, REFUSED_ROW + 0.13)}>
+            {/* From the side, because from below it would cover the title on the ground */}
+            <Appearing isThere={isRefusing} from={{ left: -30, top: 0 }}>
+              <InRow table={CUSTOMERS} row={REFUSED_ROW}>
                 <g className="is-refused">
+                  <Placed at={groundAt(widthOf(CUSTOMERS) / 2, ROW_HEIGHT)}>
+                    <Board width={widthOf(CUSTOMERS)} height={ROW_HEIGHT} />
+                  </Placed>
                   <CustomerRow who={{ ...ANA, id: 4 }} />
                 </g>
                 <g className="alert">
-                  <Placed at={[CUSTOMERS_WIDTH + 1.5, ROW_DEPTH + 0.15]} size={0.5}>
+                  <Placed at={groundAt(widthOf(CUSTOMERS) + 1, ROW_HEIGHT - 0.35)} size={0.5}>
                     <Standing {...SIGNS.cross} />
                   </Placed>
                 </g>
-              </Placed>
+              </InRow>
             </Appearing>
           </>
         );
       },
-      label: groundAt(-5.5, -4.9),
+      label: groundAt(-9.6, -5.2),
       tone: '',
     },
     orders: {
@@ -289,15 +313,13 @@ export const sqlAndNosql: Scene = {
           (isJoining && who === ANA) || (isAsked && product === 'shoes');
         return (
           <>
-            <Placed at={ORDERS}>
-              <HeadRow columns={ORDER_COLUMNS} />
-            </Placed>
+            <TableBoard table={ORDERS} />
             {orders.map((order, place) => (
-              <Placed key={place} at={rowAt(ORDERS, place + 1)}>
-                <InTable width={ORDERS_WIDTH} isAsked={isJoining || isAsked} isMeant={isMeant(order)}>
+              <InRow key={place} table={ORDERS} row={place + 1}>
+                <InTable width={widthOf(ORDERS)} isAsked={isJoining || isAsked} isMeant={isMeant(order)}>
                   <OrderRow {...order} />
                 </InTable>
-              </Placed>
+              </InRow>
             ))}
             <g className={ANA.tone}>
               <Appearing isThere={isJoining} from={{ left: 0, top: 0 }} delay={350}>
@@ -308,7 +330,7 @@ export const sqlAndNosql: Scene = {
           </>
         );
       },
-      label: groundAt(-1.3, 5.85),
+      label: groundAt(-2.65, -2.95),
       tone: '',
     },
     anaCart: cartNode(carts.anaCart),

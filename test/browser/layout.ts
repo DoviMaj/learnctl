@@ -181,7 +181,7 @@ function coveredText(text: SVGTextElement) {
 
 function visiblePart(thing: SVGGElement) {
   // Parts of a thing can be moved or turned, so each shape has its own way from the screen
-  const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse')]
+  const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse, rect')]
     .filter((shape) => getComputedStyle(shape).fill !== 'none' && shape.checkVisibility({ opacityProperty: true }))
     .map((shape) => ({ shape, toShape: shape.getScreenCTM()?.inverse() }));
   const { left, top, right, bottom } = thing.getBoundingClientRect();
@@ -294,8 +294,18 @@ const coveredTexts = () =>
     .filter(({ part }) => part > MAX_COVERED)
     .map(({ text, part }) => `something covers ${Math.round(part * 100)}% of “${text.textContent}” in the drawing`);
 
+/** Only the title of a piece of land may lie on the ground. */
+const slantedTexts = () =>
+  [...document.querySelectorAll<SVGTextElement>('.stage svg text:not(.ground-sign)')]
+    .filter((text) => {
+      const slant = text.getScreenCTM();
+      return !slant || Math.abs(slant.b) > 0.001 || Math.abs(slant.c) > 0.001;
+    })
+    .map((text) => `“${text.textContent}” in the drawing doesn’t stand straight`);
+
 export const layout = {
   coveredTexts,
+  slantedTexts,
 
   /** What stands behind something else in the drawings on this screen, with how much of it there is to see. */
   hiddenThings() {

@@ -141,11 +141,14 @@ const inside = {
     content.LEVELS.flatMap((level) => level.lessons)
       .filter(({ animation }) => animation && sceneOf(content.animationByName(animation)))
       .map(({ id }) => id),
-  /** Names in a scene that cover each other or stick out of the screen, at any moment of this time. */
+  /** Names in a scene that cover each other or stick out of the screen, and covered texts, at any moment of this time. */
   async watchScene(durationMs: number) {
     const found = new Set<string>();
     const end = performance.now() + durationMs;
-    while (performance.now() < end) {
+    // To look for covered texts takes much longer than to compare names
+    const LOOKS_BETWEEN = 10;
+    for (let look = 0; performance.now() < end; look++) {
+      if (look % LOOKS_BETWEEN === 0) for (const problem of layout.coveredTexts()) found.add(problem);
       const names = [...document.querySelectorAll('.scene-label, .van-name')]
         .filter((name) => getComputedStyle(name).opacity !== '0')
         .map((name) => ({ text: name.textContent, box: name.getBoundingClientRect() }));

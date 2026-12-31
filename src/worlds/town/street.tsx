@@ -1,9 +1,8 @@
 // What stands and moves between the buildings: vans, roads and trees. A van is a request on its way.
 import type { CSSProperties } from 'react';
-import { DrawnOnSide } from '../../diagram/shapes3d.tsx';
-import { SIGNS } from '../../diagram/signs.ts';
 import { toScreen, UNIT, type Point } from '../../drawing/projection.ts';
 import { Box, CircleOnSide, Disc, Face, Line, OnLeftSide, OnRightSide, OnTop } from '../../drawing/shapes.tsx';
+import { UprightText } from '../../drawing/upright.tsx';
 import type { Tone } from './buildings.tsx';
 
 /** Where a van drives to: +x is right and down on the screen, +y is left and down. */
@@ -13,6 +12,8 @@ const WIDTH = 0.48;
 const HALF = WIDTH / 2;
 /** From the middle of the van, for one that drives forward. */
 const LOAD = { start: -0.55, length: 0.75, height: 0.58 };
+/** The plate with a question mark, and how high its letter is. */
+const QUESTION = { radius: 0.4, size: 0.66, back: 0.12 };
 const CAB = { start: 0.2, length: 0.35, height: 0.38 };
 
 interface VanProps {
@@ -50,17 +51,25 @@ export function Van({ heading, tone, size, isAsking }: VanProps) {
   const windscreen = { className: 'is-dark', z: 0.27 * size, width: 0.38 * size, height: 0.16 * size };
   const nose = (CAB.start + CAB.length) * size;
 
-  const mark = { path: SIGNS.question.path, z: 0.12 * size, size: 0.54 * size, thickness: 3.8 };
-  const markStart = startOf(LOAD) + (LOAD.length * size - mark.size) / 2;
-  const questionMark = isAlongX ? (
-    <DrawnOnSide {...mark} x={markStart} y={HALF * size} />
-  ) : (
-    <DrawnOnSide {...mark} x={HALF * size} y={markStart + mark.size} side="right" />
+  // It faces the reader on every road. A cab in front of the load leaves less room, so then it hangs further back
+  const middle = startOf(LOAD) + (LOAD.length / 2 - (isForward ? QUESTION.back : 0)) * size;
+  const questionAt: Point = [isAlongX ? middle : 0, isAlongX ? 0 : middle, (0.1 + LOAD.height / 2) * size];
+  const questionPlace = toScreen(questionAt);
+  const questionMark = (
+    <>
+      <circle
+        className="question-plate"
+        cx={questionPlace.left}
+        cy={questionPlace.top}
+        r={QUESTION.radius * size * UNIT}
+      />
+      <UprightText className="question" text="?" at={questionAt} size={QUESTION.size * size} />
+    </>
   );
   const load = (
     <g className={isAsking ? 'is-asking' : tone} key="load">
       {block(LOAD)}
-      {isAsking ? questionMark : onSide('is-pale', startOf(LOAD) + 0.14 * size, 0.47, 0.32, 0.12)}
+      {!isAsking && onSide('is-pale', startOf(LOAD) + 0.14 * size, 0.47, 0.32, 0.12)}
     </g>
   );
   const cab = (
@@ -79,6 +88,7 @@ export function Van({ heading, tone, size, isAsking }: VanProps) {
     <>
       <Face className="beam" corners={[ahead(0.55, -0.14), ahead(2.1, -0.42), ahead(2.1, 0.42), ahead(0.55, 0.14)]} />
       {isForward ? [load, cab] : [cab, load]}
+      {isAsking && questionMark}
       {[-0.33, 0.33].map((spot) => (
         <CircleOnSide
           key={spot}
