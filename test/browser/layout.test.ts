@@ -81,7 +81,7 @@ test('the buttons of a lesson stand in one row, and very large text stays inside
       await page.evaluate((place) => window.inside.showLesson(0, place), screen);
       assert.ok(await isOneRow(page), `page ${screen + 1} at ${width} px`);
     }
-    await page.evaluate(() => window.inside.showLesson(0, 1));
+    await page.evaluate(() => window.inside.showLesson(0, 0));
     await page.keyboard.press('Space');
     await page.getByRole('button', { name: 'Pause' }).waitFor();
     assert.ok(await isOneRow(page));

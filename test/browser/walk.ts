@@ -94,16 +94,16 @@ async function visitLessons(page: Page, visit: Visit) {
   await page.evaluate((id) => window.inside.showLesson(id, 3), lastOfLevel);
   await visit('last lesson of a level');
 
-  const next = page.getByRole('button', { name: 'Step on' });
   for (const lesson of await page.evaluate(() => window.inside.lessonsWithScene())) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
-    for (let step = 2; await next.isEnabled(); step++) {
-      await next.click();
+    await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
+    const sentences = page.locator('.told');
+    for (let step = 1; step <= (await sentences.count()); step++) {
+      await sentences.nth(step - 1).click();
       await visit(`scene of lesson ${lesson}, step ${step}`);
     }
   }
 
-  await page.evaluate(() => window.inside.showLesson(0, 1));
+  await page.evaluate(() => window.inside.showLesson(0, 0));
   await page.getByRole('switch', { name: 'Read aloud' }).click();
   await visit('lesson with the voice on');
   await page.getByRole('switch', { name: 'Read aloud' }).click();

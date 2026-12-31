@@ -197,5 +197,4 @@ export const cdn: Scene = {
     ['ben-madrid', 'cdn-in-madrid'],
   ],
   // Ana has her photo, and a copy stayed in Madrid. Where will Ben's come from?
-  still: { frame: 3, isSettled: false },
 };

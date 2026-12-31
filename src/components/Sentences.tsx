@@ -1,13 +1,20 @@
+import { useRef } from 'react';
 import type { Animation } from '../content/types.ts';
 import { classes } from './style.ts';
+import { useInSight } from './useInSight.ts';
 
 interface SentencesProps {
   animation: Animation;
   frame: number;
+  /** How often somebody has pressed something that moves the animation. */
+  requests: number;
+  isVoice: boolean;
   onGoTo: (frame: number) => void;
 }
 /** All sentences of a model. The place is as high as its highest step, so nothing on the page jumps. */
-export function Sentences({ animation: { frames }, frame, onGoTo }: SentencesProps) {
+export function Sentences({ animation: { frames }, frame, requests, isVoice, onGoTo }: SentencesProps) {
+  const present = useRef<HTMLButtonElement>(null);
+  useInSight(present, frame, requests, isVoice);
   return (
     <div className="sentences">
       {frames.map((_, current) => (
@@ -24,6 +31,7 @@ export function Sentences({ animation: { frames }, frame, onGoTo }: SentencesPro
         {frames.map(({ caption }, index) => (
           <button
             key={index}
+            ref={index === frame ? present : undefined}
             type="button"
             className={classes('sentence-link', index === frame && 'is-current')}
             aria-current={index === frame ? 'step' : undefined}

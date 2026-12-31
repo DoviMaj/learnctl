@@ -28,6 +28,7 @@ const FIXED = [
   'In short',
   'An everyday example',
   'How it works',
+  'In more detail',
   'When to use it',
   'Use it',
   'Avoid it',

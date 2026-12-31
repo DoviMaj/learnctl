@@ -22,8 +22,7 @@ function growTrack(app: HTMLElement) {
 }
 
 const PATH_PARTS = '.path-title, .path-overview, .path-picture, .level-sheet, .level-list > section';
-// The picture beside the text stays the same on every page of a lesson, so it doesn't move
-const LESSON_PARTS = '.lesson-title, .lesson-text > *, .steps-title';
+const LESSON_PARTS = '.lesson-title, .lesson-summary, .lesson-text > :not(.steps), .steps-title';
 const SCREEN_PARTS = '.screen > :not(.quiz-end), .quiz-end > *';
 const mainParts = (app: HTMLElement) => app.querySelectorAll(`${PATH_PARTS}, ${LESSON_PARTS}, ${SCREEN_PARTS}`);
 

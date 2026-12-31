@@ -36,8 +36,6 @@ export interface Scene {
   driveMs?: Record<string, number>;
   /** The nodes that each frame is about, by its place. Without it: where the last move goes, or whatever changes. */
   focus?: string[][];
-  /** What stands at the top of the lesson. Without it: the first frame, once it's done. */
-  still?: { frame: number; isSettled: boolean };
 }
 export interface SceneNode {
   Drawing: (props: { moment: Moment }) => ReactNode;

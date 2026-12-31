@@ -1,139 +1,282 @@
-/* The animation of a lesson, moved by scrolling: components/story. The scene stays in sight, the sentences pass by. */
-.lesson-how:has(.is-story) {
-  --stage-top: var(--top-bar);
-  /* Where a sentence stays while its step happens: right under the scene */
-  --sentence-top: calc(var(--stage-top) + var(--stage-height, 0px) + 16px);
-}
-.lesson-how > .animation.is-story {
+/* The first page of a lesson with an animation (components/story): the drawing, and all it tells as text beside or below
+   it. Nothing there has to be scrolled or pressed to be read. If it gets tight, the drawing gives way and not the text. */
+.is-told > .animation.is-story {
   display: contents;
 }
-.lesson-how .is-story .stage {
-  z-index: 3;
-  order: -1;
-  top: var(--stage-top);
-  scroll-margin-top: var(--stage-top);
+.is-told .lesson-title {
+  order: -2;
 }
-.lesson-how .is-story:not(.is-scrolled) .stage {
+.is-told .stage {
   position: relative;
-  top: auto;
+  order: -1;
 }
-.lesson-how .is-scrolled .stage {
-  position: sticky;
+.is-told .stage.scene {
+  /* On a low screen it gets smaller, but its names need this width */
+  width: clamp(min(320px, 100%), (100svh - 540px) * 2.094, 100%);
+  margin: 12px auto 0;
 }
-.lesson-how .is-story .stage:not(.scene) {
-  border-bottom: 1px solid var(--line);
+.is-told .stage:not(.scene) {
+  height: 296px;
+  /* The box of a name at the side is wider than the name */
+  overflow: clip;
+  margin-top: 8px;
+  border-block: 1px solid var(--line);
 }
-/* Two rows of things don't need the height of three */
-.lesson-how .is-story .stage.is-two-rows {
-  height: 270px;
+@media (min-width: 380px) {
+  /* Here names need fewer lines */
+  .is-told .stage:not(.scene) {
+    height: 262px;
+  }
 }
-.lesson-how:has(.is-story) .steps-title {
+.is-told .stage.is-two-rows {
+  height: 220px;
+}
+.is-told .stage.is-one-row {
+  height: 150px;
+}
+.is-told .node .icon-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.is-told .node .icon-tile svg {
+  width: 21px;
+  height: 21px;
+}
+.is-told .node {
+  transform: translate(-50%, -18px);
+}
+.is-told .node b {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 16px;
+}
+.is-told .node span {
+  margin-top: 1px;
+  padding-block: 1px;
+  font-size: 13px;
+  line-height: 15px;
+}
+.lesson-summary {
+  margin: 10px var(--gap) 0;
+}
+.lesson-summary h3 {
+  margin: 0;
+  font-size: 1.1875rem;
+}
+.lesson-summary .text {
+  max-width: 620px;
+  margin-top: 2px;
+  font-size: 1.125rem;
+  line-height: 1.33;
+}
+.is-told .steps-title {
   order: 0;
+  margin-top: 12px;
   padding-top: 0;
   border: 0;
 }
-.lesson-how:has(.is-story) .steps {
-  padding-top: 14px;
-  border-top: 2px solid var(--line);
-}
-/* So that the page can scroll until the last step is done */
-.lesson-how:has(.is-scrolled) .steps {
-  min-height: calc(100lvh - var(--sentence-top) - 130px);
-}
+
+/* The text begins where all other text does, and the mark stands beside it, so nothing moves */
 .story {
-  margin-top: 8px;
-}
-.is-scrolled .story li {
-  min-height: var(--distance);
-  padding-bottom: 28px;
+  margin: 2px calc(var(--gap) - 12px) 14px;
 }
 .story .told {
+  position: relative;
   display: block;
   width: 100%;
+  max-width: 644px;
   min-height: 44px;
-  font-size: 21px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 1.125rem;
   font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: 0;
+  color: var(--ink);
   text-align: left;
-  text-wrap: pretty;
-  transition: color 0.25s;
-  scroll-margin-top: var(--sentence-top);
+  cursor: pointer;
+  /* The bar at the bottom can have two rows */
+  scroll-margin-bottom: 50px;
+  transition: background-color 0.25s;
+}
+.story .told::before {
+  content: '';
+  position: absolute;
+  inset: 6px auto 6px 2px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--mark);
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 .story .told[aria-current] {
-  font-size: 21px;
-  font-weight: 700;
+  background: var(--sheet);
+  font-size: 1.125rem;
+  font-weight: 500;
 }
-.is-scrolled .story .told {
-  position: sticky;
+.story .told[aria-current]::before {
+  opacity: 1;
 }
-.story .told {
-  top: var(--sentence-top);
+
+@media (max-height: 760px) and (max-width: 1099px) {
+  /* Also a phone that shows the page inside another app */
+  .is-told .lesson-place {
+    display: none;
+  }
+  .is-told .steps-title {
+    margin-top: 8px;
+  }
+  .is-told .lesson-summary {
+    margin-top: 6px;
+  }
+  .is-told .story {
+    margin-block: 0 6px;
+  }
+  .is-told .told {
+    padding-block: 2px;
+    line-height: 1.3;
+  }
+  .is-told .node .icon-tile {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  .is-told .node .icon-tile svg {
+    width: 17px;
+    height: 17px;
+  }
+  .is-told .node {
+    transform: translate(-50%, -14px);
+  }
+  .is-told .node b {
+    margin-top: 1px;
+  }
 }
-@media (max-height: 740px) and (max-width: 1099px) {
-  /* Three rows of things and a sentence under them, on a small phone */
-  .lesson-how .is-story .stage:not(.scene, .is-one-row, .is-two-rows) {
-    height: 348px;
+@media (max-height: 760px) and (min-width: 380px) and (max-width: 1099px) {
+  .is-told .stage:not(.scene) {
+    height: 226px;
   }
-  .lesson-how .is-story .icon-tile {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
+  .is-told .stage.is-two-rows {
+    height: 172px;
   }
-  .lesson-how .is-story .icon-tile svg {
-    width: 23px;
-    height: 23px;
-  }
-  .lesson-how .is-story .node {
-    transform: translate(-50%, -21px);
+  .is-told .stage.is-one-row {
+    height: 124px;
   }
 }
-@media (min-width: 1100px) {
-  /* The scene stands on the left, and the sentences pass on the right */
-  .lesson-how:has(.is-story) {
-    /* In the middle between the two bars */
-    --stage-top: max(var(--top-bar) + 12px, (100vh - 98px + var(--top-bar) - var(--stage-height, 0px)) / 2);
-    --sentence-top: calc(var(--stage-top) + 6px);
-    grid-template: auto auto 1fr / minmax(0, 1fr) 350px;
+
+/* A phone turned sideways: the drawing stays beside the text, because under it there would be no room */
+@media (min-width: 560px) and (max-width: 1099px) and (max-height: 620px) {
+  .lesson:has(.is-told) {
+    max-width: none;
   }
-  .lesson-how:has(.is-story) .steps-title {
-    align-self: end;
+  .is-told {
+    display: grid;
+    grid-template: auto auto auto 1fr / 44% minmax(0, 1fr);
+  }
+  .is-told > *,
+  .is-told .story {
+    grid-column: 2;
+  }
+  .is-told .stage,
+  .is-told .stage.scene {
+    position: sticky;
+    top: calc(var(--top-bar) + 12px);
+    grid-area: 1 / 1 / 5 / 2;
+    align-self: start;
+    width: 100%;
+    margin: 12px 0 0;
+  }
+  .is-told .stage:not(.scene) {
+    top: var(--top-bar);
+    height: min(262px, 100svh - var(--top-bar) - 80px);
     margin: 0;
   }
-  .lesson-how .is-story .stage,
-  .lesson-how .is-story .stage.scene {
-    top: var(--stage-top);
-    order: 0;
-    grid-area: 2 / 1 / 4 / 2;
-    align-self: start;
+}
+
+@media (min-width: 1100px) {
+  .is-told {
+    grid-template: auto auto auto 1fr / minmax(0, 1fr) 500px;
+    gap: 0 56px;
+    padding-block: 12px;
+  }
+  .is-told .lesson-title {
+    grid-area: 1 / 1;
+  }
+  .lesson-summary {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 8px 0 0;
+  }
+  .lesson-summary h3,
+  .is-told .steps-title {
+    font-size: 1.3125rem;
+  }
+  .is-told .steps-title {
+    grid-area: 3 / 2;
+    margin: 20px 0 0;
+  }
+  .story {
+    grid-area: 4 / 2;
+    margin: 2px 0 0 -12px;
+  }
+  .lesson-summary .text,
+  .story .told,
+  .story .told[aria-current] {
+    font-size: 1.1875rem;
+  }
+  .is-told .stage,
+  .is-told .stage.scene {
+    grid-area: 2 / 1 / 5 / 2;
+    align-self: center;
     justify-self: center;
   }
-  .lesson-how .is-scrolled .stage,
-  .lesson-how .is-scrolled .stage.scene {
-    position: sticky;
+  .is-told .stage.scene {
+    width: min(100%, (var(--page-height) - 340px) * 2.094);
+    min-width: 0;
+    margin: 20px 0 0;
   }
-  .lesson-how .is-story .stage:not(.scene) {
+  .is-told .stage:not(.scene) {
     width: 100%;
+    height: clamp(300px, var(--page-height) - 400px, 520px);
+    margin: 16px 0 0;
     border: 1px solid var(--line);
     border-radius: 16px;
   }
-  .lesson-how .is-story .stage:not(.scene).is-two-rows {
-    height: 420px;
+  .is-told .stage.is-one-row {
+    height: 240px;
   }
-  .lesson-how .is-story .story {
-    grid-area: 2 / 2;
-    margin-top: 18px;
+  .is-told :is(.scene-label, .van-name) {
+    padding: 3px 9px;
+    font-size: 1rem;
   }
-  .lesson-how:has(.is-story) .steps {
-    grid-area: 3 / 2;
-    margin: 0;
+  .is-told .scene-label span {
+    font-size: 0.9375rem;
   }
-  .story .told,
-  .story .told[aria-current] {
-    font-size: 24px;
-    line-height: 1.32;
+  .is-told .node .icon-tile {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .is-told .node .icon-tile svg {
+    width: 25px;
+    height: 25px;
+  }
+  .is-told .node {
+    transform: translate(-50%, -23px);
+  }
+  .is-told .node b {
+    font-size: 1rem;
+    line-height: 19px;
+  }
+  .is-told .node span {
+    font-size: 0.9375rem;
+    line-height: 17px;
   }
 }
-/* The buttons in the bars are always in sight. Without this, the focus on one would scroll the page to make room around
-   it (scroll-padding in base.css), and the story with it. */
-#app:has(.is-scrolled) :is(.action-bar, .screen-bar) :is(button, select) {
-  scroll-margin: calc(-12px - var(--top-bar)) 0 -110px;
+@media (min-width: 1100px) and (min-height: 900px) {
+  .lesson-summary .text,
+  .story .told,
+  .story .told[aria-current] {
+    font-size: 1.3125rem;
+  }
 }

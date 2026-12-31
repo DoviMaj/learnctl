@@ -308,39 +308,107 @@ test('nothing opens the next lesson, question or project by itself, also when th
   await page.context().close();
 });
 
-test('in a lesson, scrolling moves the animation forwards and backwards, and Step and Play take the page along', async () => {
+test('in a lesson, all text is there from the start and the animation plays beside it', async () => {
   for (const viewport of [
-    { width: 393, height: 852 },
+    { width: 393, height: 700 },
     { width: 1280, height: 800 },
   ]) {
     const { page, problems } = await openApp({ viewport });
-    await page.evaluate(() => window.inside.showLesson(0, 1));
-    await page.locator('.is-scrolled').waitFor();
-    const current = page.locator('.told[aria-current]');
-    const first = await current.textContent();
-    const placeOfVan = () =>
-      page.evaluate(() => {
-        const van = document.querySelector('[data-van="0"]');
-        return van ? getComputedStyle(van).transform : '';
-      });
-    const start = await placeOfVan();
-    await page.evaluate(() => scrollTo(0, 200));
-    await page.waitForFunction((earlier) => {
-      const van = document.querySelector('[data-van="0"]');
-      return van && getComputedStyle(van).transform !== earlier;
-    }, start);
-    await page.evaluate(() => scrollTo(0, 800));
-    await page.locator('.told[aria-current]', { hasNotText: first ?? '' }).waitFor();
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.locator('.told[aria-current]', { hasText: first ?? '' }).waitFor();
-    await page.getByRole('button', { name: 'Step on' }).click();
-    await page.waitForFunction(() => scrollY > 200);
-    await page.getByRole('button', { name: 'Play', exact: true }).click();
-    await page.mouse.move(200, 600);
-    await page.mouse.wheel(0, 40);
+    await page.evaluate(() => window.inside.showLesson(0, 0));
+    const sentences = page.locator('.told');
+    const last = sentences.last();
+    const lastBox = await last.boundingBox();
+    const barBox = await page.locator('.action-bar').boundingBox();
+    assert.ok(lastBox && barBox && lastBox.y + lastBox.height <= barBox.y, 'every sentence is on the first screen');
+    await page.getByRole('heading', { name: 'In short' }).waitFor();
+
+    const present = page.locator('.told[aria-current]');
+    const textAt = async (step: number) => (await sentences.nth(step).textContent()) ?? '';
+    await page.getByRole('button', { name: 'Pause' }).waitFor();
+    assert.equal(await present.textContent(), await textAt(0));
+    await page.locator('.told[aria-current]', { hasText: await textAt(1) }).waitFor({ timeout: 15_000 });
+    assert.deepEqual(await last.boundingBox(), lastBox, 'the text stays where it is');
+
+    await sentences.first().click();
+    await page.locator('.told[aria-current]', { hasText: await textAt(0) }).waitFor();
     await page.getByRole('button', { name: /^Play/ }).waitFor();
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    assert.equal(await present.textContent(), await textAt(0), 'scrolling changes nothing');
+    await page.getByRole('button', { name: 'Step on' }).click();
+    await page.locator('.told[aria-current]', { hasText: await textAt(1) }).waitFor();
+    await last.click();
+    await page.getByRole('button', { name: 'Play again' }).waitFor({ timeout: 15_000 });
     assert.deepEqual(problems, []);
     await page.context().close();
+  }
+});
+
+test('on a phone turned sideways, the drawing and the present sentence are both in sight at every step', async () => {
+  const viewport = { width: 852, height: 393 };
+  const { page } = await openApp({ viewport, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  for (const lesson of [0, 2, 402]) {
+    await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
+    const sentences = page.locator('.told');
+    const isPresent = async (step: number) => {
+      const caption = (await sentences.nth(step - 1).textContent()) ?? '';
+      await page.locator('.told[aria-current]', { hasText: caption }).waitFor();
+    };
+    await sentences.first().click();
+    const next = page.getByRole('button', { name: 'Step on' });
+    for (let step = 1; ; step++) {
+      await isPresent(step);
+      const [stage, sentence, top, bottom] = await Promise.all(
+        ['.stage', '.told[aria-current]', '.screen-bar', '.action-bar'].map((part) => page.locator(part).boundingBox()),
+      );
+      assert.ok(stage && sentence && top && bottom);
+      const highest = top.y + top.height - 1;
+      for (const part of [stage, sentence]) {
+        const isInSight: boolean = part.y >= highest && part.y + part.height <= bottom.y + 1;
+        assert.ok(isInSight, `lesson ${lesson}, step ${step}: ${JSON.stringify({ stage, sentence, highest, bottom })}`);
+      }
+      assert.ok(stage.x + stage.width <= sentence.x + 1, 'they stand beside each other');
+      if (await next.isDisabled()) break;
+      await next.click();
+    }
+  }
+});
+
+test('Step does not move the page while the present sentence is in sight', async () => {
+  const { page } = await openApp({ viewport: { width: 393, height: 852 }, reducedMotion: 'reduce' });
+  const path = await page.evaluate(() =>
+    window.inside.content.PATHS.findIndex(({ samples = [] }) => samples.length > 1),
+  );
+  await page.evaluate((chosen) => {
+    window.inside.session.choosePath(chosen);
+    window.inside.session.openSample(1);
+  }, path);
+  await page.getByRole('button', { name: 'Step on' }).click();
+  await page.getByRole('button', { name: 'Step back' }).click();
+  assert.equal(await page.evaluate(() => scrollY), 0);
+});
+
+test('with reduced motion the last step shows at once', async () => {
+  const { page } = await openApp({ reducedMotion: 'reduce' });
+  await page.evaluate(() => window.inside.showLesson(0, 0));
+  await page.getByRole('button', { name: 'Play again' }).waitFor();
+  const last = await page.locator('.told').last().textContent();
+  assert.equal(await page.locator('.told[aria-current]').textContent(), last);
+  await page.locator('.told').first().click();
+  await page.locator('.told[aria-current]', { hasNotText: last ?? '' }).waitFor();
+});
+
+test('only the first page of a lesson has the drawing, and the second one the example and the details', async () => {
+  const { page } = await openApp();
+  await page.evaluate(() => window.inside.showLesson(0, 0));
+  await page.locator('.stage').waitFor();
+  assert.deepEqual(await page.locator('h3').allTextContents(), ['In short', 'How it works']);
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('heading', { name: 'An everyday example' }).waitFor();
+  assert.deepEqual(await page.locator('h3').allTextContents(), ['An everyday example', 'In more detail']);
+  for (let screen = 1; screen < 4; screen++) {
+    await page.evaluate((place) => window.inside.showLesson(0, place), screen);
+    assert.equal(await page.locator('.stage').count(), 0, `page ${screen + 1}`);
   }
 });
 
@@ -370,23 +438,24 @@ test('an animation in a quiz plays, waits and steps', async () => {
   assert.deepEqual(problems, []);
 });
 
-test('the voice leads the animation, and skips the steps that the captions say', async () => {
+test('the voice reads what the animation tells, and leads it', async () => {
   const { page, problems } = await openApp();
-  const { lesson, steps, captions } = await page.evaluate(() => {
+  const { lesson, captions } = await page.evaluate(() => {
     const { LEVELS, animationByName } = window.inside.content;
-    const found = LEVELS.flatMap((level) => level.lessons).find((each) => each.stepsInAnimation?.length);
-    if (!found?.animation) throw new Error('No lesson has steps in its animation');
-    window.inside.showLesson(found.id, 1);
+    const found = LEVELS.flatMap((level) => level.lessons).find((each) => each.animation);
+    if (!found?.animation) throw new Error('No lesson has an animation');
+    window.inside.showLesson(found.id, 0);
     const { frames } = animationByName(found.animation);
-    return { lesson: found, steps: found.steps, captions: frames.map(({ caption }) => caption) };
+    return { lesson: found, captions: frames.map(({ caption }) => caption) };
   });
   await page.locator('.stage').waitFor();
   const spoken = await page.evaluate(() => [true, false].map((isNarrated) => window.inside.spokenLines(isNarrated)));
   const [withAnimation, alone] = spoken.map((lines) => lines.map(({ text }) => text));
-  const notInCaptions = steps.filter((_, index) => !lesson.stepsInAnimation?.includes(index));
-  assert.deepEqual(withAnimation, ['How it works', ...captions, ...notInCaptions]);
-  assert.deepEqual(alone, ['How it works', ...steps]);
+  const start = [lesson.name, 'In short', lesson.summary, 'How it works'];
+  assert.deepEqual(withAnimation, [...start, ...captions]);
+  assert.deepEqual(alone, start);
 
+  await page.locator('.told').first().click();
   await page.keyboard.press('l');
   const [{ frame: firstFrame }] = spoken[0].filter(({ frame }) => frame !== undefined);
   const firstLine = spoken[0].findIndex(({ frame }) => frame === firstFrame);
@@ -427,6 +496,8 @@ test('nothing in an animation covers something else on a small phone, at any ste
     await page.evaluate(() => window.inside.session.openStart());
     await page.evaluate((animation) => window.inside.showAnimation(animation), name);
     if ((await page.locator('.stage.model').count()) > 0) continue;
+    // Without motion it opens with the last step
+    await page.locator('.told').first().click();
     for (let step = 1; ; step++) {
       // The results of a step appear a moment after it
       await page.clock.runFor(200);
@@ -513,7 +584,7 @@ test('in a scene, no name covers another one or leaves a small phone, also while
   const lessons = await page.evaluate(() => window.inside.lessonsWithScene());
   assert.ok(lessons.length > 0);
   for (const lesson of lessons) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
+    await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
     await page.keyboard.press('Space');
     const sentences = page.locator('.told');
     for (let frame = 0; frame < (await sentences.count()); frame++) {
