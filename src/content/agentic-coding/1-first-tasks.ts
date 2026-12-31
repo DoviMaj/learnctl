@@ -151,8 +151,8 @@ export const level: Level = {
           setup: 'You work on a new branch. All project files were saved in Git before the agent started.',
           why: 'Git knows only the files that were saved in it.',
           deeper: [
-            'Changed and deleted files are easy. In the main folder of your project, `git restore .` brings back your last saved version. It also removes your own unsaved changes, so look at them first.',
-            'New files stay where they are. `git status` lists them, and you delete the ones you don’t want.',
+            'Changed and deleted files are easy. In the main folder of your project, `git restore --staged --worktree .` brings back your last saved version. It also removes your own unsaved changes, so look at them first.',
+            'New files are different. If one was already added with `git add`, this command deletes it. All the others stay: `git status` lists them, and you delete the ones you don’t want.',
             'For a database, you need a **backup**. Even better is a copy with made-up data, so that the agent never touches the real one.',
           ],
           animation: 'a-safe-place-to-start',
@@ -330,7 +330,8 @@ export const level: Level = {
       ],
       useWhen:
         'Three things in a plan should make you stop: something untrue about your project, a new package, and a file that has nothing to do with the task.',
-      avoidWhen: 'A small change needs no plan. If you can describe the whole change in one sentence, just ask for it.',
+      avoidWhen:
+        'A small change needs no plan. If a misunderstanding would be easy to see and quick to undo, just ask for the change.',
       cost: 'A plan can sound good and still be wrong. If you say yes without reading it, it only costs time.',
       whyItMatters:
         'You know things about your project that the agent can’t see. While it’s still planning, you can tell it with one sentence.',
@@ -373,8 +374,8 @@ export const level: Level = {
           setup: 'You’ve written a clear task with two examples.',
           why: 'First read, then plan, then correct, and only then write code.',
           deeper: [
-            'Many agents have a **plan mode**, in which they read but don’t change your files. If yours has none, one sentence does it: “Don’t change anything yet.”',
-            'A sentence can be ignored. So look at `git status` after the plan. It should show no new changes.',
+            'Many agents have a **plan mode** for this. The agent then normally can’t edit your files. But it may still run commands to look around, and a command can write files, too.',
+            'If yours has no such mode, write “Don’t change anything yet.” An agent can overlook that. So look at `git status` after every plan: it should show nothing new.',
             'Ask for steps that you can try out one by one. “Write a helper function” shows you nothing. “The search finds notes” does.',
           ],
         },
@@ -385,7 +386,7 @@ export const level: Level = {
           right: 'Correct a spelling mistake in one message',
           wrong: ['Save all the notes in a new file format', 'Let two people work on the same notes'],
           setup: 'All three are on your list for today.',
-          why: 'You can describe the whole change in one sentence, and see at once if it’s right.',
+          why: 'If the agent gets it wrong, you see it at once and undo it in seconds.',
           deeper: [
             'A plan costs time, too: the agent writes it, and you read it. For a tiny change, that’s more work than the change.',
             'A new format sounds small. But what happens to the notes that people have already saved? A plan brings up such questions early.',
@@ -418,8 +419,8 @@ export const level: Level = {
       opening: {
         question: 'An agent has failed at a problem several times in a long chat. Why can a new chat still solve it?',
         right: 'It doesn’t read the failed tries again',
-        wrong: ['It gets a better model', 'It remembers what went wrong'],
-        why: 'A new chat starts empty. It remembers nothing, so you tell it the one thing you learned.',
+        wrong: ['It gets a better model', 'It has read the whole old chat'],
+        why: 'The old conversation isn’t in the new chat. So tell it the one thing you learned.',
       },
       summary:
         'Save every small step that works. If two corrections don’t help, go back to the last good step and start a new chat.',
@@ -446,7 +447,7 @@ export const level: Level = {
         question: 'You write one more correction in the same chat. What does the agent read now?',
         right: 'The whole chat, with all three tries',
         wrong: ['Only your new correction', 'Only its last try'],
-        why: 'With each message, the model gets the chat so far again, with the failed tries in it.',
+        why: 'A model doesn’t remember your last message by itself. So it gets the whole chat each time, wrong tries included.',
       },
       questions: [
         {
@@ -459,10 +460,10 @@ export const level: Level = {
             'Let it go on for a while, because it’s nearly there',
           ],
           setup: 'The agent builds a search. Notes without a title still crash it.',
-          why: 'The old chat is full of failed tries, and the agent reads them again each time.',
+          why: 'In the old chat, every new message brings the wrong ideas along. In a new one, you decide what the agent starts with.',
           deeper: [
             'Take the clearer explanation with you. In the new chat, it’s the first thing the agent reads, and no failed try stands next to it.',
-            '“Two” is a rule of thumb. The makers of one well-known coding agent give the same number in their guide.',
+            '“Two” is only a rule of thumb. Ask yourself if the last try taught you something new. If it didn’t, stop there.',
             'Going back changes your **files**, and a new chat changes what the agent **reads**. You need both. Otherwise the new chat starts with the half fixes in your code.',
           ],
           animation: 'small-steps-and-starting-over',
@@ -488,10 +489,11 @@ export const level: Level = {
           right: ['The task with its examples', 'What you learned from the failed tries', 'What already works'],
           wrong: ['The whole text of the old chat', '“This is your last chance”'],
           setup: 'You went back to the last commit, because step 4 failed again and again.',
-          why: 'A new chat knows nothing about the old one. Give it what helps, and only that.',
+          why: 'The new chat can’t see the old conversation. Give it what helps, and only that.',
           deeper: [
             'What you learned can be one sentence: “Notes without a title crash the search, so test one of those first.”',
             'If you paste the whole old chat, all the failed tries are back.',
+            'Some agents keep notes between chats. So a new chat may already know a little, but don’t rely on it.',
             'Long chats have other problems, too. The lesson “Long chats and agents” in the LLM path shows what gets lost in them.',
           ],
         },

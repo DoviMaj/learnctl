@@ -15,7 +15,7 @@ export const projects: Record<number, Project> = {
       'Let the agent read the task and the project and write a plan with two or three steps, without changing anything yet.',
       'Check the plan. After each step, you must be able to run something new. Correct it, or write down why it’s right. Then put the plan in a file, too, and save both files in Git, so that a new chat can read them.',
       'Let it build only the first step. Run the program yourself, look at the changed files, and save the step in Git.',
-      'Now practice starting over. Let it build the next step, but don’t save it. Throw the change away with “git restore .” and delete new files. Then build the same step again in a new chat, and save it when it works.',
+      'Now practice starting over. Let it build the next step, but don’t save it. Throw the change away with “git restore --staged --worktree .”, and delete new files that are still there. Then build the same step again in a new chat, and save it when it works.',
       'If your plan has a third step, build it in the same way. At the end, add a new note and search for a word in it that you never told the agent.',
     ],
     doneWhen:

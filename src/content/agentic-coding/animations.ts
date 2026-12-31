@@ -204,7 +204,7 @@ export const animations: AnimationSet = {
         },
       },
       {
-        caption: 'Step 4 comes out wrong. You correct it twice, and it’s still wrong.',
+        caption: 'Then step 4 crashes. The agent changes the code two more times, but the crash is still there.',
         moves: [
           { from: 'you', to: 'agent', label: 'still wrong' },
           { from: 'agent', to: 'chat', label: 'more tries' },
@@ -216,7 +216,7 @@ export const animations: AnimationSet = {
         },
       },
       {
-        caption: 'If you go on in this chat, the agent reads all three failed tries again, each time.',
+        caption: 'Your next message takes this whole chat along. By now, three of its four parts are wrong tries.',
         moves: [{ from: 'chat', to: 'agent', label: 'all of it' }],
         states: {},
         rows: {
