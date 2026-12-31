@@ -8,3 +8,5 @@ node_modules
 test
 *.log
 voices/*/
+AGENTS.md
+CLAUDE.md
