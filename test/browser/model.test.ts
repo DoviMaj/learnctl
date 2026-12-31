@@ -7,7 +7,7 @@ import { optionsOf } from '../../src/quiz/guess.ts';
 import { animationOf, SAMPLES, spokenInSamples } from '../../tools/animation-preview/samples.ts';
 import { launchBrowser, openPage } from './setup.ts';
 
-const PORT = 6188;
+const PORT = 6288;
 const ADDRESS = `http://localhost:${PORT}/tools/animation-preview/`;
 const STILL_FRAME_MS = 200;
 

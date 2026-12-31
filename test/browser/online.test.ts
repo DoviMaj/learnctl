@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { launchBrowser, openPage } from './setup.ts';
 
-const PORT = 6188;
-const WORKOS_PORT = 6189;
+const PORT = 6288;
+const WORKOS_PORT = 6289;
 const ADDRESS = `http://localhost:${PORT}`;
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const workosCalls: string[] = [];
