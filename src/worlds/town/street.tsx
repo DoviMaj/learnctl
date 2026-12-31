@@ -1,5 +1,7 @@
 // What stands and moves between the buildings: vans, roads and trees. A van is a request on its way.
 import type { CSSProperties } from 'react';
+import { DrawnOnSide } from '../../diagram/shapes3d.tsx';
+import { SIGNS } from '../../diagram/signs.ts';
 import { toScreen, UNIT, type Point } from '../../drawing/projection.ts';
 import { Box, CircleOnSide, Disc, Face, Line, OnLeftSide, OnRightSide, OnTop } from '../../drawing/shapes.tsx';
 import type { Tone } from './buildings.tsx';
@@ -13,8 +15,16 @@ const HALF = WIDTH / 2;
 const LOAD = { start: -0.55, length: 0.75, height: 0.58 };
 const CAB = { start: 0.2, length: 0.35, height: 0.38 };
 
+interface VanProps {
+  heading: Heading;
+  /** Of its load. Without one it's white. */
+  tone?: Tone;
+  size: number;
+  /** It brings a question, so there's a question mark on it. */
+  isAsking?: boolean;
+}
 /** A small van, drawn around 0, 0. */
-export function Van({ heading, tone, size }: { heading: Heading; tone: Tone; size: number }) {
+export function Van({ heading, tone, size, isAsking }: VanProps) {
   const isForward = heading[0] === '+';
   const isAlongX = heading[1] === 'x';
   const startOf = ({ start, length }: typeof LOAD) => (isForward ? start : -start - length) * size;
@@ -40,10 +50,17 @@ export function Van({ heading, tone, size }: { heading: Heading; tone: Tone; siz
   const windscreen = { className: 'is-dark', z: 0.27 * size, width: 0.38 * size, height: 0.16 * size };
   const nose = (CAB.start + CAB.length) * size;
 
+  const mark = { path: SIGNS.question.path, z: 0.12 * size, size: 0.54 * size, thickness: 3.8 };
+  const markStart = startOf(LOAD) + (LOAD.length * size - mark.size) / 2;
+  const questionMark = isAlongX ? (
+    <DrawnOnSide {...mark} x={markStart} y={HALF * size} />
+  ) : (
+    <DrawnOnSide {...mark} x={HALF * size} y={markStart + mark.size} side="right" />
+  );
   const load = (
-    <g className={tone} key="load">
+    <g className={isAsking ? 'is-asking' : tone} key="load">
       {block(LOAD)}
-      {onSide('is-pale', startOf(LOAD) + 0.14 * size, 0.47, 0.32, 0.12)}
+      {isAsking ? questionMark : onSide('is-pale', startOf(LOAD) + 0.14 * size, 0.47, 0.32, 0.12)}
     </g>
   );
   const cab = (

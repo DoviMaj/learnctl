@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/base.css';
 import './styles/header.css';
 import './styles/drawing.css';
+import './styles/things.css';
 import './styles/diagram.css';
 import './styles/path-page.css';
 import './styles/screen.css';

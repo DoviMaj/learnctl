@@ -19,6 +19,12 @@ export function toScreen([x, y, z = 0]: Point) {
   return { left: rounded((x - y) * HALF_WIDTH * UNIT), top: rounded(((x + y) * HALF_HEIGHT - z) * UNIT) };
 }
 
+/** The point on the ground at a place of the picture, in units of the screen. */
+export function groundAt(left: number, top: number): Point {
+  const across = left / HALF_WIDTH;
+  return [top + across / 2, top - across / 2];
+}
+
 export function polygonPoints(corners: readonly Point[]) {
   return corners
     .map(toScreen)

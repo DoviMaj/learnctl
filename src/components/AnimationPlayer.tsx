@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import type { Animation, AnimationMove, AskingLesson } from '../content/types.ts';
+import type { Animation, AskingLesson } from '../content/types.ts';
 import { carry, clearCargo } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
@@ -16,6 +16,7 @@ import { ModelStage } from './model/ModelStage.tsx';
 import { PlayerIcon } from './PlayerIcon.tsx';
 import { clearRoads, drive, wayOf } from './scene/drive.ts';
 import { isGoneAfter, SceneStage } from './scene/SceneStage.tsx';
+import { scheduleDrives } from './scene/timing.ts';
 import { Sentences } from './Sentences.tsx';
 import { Stage } from './Stage.tsx';
 import { classes } from './style.ts';
@@ -23,8 +24,6 @@ import { Transcript } from './Transcript.tsx';
 import { WhatNextAnswer, WhatNextQuestion } from './WhatNext.tsx';
 
 const MOVE_MS = 1100;
-/** A road is longer than a line. Two vans in a row still arrive within three seconds. */
-const DRIVE_MS = 1400;
 const MIN_REST_MS = 2400;
 const REST_MS_PER_LETTER = 48;
 const STILL_FRAME_MS = 150;
@@ -50,8 +49,11 @@ function enter(frame: number, mode: 'playing' | 'stepped', stop: Stop | undefine
   return isAsked ? { frame: frame - 1, mode: 'asking', goesOnAs: mode } : { frame, mode };
 }
 
-const scheduleOf = (animation: Animation, frame: number) =>
-  scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
+function scheduleOf(animation: Animation, frame: number) {
+  const scene = sceneOf(animation);
+  const { moves } = animation.frames[frame];
+  return scene ? scheduleDrives(scene, moves) : scheduleMoves(moves, MOVE_MS);
+}
 
 const APPEAR = [
   { opacity: 0, transform: 'translateY(7px)' },
@@ -166,17 +168,18 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
     } else if (mode === 'playing' || mode === 'stepped' || mode === 'narrated') {
       const { moves, end } = scheduleOf(animation, frame);
       const isStill = hasReducedMotion();
-      const send = (move: AnimationMove, index: number) => {
+      const send = ({ move, moveMs }: ScheduledMove, index: number) => {
         const way = scene && wayOf(scene, move.from, move.to);
         if (animation.model) carry(element, animation, frame, index, MOVE_MS);
         else if (way) {
           const goesIn = isGoneAfter(animation.frames[frame].moves, index);
-          drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs: DRIVE_MS });
+          drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs: moveMs });
         } else timers.push(sendMove(element, animation, move));
       };
       if (!isStill)
-        moves.forEach(({ move, start, moveMs }, index) => {
-          later(() => send(move, index), start);
+        moves.forEach((scheduled, index) => {
+          const { start, moveMs } = scheduled;
+          later(() => send(scheduled, index), start);
           later(() => setLanding({ step, rows: rowsReachedBy(moves, start + moveMs) }), start + moveMs);
         });
       const arrive = () => {
@@ -257,7 +260,14 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           root={stage}
         />
       ) : scene ? (
-        <SceneStage animation={animation} scene={scene} frame={frame} isSettled={isSettled} root={stage} />
+        <SceneStage
+          animation={animation}
+          scene={scene}
+          frame={frame}
+          isSettled={isSettled}
+          landed={landing?.step === step ? landing.rows : NO_ROWS}
+          root={stage}
+        />
       ) : (
         <Stage animation={animation} frame={frame} isSettled={isSettled} root={stage} />
       )}

@@ -80,6 +80,8 @@ export const level: Level = {
       avoidWhen: 'Don’t spend five minutes on exact math. Round everything.',
       cost: 'It’s only a guess. Before you launch, you confirm it with a load test, which means sending fake traffic to see what the system can handle.',
       remember: 'Work out the requests per second before you choose any tools. One database can often handle 1,000.',
+      animation: 'rough-numbers',
+      stepsInAnimation: [1],
       questions: [
         {
           id: '0-7',
@@ -134,6 +136,8 @@ export const level: Level = {
       cost: 'SQL is harder to spread over many machines when it gets huge. With NoSQL, you must know early how you’ll read the data, because new kinds of searches are hard to add later.',
       remember:
         'Use SQL for connected data that needs strict rules and transactions. Use a document store for data you always read by ID.',
+      animation: 'sql-and-nosql',
+      stepsInAnimation: [0],
       questions: [
         {
           id: '12-2',

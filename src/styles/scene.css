@@ -74,6 +74,9 @@
 .van {
   opacity: 0;
 }
+.van:not(.is-there) {
+  pointer-events: none;
+}
 .van.is-there,
 .van-name.is-there {
   opacity: 1;

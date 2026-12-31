@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import type { CourseLevel } from '../content/index.ts';
 import type { Point, View } from '../drawing/projection.ts';
+import type { Moment } from './moment.ts';
 
 export interface LevelProgress {
   level: CourseLevel;
@@ -25,15 +26,21 @@ export interface Overview {
 /** The stage for an animation of a lesson. The names of nodes are those of the animation. */
 export interface Scene {
   view: View;
-  /** Everything that stands still and isn't a node. */
-  Ground: () => ReactNode;
+  /** Everything that isn't a node. */
+  Ground: (props: { moment: Moment }) => ReactNode;
   /** From the back to the front. */
   nodes: Record<string, SceneNode>;
   /** The way from one node to another, by "from>to". The way back is found by turning it round. */
   routes: Record<string, Point[]>;
+  /** How long a van takes for a route that isn't as long as the usual one. The way back takes as long. */
+  driveMs?: Record<string, number>;
+  /** The nodes that each frame is about, by its place. Without it: where the last move goes, or whatever changes. */
+  focus?: string[][];
+  /** What stands at the top of the lesson. Without it: the first frame, once it's done. */
+  still?: { frame: number; isSettled: boolean };
 }
 export interface SceneNode {
-  Drawing: () => ReactNode;
+  Drawing: (props: { moment: Moment }) => ReactNode;
   /** The point its name stands above. */
   label: Point;
   /** What it sends has the same colour. */
