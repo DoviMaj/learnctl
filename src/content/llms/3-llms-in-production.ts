@@ -166,6 +166,7 @@ export const level: Level = {
             'A prompt change touches **every** answer. It can fix one and quietly break five others.',
             'With 50 fixed questions, you see both numbers: how many got better and how many got worse.',
             'Keep prompts in Git, and run the eval in your build, like normal tests.',
+            'This tests single answers. The lesson “Did the job really get done?” shows how to test an agent that does a whole job.',
           ],
           animation: 'evals-testing-ai-features',
         },
@@ -249,6 +250,7 @@ export const level: Level = {
             'Agents can get stuck and try the same thing again and again. A **step limit** and a **cost limit** end that.',
             'For actions you can’t undo, such as sending, paying or deleting, a person confirms first.',
             'Save every step, too. When something goes wrong, you need to see what it saw and why it chose that.',
+            'The lesson “What the model really reads” shows what the agent gets at each of these steps.',
           ],
         },
         {

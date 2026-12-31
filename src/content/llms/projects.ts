@@ -97,4 +97,21 @@ export const projects: Record<number, Project> = {
     doneWhen:
       'You put a wrong plus or minus into the program so that one test fails. The agent makes all tests pass within ten rounds.',
   },
+  44: {
+    title: 'Who has the key?',
+    goal: 'You build a small agent that follows clues through messages and corrects one line in a list. Then you measure how often it gets it right.',
+    needs:
+      'A programming language you know, and a model that can use tools. A small open one on your own computer is free, but it may often be wrong. Some local programs start with a small context window, so make it larger. For a paid API, set a monthly limit first, and keep the key in an environment variable. Use only made-up names.',
+    hours: 4,
+    steps: [
+      'Write twelve short messages between five people. In one, Ana gives a key to Ben. In a later one, Ben passes it on to Eva without naming the key. Add a list of three keys that still says Ana, and a second file with the right list that the agent never gets.',
+      'Build two tools: search the messages for a word, and set who has a key. If a key or a person doesn’t exist, the error lists the ones that do.',
+      'Write the loop: send the text, run the tool, add the result, send it all again. Stop after ten rounds, and let the tool ask you for a yes before it changes the list. Save every step, and print the whole text once.',
+      'Write a command that runs the job five times, each with a fresh copy of the list. In these tests, your code says yes by itself. It compares each list with the right one and prints a score, such as “4 of 5”.',
+      'Read a run that failed, and mark its first wrong step. If all five are right, make it harder: let every error say only “Error 7”, and run the five again.',
+      'Change one thing, such as a tool name, a description, an error or a rule. Then run the five again and compare the scores.',
+    ],
+    doneWhen:
+      'One command does five fresh runs and prints how many ended with exactly the right list, even if it’s only 1 of 5. For one run, you can show the first wrong step, or the message that led to Eva.',
+  },
 };

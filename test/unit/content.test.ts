@@ -10,6 +10,7 @@ import {
   projectOfLevel,
 } from '../../src/content/index.ts';
 import { aboutBigQuiz, bigQuizLength, levelNumbers, pathSummary } from '../../src/content/course-text.ts';
+import { asSentence } from '../../src/content/plain-text.ts';
 import type { Question } from '../../src/content/types.ts';
 import { blanksOf, openQuestion } from '../../src/quiz/question.ts';
 import { sentencesOfApp } from '../../tools/sentences.ts';
@@ -104,6 +105,11 @@ test('every question can be answered', () => {
     return problem ? [`${question.id} ${problem}`] : [];
   });
   assert.deepEqual(problems, []);
+});
+
+test('a lesson name that is a question gets no full stop', () => {
+  assert.equal(asSentence('Tool use'), 'Tool use.');
+  assert.equal(asSentence('One agent or helpers?'), 'One agent or helpers?');
 });
 
 test('texts have no HTML and no marks left open', () => {

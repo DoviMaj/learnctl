@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 import { lessonOfQuestion } from '../content/index.ts';
+import { asSentence } from '../content/plain-text.ts';
 import type { Question } from '../content/types.ts';
 import { animate } from '../motion/motion.ts';
 import { TYPE_NAMES, blanksOf, canCheck, headingOf, textAroundBlanks, type OpenQuestion } from '../quiz/question.ts';
@@ -265,7 +266,7 @@ export function QuestionForm({ quiz, open }: { quiz: Quiz; open: OpenQuestion })
       onMain={checkAnswer}
     >
       <p className="kicker" ref={speaks(lesson, again, typeName)}>
-        {lesson}. {again && `${again}. `}
+        {asSentence(lesson)} {again && `${again}. `}
         {typeName}
       </p>
       <h2 ref={speaks(heading)}>{heading}</h2>

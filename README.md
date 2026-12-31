@@ -8,10 +8,10 @@
 
 ## What's in it
 
-- **100 short lessons** on system design, cybersecurity and LLMs. Each one has a plain summary, an everyday example, how
+- **105 short lessons** on system design, cybersecurity and LLMs. Each one has a plain summary, an everyday example, how
   it works, what it costs, and when to use it.
-- **362 questions** with an explanation for every answer. The ones you miss come back until you know them.
-- **20 projects to build**, one for each level, with steps and a way to know that it works. Only if you like.
+- **382 questions** with an explanation for every answer. The ones you miss come back until you know them.
+- **21 projects to build**, one for each level, with steps and a way to know that it works. Only if you like.
 - **Animations** that show a request move through a real system, one step at a time.
 - **Natural voices** that read lessons aloud, in step with the animation, and go on to the next screen by themselves.
 - **A key for everything.** Press `?` to see them all.

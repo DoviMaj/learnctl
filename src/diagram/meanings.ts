@@ -4,6 +4,22 @@
 import type { PieceName } from './pieces.tsx';
 
 const RULES: [piece: PieceName, matches: RegExp][] = [
+  // Building agents
+  ['papers', /^(rules \+ tools|same start$|helper reads)/i],
+  ['wrench', /^tool call$|^unclear tool$/i],
+  ['repeat', /^(same call again|3 runs|again, 40 times)$/i],
+  ['pencil', /^“write 2027/i],
+  ['check', /^right call$/i],
+  ['bars', /^2 of 3$/i],
+  ['cross', /^failed run$/i],
+  ['warning', /^(“error 7”|first wrong step)$/i],
+  ['turn', /^test again$/i],
+  ['safe', /^sandbox/i],
+  ['code', /^program$/i],
+  ['list', /^(2 results|task \+ limits)$/i],
+  ['page', /^short report$/i],
+  ['chip', /^(ai agent|main agent)$/i],
+
   // Attacks, and what stops them
   ['bug', /^(attacker|bad site|threats$|tries to leak)/i],
   ['warning', /^(biggest risk|still failing|check crashes|now 6|failures$|1,000 may fail)/i],

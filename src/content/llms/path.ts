@@ -6,6 +6,8 @@ import { level as everydayLlmChoices } from './4-everyday-llm-choices.ts';
 import { level as advancedLlmSystems } from './5-advanced-llm-systems.ts';
 import { animations as underTheHoodAnimations } from './6-animations.ts';
 import { level as underTheHood } from './6-under-the-hood.ts';
+import { animations as buildingAgentsAnimations } from './7-animations.ts';
+import { level as buildingAgents } from './7-building-agents.ts';
 import { animations } from './animations.ts';
 import { projects } from './projects.ts';
 
@@ -23,10 +25,10 @@ export const path: Path = {
     {
       name: 'Hard',
       summary: 'What changes when real people use it.',
-      levels: [llmsInProduction, advancedLlmSystems, underTheHood],
+      levels: [llmsInProduction, advancedLlmSystems, underTheHood, buildingAgents],
     },
   ],
   finalQuiz: { id: 4, name: 'LLM' },
   projects,
-  animations: { ...animations, ...underTheHoodAnimations },
+  animations: { ...animations, ...underTheHoodAnimations, ...buildingAgentsAnimations },
 };
