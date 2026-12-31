@@ -28,8 +28,38 @@
       "https://arxiv.org/abs/2605.18583",
       "https://arxiv.org/abs/2604.12147",
       "https://arxiv.org/html/2512.14012"
+    ],
+    "41": [
+      "https://code.claude.com/docs/en/best-practices.md",
+      "https://learn.chatgpt.com/guides/best-practices.md",
+      "https://www.cs.cmu.edu/~113/bestPractices.html",
+      "https://missing.csail.mit.edu/2026/agentic-coding/",
+      "https://addyosmani.com/blog/agentic-engineering/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/agentic-manual-testing/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/anti-patterns/",
+      "https://stryker-mutator.io/docs/",
+      "https://stryker-mutator.io/docs/mutation-testing-elements/equivalent-mutants/",
+      "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+      "https://stryker-mutator.io/docs/stryker-js/incremental/",
+      "https://mutmut.readthedocs.io/en/latest/",
+      "https://arxiv.org/html/2506.02954v6",
+      "https://google.github.io/eng-practices/review/reviewer/navigate.html",
+      "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+      "https://git-scm.com/docs/git-diff",
+      "https://arxiv.org/abs/2406.10279",
+      "https://arxiv.org/abs/2605.17062",
+      "https://docs.npmjs.com/threats-and-mitigations/",
+      "https://docs.npmjs.com/cli/v12/using-npm/config/",
+      "https://arxiv.org/abs/2510.20270",
+      "https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report"
     ]
   },
   "notCheckedYet": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
-  "fixedTerms": [{ "words": "git restore --staged --worktree", "reason": "A command. It works only in these words." }]
+  "fixedTerms": [
+    {
+      "words": "git restore --staged --worktree",
+      "reason": "A command. It works only in these words."
+    }
+  ]
 }

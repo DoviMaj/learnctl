@@ -156,7 +156,7 @@ test('the texts about a quiz follow the number of lessons', () => {
   const unfinished = PATHS.findIndex(({ name }) => name === 'Agentic coding');
   assert.match(
     pathSummary(unfinished),
-    /One level so far, with five lessons and a quiz\. More levels are on the way\.$/,
+    /Two levels so far, with five lessons and a quiz each\. More levels are on the way\.$/,
   );
   for (const path of PATHS.keys()) assert.match(pathSummary(path), /^[A-Z].*\.$/);
 });

@@ -244,4 +244,244 @@ export const animations: AnimationSet = {
       },
     ],
   },
+  'proof-that-can-fail': {
+    nodes: {
+      you: { label: 'User', x: 20, y: 86 },
+      agent: { label: 'AI agent', x: 80, y: 86 },
+    },
+    rows: {
+      old: { label: 'On the old code', y: 16, cells: [''], cellWidth: 48 },
+      fixed: { label: 'On the new code', y: 47, cells: [''], cellWidth: 48 },
+    },
+    frames: [
+      {
+        caption: 'The agent says that the total is right again. So far, these are only words.',
+        moves: [{ from: 'agent', to: 'you', label: 'done' }],
+        states: { agent: { text: 'says “done”' } },
+      },
+      {
+        caption: 'You ask for a test. The agent writes one, and it’s green on the new code.',
+        moves: [
+          { from: 'you', to: 'agent', label: 'show me' },
+          { from: 'agent', to: 'fixed', label: 'first test' },
+        ],
+        states: { agent: { text: '' } },
+        rows: { fixed: { cells: { 0: 'first test: green' }, tones: { 0: 'good' } } },
+      },
+      {
+        caption: 'But it’s green on the old code, too. It can’t see this bug, so it proves nothing.',
+        moves: [{ from: 'you', to: 'old', label: 'first test' }],
+        states: { you: { text: 'no proof', tone: 'bad' } },
+        rows: { old: { cells: { 0: 'first test: green' }, tones: { 0: 'marked' } } },
+      },
+      {
+        caption: 'A better test adds three notes and expects a total of 3. On the old code, it’s red.',
+        moves: [{ from: 'agent', to: 'old', label: 'better test' }],
+        states: { you: { text: '' } },
+        rows: {
+          old: { cells: { 0: 'better test: red' }, tones: { 0: 'bad' } },
+          fixed: { cells: { 0: '' } },
+        },
+      },
+      {
+        caption: 'On the new code, the same test is green. It can fail, and now it passes. That’s proof.',
+        moves: [{ from: 'agent', to: 'fixed', label: 'better test' }],
+        states: { you: { text: 'proof', tone: 'good' } },
+        rows: {
+          old: { tones: { 0: 'bad' } },
+          fixed: { cells: { 0: 'better test: green' }, tones: { 0: 'good' } },
+        },
+      },
+    ],
+  },
+  'break-it-on-purpose': {
+    nodes: {
+      you: { label: 'User', x: 20, y: 86 },
+      tool: { label: 'Mutation tool', x: 80, y: 86 },
+    },
+    rows: {
+      code: { label: 'The code: when is there a discount?', y: 16, cells: ['at least 10 items'], cellWidth: 52 },
+      tests: { label: 'The tests, by number of items', y: 47, cells: ['5', '20', ''], cellWidth: 20 },
+    },
+    frames: [
+      {
+        caption: 'From 10 items on, there’s a discount. Two tests check 5 and 20 items, and both are green.',
+        moves: [{ from: 'code', to: 'tests', label: 'run' }],
+        states: {},
+        rows: { tests: { tones: { 0: 'good', 1: 'good' } } },
+      },
+      {
+        caption: 'You put in a small mistake: now it takes more than 10 items. For exactly 10, that’s wrong.',
+        moves: [{ from: 'you', to: 'code', label: 'mistake' }],
+        states: {},
+        rows: { code: { cells: { 0: 'more than 10 items' }, tones: { 0: 'bad' } } },
+      },
+      {
+        caption: 'The tests run again, and both stay green. Nobody would notice this mistake.',
+        moves: [{ from: 'code', to: 'tests', label: 'run' }],
+        states: { you: { text: 'not noticed', tone: 'bad' } },
+        rows: { code: { tones: { 0: 'bad' } }, tests: { tones: { 0: 'good', 1: 'good' } } },
+      },
+      {
+        caption: 'You add a test with exactly 10 items. It turns red, so now the mistake is noticed.',
+        moves: [{ from: 'you', to: 'tests[2]', label: 'new test' }],
+        states: { you: { text: 'noticed', tone: 'good' } },
+        rows: {
+          code: { tones: { 0: 'bad' } },
+          tests: { cells: { 2: '10' }, tones: { 0: 'good', 1: 'good', 2: 'bad' } },
+        },
+      },
+      {
+        caption: 'You take the mistake out, and all three are green. A tool can do the same with many lines.',
+        moves: [
+          { from: 'you', to: 'code', label: 'repair' },
+          { from: 'tool', to: 'code', label: 'next mistake' },
+        ],
+        states: { you: { text: '' }, tool: { text: 'goes on' } },
+        rows: {
+          code: { cells: { 0: 'at least 10 items' }, tones: { 0: 'good' } },
+          tests: { tones: { 0: 'good', 1: 'good', 2: 'good' } },
+        },
+      },
+    ],
+  },
+  'read-until-you-can-explain-it': {
+    nodes: {
+      you: { label: 'User', x: 20, y: 78 },
+      agent: { label: 'AI agent', x: 80, y: 78 },
+    },
+    rows: {
+      files: { label: 'Changed files', y: 26, cells: ['', '', '', '', ''], cellWidth: 18 },
+    },
+    frames: [
+      {
+        caption: 'You asked for a search. The agent has changed five files.',
+        moves: [{ from: 'agent', to: 'files', label: '5 files' }],
+        states: { agent: { text: 'done' } },
+        rows: { files: { cells: { 0: 'search', 1: 'list', 2: 'menu', 3: 'tests', 4: 'login' } } },
+      },
+      {
+        caption: 'Four of them fit the task. But what does the login have to do with a search?',
+        moves: [{ from: 'files[4]', to: 'you', label: 'surprise' }],
+        states: { you: { text: 'didn’t expect it' } },
+        rows: { files: { tones: { 0: 'good', 1: 'good', 2: 'good', 3: 'good', 4: 'bad' } } },
+      },
+      {
+        caption: 'So you start with the login, and ask why it has changed.',
+        moves: [{ from: 'you', to: 'agent', label: 'why?' }],
+        states: { agent: { text: 'just tidied up' } },
+        rows: { files: { tones: { 4: 'bad' } } },
+      },
+      {
+        caption: 'That wasn’t part of the task, so the login goes back to how it was.',
+        moves: [{ from: 'agent', to: 'files[4]', label: 'undo' }],
+        states: { agent: { text: '' }, you: { text: '' } },
+        rows: { files: { cells: { 4: '' } } },
+      },
+      {
+        caption: 'Now you read the other four. When you can explain each one, you accept the change.',
+        moves: [{ from: 'files', to: 'you', label: 'read' }],
+        states: { you: { text: 'can explain it', tone: 'good' } },
+        rows: { files: { tones: { 0: 'good', 1: 'good', 2: 'good', 3: 'good' } } },
+      },
+    ],
+  },
+  'code-that-doesnt-exist': {
+    nodes: {
+      agent: { label: 'AI agent', x: 16, y: 18 },
+      attacker: { label: 'Attacker', x: 84, y: 18 },
+      store: { label: 'Package store', x: 50, y: 50 },
+      docs: { label: 'Official docs', x: 16, y: 84 },
+      computer: { label: 'Your computer', x: 84, y: 84 },
+    },
+    frames: [
+      {
+        caption: 'The agent needs a package for dates. It writes a name that sounds right, but it made the name up.',
+        moves: [{ from: 'agent', to: 'store', label: 'invented name' }],
+        states: { store: { text: 'not found' } },
+      },
+      {
+        caption: 'If nobody has this name, the installation stops with an error. No harm is done.',
+        moves: [{ from: 'store', to: 'computer', label: 'package', isLost: true }],
+        states: { computer: { text: 'an error' } },
+      },
+      {
+        caption: 'But an attacker can take the name and put harmful code behind it.',
+        moves: [{ from: 'attacker', to: 'store', label: 'harmful code' }],
+        states: { store: { text: 'found', tone: 'bad' }, computer: { text: '' } },
+      },
+      {
+        caption: 'Now the installation works. Everything looks fine, and the harmful code is on your computer.',
+        moves: [{ from: 'store', to: 'computer', label: 'harmful code' }],
+        states: { computer: { text: 'in danger', tone: 'bad' } },
+      },
+      {
+        caption: 'So look it up first. The official docs show the right package, or that you don’t need one.',
+        moves: [{ from: 'docs', to: 'computer', label: 'the right one' }],
+        states: { docs: { text: 'look here first', tone: 'good' }, computer: { text: 'fine', tone: 'good' } },
+      },
+    ],
+  },
+  'bugs-that-look-right': {
+    nodes: {
+      you: { label: 'User', x: 20, y: 86 },
+      app: { label: 'Notes program', x: 80, y: 86 },
+    },
+    rows: {
+      cases: { label: 'What you try', y: 16, cells: ['', '', '', ''], cellWidth: 23 },
+      results: { label: 'What you get', y: 47, cells: ['', '', '', ''], cellWidth: 23 },
+    },
+    frames: [
+      {
+        caption: 'You save three notes, and the program says “Saved”. The normal case works.',
+        moves: [
+          { from: 'you', to: 'cases[0]', label: '3 notes' },
+          { from: 'app', to: 'results[0]', label: 'saved' },
+        ],
+        states: {},
+        rows: {
+          cases: { cells: { 0: '3 notes' } },
+          results: { cells: { 0: 'Saved' }, tones: { 0: 'good' } },
+        },
+      },
+      {
+        caption: 'Then you try it without any notes, and the program crashes.',
+        moves: [
+          { from: 'you', to: 'cases[1]', label: 'no notes' },
+          { from: 'app', to: 'results[1]', label: 'crash' },
+        ],
+        states: {},
+        rows: { cases: { cells: { 1: 'nothing' } }, results: { cells: { 1: 'crash' }, tones: { 1: 'bad' } } },
+      },
+      {
+        caption: 'You click the button twice. Now every note is there two times.',
+        moves: [
+          { from: 'you', to: 'cases[2]', label: '2 clicks' },
+          { from: 'app', to: 'results[2]', label: '6 notes' },
+        ],
+        states: {},
+        rows: { cases: { cells: { 2: '2 clicks' } }, results: { cells: { 2: '6 notes' }, tones: { 2: 'bad' } } },
+      },
+      {
+        caption: 'The disk is full. The program still says “Saved”, but there’s nothing in the file.',
+        moves: [
+          { from: 'you', to: 'cases[3]', label: 'full disk' },
+          { from: 'app', to: 'results[3]', label: 'saved' },
+        ],
+        states: { app: { text: 'hides an error', tone: 'bad' } },
+        rows: { cases: { cells: { 3: 'full disk' } }, results: { cells: { 3: 'Saved' }, tones: { 3: 'bad' } } },
+      },
+      {
+        caption: 'The last bug is the worst, because nobody sees it. Each case gets a test, and then a fix.',
+        moves: [{ from: 'you', to: 'app', label: '3 tests' }],
+        states: { app: { text: 'fixed', tone: 'good' } },
+        rows: {
+          results: {
+            cells: { 1: 'empty list', 2: '3 notes', 3: 'an error' },
+            tones: { 0: 'good', 1: 'good', 2: 'good', 3: 'good' },
+          },
+        },
+      },
+    ],
+  },
 };
