@@ -58,11 +58,20 @@ test('text follows the text size of the browser, and nothing sticks out', async 
       .locator(selector)
       .first()
       .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  assert.equal(await sizeOf('.lesson-text p'), 18);
+  assert.equal(await sizeOf('.lesson-summary .text'), 18);
   const devtools = await page.context().newCDPSession(page);
   await devtools.send('Page.setFontSizes', { fontSizes: { standard: 24 } });
-  assert.equal(await sizeOf('.lesson-text p'), 27);
+  assert.equal(await sizeOf('.lesson-summary .text'), 27);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+
+  await page.evaluate(() => {
+    const { content, session } = window.inside;
+    session.choosePath(content.PATHS.findIndex(({ samples }) => samples));
+    session.openSample(0);
+  });
+  const large = await sizeOf('.sentences button');
+  await devtools.send('Page.setFontSizes', { fontSizes: { standard: 16 } });
+  assert.equal(large / (await sizeOf('.sentences button')), 1.5);
 });
 
 test('the results show the right answer to every kind of question', async () => {
