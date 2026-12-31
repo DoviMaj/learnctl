@@ -97,6 +97,8 @@ async function visitLessons(page: Page, visit: Visit) {
   const next = page.getByRole('button', { name: 'Next step' });
   for (const lesson of await page.evaluate(() => window.inside.lessonsWithScene())) {
     await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
+    // Without motion it opens with the last step
+    await page.locator('.told').first().click();
     for (let step = 2; await next.isEnabled(); step++) {
       await next.click();
       await visit(`scene of lesson ${lesson}, step ${step}`);

@@ -1,6 +1,5 @@
-// The animation of a lesson, told in steps. The scene stays in sight while the page scrolls, and scrolling moves it
-// forwards and backwards: each sentence has a stretch of the page. Play, Step and the voice move the same story, and the
-// page goes along. A new animation gets all of this from its steps and sentences alone.
+// The animation of a lesson, told in steps. All its sentences stand beside it from the start. It plays by itself once and
+// marks the sentence of each step. Play, Step and the voice move the same story, and pressing a sentence shows its step.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Animation } from '../../content/types.ts';
@@ -15,10 +14,8 @@ import { scheduleOf } from '../AnimationPlayer.tsx';
 import { PlayerControls } from '../PlayerControls.tsx';
 import { SceneStage } from '../scene/SceneStage.tsx';
 import { Stage } from '../Stage.tsx';
-import { classes } from '../style.ts';
-import { StoryCue } from './StoryCue.tsx';
 import { StorySentences } from './StorySentences.tsx';
-import { useStoryPage } from './useStoryPage.ts';
+import { useSizeOf } from '../useSizeOf.ts';
 import { unwind, windStep } from './wind.ts';
 
 /** Models have a player of their own. */
@@ -27,10 +24,9 @@ export const isStory = (animation: Animation) => !animation.model;
 const FIRST_TICK_MS = 16;
 /** While nobody sees the page, only the voice goes on. */
 const HIDDEN_TICK_MS = 250;
-const SCROLLING_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
-/** Nobody scrolls with these. */
-const BARS = '.action-bar, .screen-bar';
-/** Closer than this, nobody has scrolled since the voice was paused. */
+/** The page has come in and the eyes have found the drawing. */
+const BEFORE_PLAYING_MS = 700;
+/** Closer than this, nobody has moved the story since the voice was paused. */
 const SAME_PLACE = 0.03;
 
 /** Calls tick for every picture of the screen until it returns false. Returns what starts it again. */
@@ -74,31 +70,6 @@ function useTicking(tick: (elapsedMs: number) => boolean) {
   return useCallback(() => wake.current(), []);
 }
 
-/** Tells who scrolls by hand, before the page has moved. */
-function useTouch(onTouch: () => void, onScroll: () => void) {
-  useEffect(() => {
-    const listening = new AbortController();
-    const options = { passive: true, signal: listening.signal };
-    addEventListener('wheel', onTouch, options);
-    addEventListener(
-      'touchstart',
-      ({ target }) => {
-        if (!(target instanceof Element && target.closest(BARS))) onTouch();
-      },
-      options,
-    );
-    addEventListener(
-      'keydown',
-      ({ key }) => {
-        if (SCROLLING_KEYS.has(key)) onTouch();
-      },
-      options,
-    );
-    addEventListener('scroll', onScroll, options);
-    return () => listening.abort();
-  }, [onTouch, onScroll]);
-}
-
 function narrationFor({ frames }: Animation, story: Story, wake: () => void): Narration {
   const change = (work: () => void) => () => {
     work();
@@ -114,10 +85,7 @@ function narrationFor({ frames }: Animation, story: Story, wake: () => void): Na
     },
     finish: change(() => story.release()),
     release: change(() => story.release()),
-    frameToStart: () => {
-      if (story.place === 0) return undefined;
-      return story.isOver ? frames.length : story.step;
-    },
+    frameToStart: () => (story.place === 0 || story.isOver ? undefined : story.step),
   };
 }
 
@@ -128,7 +96,6 @@ interface View {
   landed: number;
   lead: Lead;
   isOver: boolean;
-  announced?: number;
 }
 const isSameView = (first: View, second: View) =>
   (Object.keys(second) as (keyof View)[]).every((name) => first[name] === second[name]);
@@ -141,23 +108,29 @@ const isReading = () => useReader.getState().isReading;
 export function StoryPlayer({ animation }: { animation: Animation }) {
   const { frames } = animation;
   const stage = useRef<HTMLDivElement>(null);
-  const sentences = useRef<HTMLOListElement>(null);
+  const size = useSizeOf(stage);
   const [isStill] = useState(hasReducedMotion);
   const paces = useMemo(
     () => frames.map(({ caption }, frame) => paceOf(caption.length, scheduleOf(animation, frame).end)),
     [animation, frames],
   );
-  const { page, room, size, passSentences } = useStoryPage(stage, sentences, paces);
-  const story = useMemo(() => new Story(paces, page, isStill), [paces, page, isStill]);
-  const [view, setView] = useState<View>({ frame: 0, isArrived: isStill, landed: 0, lead: 'hand', isOver: false });
+  const story = useMemo(() => new Story(paces, isStill), [paces, isStill]);
+  const [view, setView] = useState<View>(() => ({
+    frame: story.step,
+    isArrived: isStill,
+    landed: 0,
+    lead: 'nobody',
+    isOver: story.isOver,
+  }));
   const windTo = useRef<(ms: number) => void>(() => {});
   const { frame, isArrived, lead } = view;
+  const [requests, setRequests] = useState(0);
+  const countRequest = () => setRequests((count) => count + 1);
 
   const tick = useCallback(
     (elapsedMs: number) => {
       const goesOn = story.tick(elapsedMs);
       const clock = clockAt(paces, story.place);
-      const isAnnounced = story.lead === 'play' || story.lead === 'step';
       // At once: what moves has to belong to the step that stands on the page
       flushSync(() =>
         setView((shown) => {
@@ -167,23 +140,23 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
             landed: landedAt(animation, clock.step, clock.ms),
             lead: story.lead,
             isOver: story.isOver,
-            announced: isAnnounced ? clock.step : shown.announced,
           };
           return isSameView(shown, next) ? shown : next;
         }),
       );
       windTo.current(clock.ms);
-      passSentences(story.place);
       return goesOn;
     },
-    [animation, story, paces, isStill, passSentences],
+    [animation, story, paces, isStill],
   );
   const wake = useTicking(tick);
-  const touch = useCallback(() => {
-    story.touch();
+
+  useEffect(() => {
+    if (isStill || isReading()) return;
+    story.play(BEFORE_PLAYING_MS);
     wake();
-  }, [story, wake]);
-  useTouch(touch, wake);
+    return () => story.pause();
+  }, [story, isStill, wake]);
 
   useLayoutEffect(() => {
     const element = stage.current;
@@ -197,44 +170,30 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
       unwind(element);
     };
   }, [animation, frame, isStill, paces, size, story]);
-  // Also before anything has moved, and after every render, because then the text may have another size
-  useLayoutEffect(() => passSentences(story.place));
-
-  // A phone that was turned, or another window size
-  const widthBefore = useRef(0);
-  useEffect(() => {
-    if (widthBefore.current > 0 && widthBefore.current !== size.width) {
-      story.keepPlace();
-      wake();
-    }
-    widthBefore.current = size.width;
-  }, [size, story, wake]);
 
   const narration = useMemo(() => narrationFor(animation, story, wake), [animation, story, wake]);
   const pausedAt = useRef<number | null>(null);
   const show = (step: number) => {
+    countRequest();
     story.show(step);
     if (isReading()) readFrame(narration, step);
     wake();
   };
   const goBack = () => {
+    countRequest();
     if (isReading()) show(Math.max(0, story.step - 1));
     else story.back();
     wake();
   };
   const goOn = () => {
+    countRequest();
     if (isReading()) show(Math.min(frames.length - 1, story.step + 1));
     else story.next();
     wake();
   };
-  const reach = (step: number) => {
-    if (isReading()) return;
-    story.reach(step);
-    tick(0);
-    wake();
-  };
   const isRunning = lead === 'play' || lead === 'voice';
   const togglePlay = () => {
+    countRequest();
     if (isRunning) {
       if (lead === 'voice') pauseReading();
       story.pause();
@@ -252,12 +211,7 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
   const scene = sceneOf(animation);
   const stageProps = { animation, frame, isSettled: isArrived, root: stage };
   return (
-    <div
-      className={classes('animation is-story', room !== 'none' && 'is-scrolled', room === 'tight' && 'is-tight')}
-      role="group"
-      aria-label="Step-by-step animation"
-      ref={narrates(narration)}
-    >
+    <div className="animation is-story" role="group" aria-label="Step-by-step animation" ref={narrates(narration)}>
       {scene ? (
         <SceneStage {...stageProps} scene={scene} landed={goalsReached(frames[frame].moves, view.landed)} />
       ) : (
@@ -265,14 +219,11 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
       )}
       <StorySentences
         animation={animation}
-        paces={paces}
         frame={frame}
-        announced={view.announced}
-        root={sentences}
+        requests={requests}
+        isVoice={lead === 'voice'}
         onShow={show}
-        onReach={reach}
       />
-      {room !== 'none' && <StoryCue isRunning={isRunning} isOver={view.isOver} onGoOn={goOn} />}
       <PlayerControls
         frame={frame}
         count={frames.length}

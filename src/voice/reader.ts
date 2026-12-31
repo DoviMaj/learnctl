@@ -135,13 +135,11 @@ export function readFrame(narration: Narration, index: number) {
 
 /** Someone turns the voice on in the middle of an animation: it goes on from there. */
 function lineToStart() {
-  const { lines } = chooseVoiceFor(true) ?? { lines: [] };
   const start = narrationsOnScreen()[0]?.frameToStart?.();
   if (start === undefined) return 0;
-  const lastNarrated = lines.findLastIndex(({ frame }) => frame);
-  const line = lines.findIndex((each) => each.frame?.index === start);
-  if (line >= 0) return line;
-  return Math.max(0, Math.min(lines.length - 1, lastNarrated + 1));
+  const { lines } = chooseVoiceFor(true) ?? { lines: [] };
+  const line = lines.findIndex(({ frame }) => frame?.index === start);
+  return Math.max(0, line);
 }
 
 export const canListen = () => useVoices.getState().recordings !== null || hasDeviceVoice;

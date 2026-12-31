@@ -151,7 +151,10 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
   const isLedByVoice = isWithVoice || step.isVoiceWaiting;
   const isRunning = mode === 'playing' || mode === 'arriving' || isWithVoice;
   const isAtEnd = frame === lastFrame;
+  const [requests, setRequests] = useState(0);
+  const countRequest = () => setRequests((count) => count + 1);
   const togglePlay = () => {
+    countRequest();
     if (isRunning) {
       if (isWithVoice) pauseReading();
       setStep({ frame, mode: 'paused', isVoiceWaiting: isWithVoice });
@@ -162,6 +165,7 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
     }
   };
   const moveTo = (next: number) => {
+    countRequest();
     if (isLedByVoice) readFrame(narration, next);
     else setStep({ frame: next, mode: 'stepped' });
   };
@@ -201,7 +205,13 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
         <i ref={timeline} style={lineLength === undefined ? undefined : { transform: `scaleX(${lineLength})` }} />
       </div>
       {model ? (
-        <Sentences animation={animation} frame={frame} onGoTo={moveTo} />
+        <Sentences
+          animation={animation}
+          frame={frame}
+          requests={requests}
+          isVoice={mode === 'narrated'}
+          onGoTo={moveTo}
+        />
       ) : scene ? (
         <Transcript animation={animation} frame={frame} onGoTo={moveTo} />
       ) : (

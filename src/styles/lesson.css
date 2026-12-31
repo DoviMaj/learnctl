@@ -125,6 +125,11 @@
   border-top: 2px solid var(--line);
   background: var(--sky);
 }
+/* These bars are always in sight. Without this, the focus on a button in them would scroll the page to make room around
+   it (scroll-padding in base.css). */
+:is(.action-bar, .screen-bar) :is(button, select) {
+  scroll-margin: calc(-12px - var(--top-bar)) 0 -110px;
+}
 /* One row. Only if the text is very large, or there are two buttons to go on, those take a second one. */
 .action-bar.is-lesson {
   display: flex;

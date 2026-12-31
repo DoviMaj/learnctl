@@ -1,184 +1,134 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  arrivalOf,
-  clockAt,
-  followScroll,
-  marksOf,
-  paceOf,
-  passedAt,
-  placeAtScroll,
-  scrollAtPlace,
-  stopOf,
-} from '../../src/motion/story-pace.ts';
-import { Story, type StoryPage } from '../../src/motion/story.ts';
+import { arrivalOf, clockAt, paceOf, stopOf } from '../../src/motion/story-pace.ts';
+import { Story } from '../../src/motion/story.ts';
 
 const TICK_MS = 16;
 const PACES = [paceOf(60, 1400), paceOf(40, 0), paceOf(90, 2850)];
-const MARKS = [0, 400, 700, 1300];
+const LAST_STOP = stopOf(2);
 
-function tell({ isStill = false, hasRoom = true } = {}) {
-  let scroll = 0;
-  let now = 0;
-  const page: StoryPage = {
-    marks: () => (hasRoom ? MARKS : null),
-    scroll: () => scroll,
-    scrollTo: (to) => (scroll = Math.round(to)),
-  };
-  const story = new Story(PACES, page, isStill, () => now);
+function tell({ isStill = false } = {}) {
+  const story = new Story(PACES, isStill);
   const pass = (durationMs: number) => {
-    for (let elapsed = 0; elapsed < durationMs; elapsed += TICK_MS) {
-      now += TICK_MS;
-      story.tick(TICK_MS);
-    }
+    for (let elapsed = 0; elapsed < durationMs; elapsed += TICK_MS) story.tick(TICK_MS);
   };
-  return { story, pass, scroll: () => scroll, scrollBy: (distance: number) => (scroll += distance) };
+  return { story, pass };
 }
+const isNear = (first: number, second: number) => Math.abs(first - second) < 0.01;
 
-test('a step is about one swipe long, longer with more to see or to read, and has a rest', () => {
-  for (const { distance, movingShare } of PACES) {
-    assert.ok(distance >= 250 && distance <= 600, `${distance} px`);
-    assert.ok(movingShare > 0.5 && movingShare < 0.9);
-  }
-  assert.ok(paceOf(60, 2850).distance > paceOf(60, 1400).distance);
-  assert.ok(paceOf(110, 1400).distance > paceOf(60, 1400).distance);
-  assert.ok(paceOf(110, 1400).playMs >= 110 * 60, 'Play leaves time to read');
-});
-
-test('a scroll position is a place in the story, and the other way round', () => {
-  assert.deepEqual(marksOf([450, 850, 1150, 1750], 450, 5000), MARKS);
-  assert.deepEqual(marksOf([600, 850, 1150, 1750], 450, 900), [0, 400, 700, 900], 'the page ends earlier');
-  assert.equal(placeAtScroll(MARKS, -30), 0);
-  assert.equal(placeAtScroll(MARKS, 550), 1.5);
-  assert.equal(Math.floor(placeAtScroll(MARKS, 9000)), 2);
-  for (const scroll of [0, 130, 400, 699, 1200]) {
-    assert.ok(Math.abs(scrollAtPlace(MARKS, placeAtScroll(MARKS, scroll)) - scroll) < 0.01);
-  }
+test('Play leaves time to read the sentence, and more time where more happens', () => {
+  assert.ok(paceOf(110, 1400).playMs >= 110 * 60);
+  assert.ok(paceOf(20, 6000).playMs > paceOf(20, 1400).playMs);
 });
 
 test('results show from the moment all has arrived, and then the picture holds still', () => {
-  const arrival = arrivalOf(PACES, 0);
+  const arrival = arrivalOf(0);
   assert.equal(clockAt(PACES, arrival / 2).ms, 700);
   assert.equal(clockAt(PACES, arrival / 2).isArrived, false);
   assert.equal(clockAt(PACES, arrival).isArrived, true);
-  const stop = stopOf(PACES, 0);
-  assert.equal(clockAt(PACES, stop - 0.02).ms, clockAt(PACES, stop + 0.02).ms);
+  assert.equal(clockAt(PACES, stopOf(0) - 0.02).ms, clockAt(PACES, stopOf(0) + 0.02).ms);
 });
 
-test('a sentence hardly moves while its step does, then makes way, and the last one stays', () => {
-  const passed = [0, arrivalOf(PACES, 0), 0.999].map((place) => passedAt(PACES, place));
-  assert.equal(passed[0], 0);
-  assert.ok(passed[1] < 0.25);
-  assert.ok(passed[2] > 0.98);
-  assert.equal(passedAt(PACES, 2.9), 0);
-});
-
-test('the keyboard on a sentence takes page and story there', () => {
-  const { story, pass, scroll } = tell();
-  story.reach(2);
-  pass(300);
-  assert.equal(story.step, 2);
-  assert.ok(scroll() >= 700 && scroll() < 720);
-});
-
-test('a fast flick leaves the scene close behind, in both directions', () => {
-  assert.ok(3000 - followScroll(0, 3000, TICK_MS) <= 80);
-  assert.ok(followScroll(3000, 0, TICK_MS) <= 80);
-  const { story, pass, scrollBy } = tell();
-  scrollBy(1000);
-  pass(TICK_MS);
-  assert.equal(story.step, 2);
-  scrollBy(-900);
+test('it plays from the start to the last step, rests there, and Play starts it over', () => {
+  const { story, pass } = tell();
+  story.play(700);
   pass(600);
-  assert.ok(Math.abs(story.place - 0.25) < 0.01);
-});
-
-test('Play takes the page along, and a touch gives it back at the same place', () => {
-  const { story, pass, scroll, scrollBy } = tell();
-  story.play();
-  pass(PACES[0].playMs + 1500);
+  assert.equal(story.place, 0, 'it waits a moment before it begins');
+  pass(PACES[0].playMs + 500);
   assert.equal(story.step, 1);
-  assert.ok(scroll() > 400);
-  const { place } = story;
-  story.touch();
-  assert.equal(story.lead, 'hand');
-  pass(500);
-  assert.ok(Math.abs(story.place - place) < 0.1);
-  scrollBy(100);
-  pass(500);
-  assert.ok(story.place > place + 0.2);
+  pass(PACES[1].playMs + PACES[2].playMs);
+  assert.equal(story.place, LAST_STOP);
+  assert.equal(story.lead, 'nobody');
+  assert.ok(story.isOver);
+  story.play();
+  pass(TICK_MS);
+  assert.equal(story.step, 0);
 });
 
-test('scrolling with the scrollbar ends Play too', () => {
-  const { story, pass, scrollBy } = tell();
+test('Pause keeps the place, and Play goes on from it', () => {
+  const { story, pass } = tell();
+  story.play();
+  pass(PACES[0].playMs + 500);
+  story.pause();
+  const { place } = story;
+  pass(2000);
+  assert.equal(story.place, place);
+  story.play();
+  pass(TICK_MS);
+  assert.ok(story.place > place && isNear(story.place, place));
+});
+
+test('Step shows the next step and waits, Back returns to the one before, and a pressed sentence shows its own', () => {
+  const { story, pass } = tell();
   story.play();
   pass(1000);
-  scrollBy(300);
-  pass(50);
-  assert.equal(story.lead, 'hand');
+  story.next();
+  pass(4000);
+  assert.equal(story.lead, 'nobody');
+  assert.ok(isNear(story.place, stopOf(1)));
+  story.back();
+  pass(100);
+  assert.ok(story.place > stopOf(0) && story.place < stopOf(1), 'it goes back the way it came');
+  pass(1000);
+  assert.ok(isNear(story.place, stopOf(0)));
+  story.show(2);
+  assert.equal(story.place, 2);
+  pass(5000);
+  assert.equal(story.place, LAST_STOP);
+  story.next();
+  pass(5000);
+  assert.equal(story.place, LAST_STOP, 'nothing comes after the last step');
 });
 
-test('Step shows the next step and waits, and Back returns to the one before', () => {
-  const { story, pass, scroll } = tell();
-  story.next();
-  pass(4000);
-  assert.ok(Math.abs(story.place - stopOf(PACES, 0)) < 0.01, 'the first step comes first');
-  story.next();
-  pass(4000);
-  assert.equal(story.lead, 'hand');
-  assert.ok(Math.abs(story.place - stopOf(PACES, 1)) < 0.01);
-  assert.ok(scroll() > 400 && scroll() < 700);
+test('two quick presses go two steps', () => {
+  const { story, pass } = tell();
+  story.show(2);
+  pass(5000);
   story.back();
-  pass(2000);
-  assert.ok(Math.abs(story.place - stopOf(PACES, 0)) < 0.01);
+  pass(TICK_MS);
+  story.back();
+  pass(1000);
+  assert.ok(isNear(story.place, stopOf(0)));
 });
 
 test('the voice goes on in the middle of a step, waits for what moves, and leaves off at the same place', async () => {
-  const { story, pass, scrollBy } = tell();
-  scrollBy(100);
-  pass(500);
-  assert.ok(Math.abs(story.place - 0.25) < 0.01);
+  const { story, pass } = tell();
+  story.play();
+  pass(1000);
+  const { place } = story;
   let isTold = false;
   const arrival = story.tell(0, new AbortController().signal).then(() => (isTold = true));
-  assert.ok(Math.abs(story.place - 0.25) < 0.01, 'it does not start over');
+  assert.equal(story.place, place, 'it does not start over');
+  await Promise.resolve();
+  assert.equal(isTold, false);
   pass(3000);
   await arrival;
   assert.ok(isTold);
   story.release();
-  const { place } = story;
   pass(500);
-  assert.equal(story.lead, 'hand');
-  assert.ok(Math.abs(story.place - place) < 0.02);
+  assert.equal(story.lead, 'nobody');
+  assert.equal(story.place, stopOf(0));
 });
 
-test('who scrolls while the voice reads is left alone', () => {
-  const { story, pass, scroll, scrollBy } = tell();
-  void story.tell(0, new AbortController().signal);
-  pass(500);
-  story.touch();
-  scrollBy(900);
-  const there = scroll();
-  pass(500);
-  assert.equal(scroll(), there);
-  assert.equal(story.step, 0);
-  void story.tell(1, new AbortController().signal);
-  pass(300);
-  assert.equal(scroll(), there, 'not pulled back at once');
-  pass(3000);
-  void story.tell(2, new AbortController().signal);
-  pass(6000);
-  assert.ok(scroll() > 700);
+test('nobody waits for a step that the voice has left', async () => {
+  const { story } = tell();
+  const stopped = new AbortController();
+  const arrival = story.tell(1, stopped.signal);
+  stopped.abort();
+  await arrival;
+  const pausedArrival = story.tell(2, new AbortController().signal);
+  story.pause();
+  await pausedArrival;
 });
 
-test('without motion there is nothing in between, and without room the page stays where it is', () => {
-  const still = tell({ isStill: true });
-  still.story.next();
-  still.pass(TICK_MS);
-  assert.equal(still.story.place, stopOf(PACES, 1));
-  assert.equal(still.scroll() >= 400, true);
-  const narrow = tell({ hasRoom: false });
-  narrow.story.show(1);
-  narrow.pass(3000);
-  assert.equal(narrow.story.step, 1);
-  assert.equal(narrow.scroll(), 0);
+test('without motion the last step shows at once, and there is nothing in between', () => {
+  const { story, pass } = tell({ isStill: true });
+  assert.ok(story.isOver);
+  assert.equal(story.step, 2);
+  story.show(0);
+  pass(TICK_MS);
+  assert.equal(story.place, stopOf(0));
+  story.next();
+  pass(TICK_MS);
+  assert.equal(story.place, stopOf(1));
 });
