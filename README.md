@@ -91,6 +91,7 @@ npm run check          # formatting, lint and types
 npm test               # content, quizzes, progress and speech
 npm run test:browser   # the app and sign-in, in your Chrome without a window
 npm run test:voices    # that every sentence is recorded
+npm run check:wording  # that no lesson copies its sources, after every change to a text
 ```
 
 To look at new animations before their lessons exist, add them to `tools/animation-preview/samples.ts` and run
@@ -109,7 +110,13 @@ piece stands where: the comments in `src/motion/pieces.ts` and `src/content/type
 - **A world for a path:** make it like `src/worlds/town/town.tsx` and name it in `src/worlds/index.ts`. A path without one
   gets the quiet world, and an animation without a scene is drawn flat.
 
-`npm test` finds what's missing: an id used twice, an animation that doesn't exist, or a level without a project.
+Read [AGENTS.md](AGENTS.md) first: lessons take ideas from their sources, never the wording. The addresses of the sources are
+in `docs/sources.json`, by the id of the level, and `npm run check:wording` compares the lessons with those pages. Older levels
+whose sources nobody has listed yet are under `notCheckedYet`. The check can't find close paraphrases, so read for those
+yourself.
+
+`npm test` finds what's missing: an id used twice, an animation that doesn't exist, a level without a project, or a
+new one without sources.
 
 ## Help out
 

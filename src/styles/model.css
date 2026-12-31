@@ -21,6 +21,7 @@
   --dim: 0.95;
   height: 290px;
   overflow: hidden;
+  container: model / inline-size;
 }
 /* The world of computer science: a green circuit board */
 .model[data-world='computer'] {
@@ -155,6 +156,12 @@
 g.model-row.is-further-back {
   filter: brightness(var(--dim));
 }
+@starting-style {
+  .model-row {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
 /* Comes down from above, and goes the same way */
 .model-row.is-gone {
   opacity: 0;
@@ -168,6 +175,19 @@ g.model-row.is-further-back {
     transform: translateY(12px);
     opacity: 0.3;
   }
+}
+.search-sign rect {
+  fill: light-dark(#12283a, #f1f6f9);
+}
+.search-sign :is(circle, path) {
+  fill: none;
+  stroke: light-dark(#ffd45e, #a8480f);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.model .search-sign .value {
+  fill: light-dark(#fff, #12283a);
+  font-size: 14px;
 }
 .model .in-front {
   pointer-events: none;
@@ -186,7 +206,7 @@ g.model-row.is-further-back {
   line-height: 18px;
   white-space: nowrap;
 }
-.model-label:is(.is-sign, .is-state-sign) {
+.model-label:is(.is-sign, .is-sign-below, .is-state-sign) {
   padding: 3px 7px;
   border: 1.4px solid var(--edge);
   border-radius: 8px;
@@ -194,6 +214,10 @@ g.model-row.is-further-back {
 }
 .model-label.is-sign {
   transform: translate(-50%, -100%);
+}
+.model-label.is-sign-below {
+  margin-top: 6px;
+  transform: translate(-50%, 0);
 }
 .model-label.is-state-sign {
   display: flex;
@@ -217,6 +241,7 @@ g.model-row.is-further-back {
 }
 .model-label.is-pointer {
   padding: 0 4px;
+  transform: translate(calc(-100% - 7px), -50%);
   border-radius: 8px;
   background: light-dark(#12283a, #ffd45e);
   color: light-dark(#fff, #12283a);
@@ -237,7 +262,7 @@ g.model-row.is-further-back {
   background: var(--no);
 }
 
-/* The sentences, the question and the answer share one place, as high as the highest of them */
+/* Every step of the sentences lies in one place, unseen, so that it is as high as the highest of them */
 .sentences {
   display: grid;
   padding: 14px 16px 6px;
@@ -254,32 +279,25 @@ g.model-row.is-further-back {
 .sentence-link {
   display: block;
   width: 100%;
-  padding: 2px 0;
+  padding: 5px 0 5px 12px;
   border: 0;
+  border-left: 3px solid transparent;
   background: none;
-  color: var(--mute);
+  color: light-dark(#66745f, #93a694);
   font: inherit;
+  font-size: 0.94em;
+  font-weight: 400;
   text-align: left;
 }
-.sentence-link.is-current,
-.sentences b {
+.sentence-link.is-current {
+  margin-block: 5px;
+  border-color: light-dark(#4f9d25, #a6ee74);
   color: var(--ink);
+  font-size: 1.06em;
   font-weight: 700;
 }
 .sentence-link:hover {
   color: var(--ink);
-}
-.sentences .soon {
-  display: block;
-  padding: 2px 0;
-  color: var(--mute);
-  opacity: 0.85;
-}
-.sentences .what-next {
-  padding: 0 0 8px;
-}
-.sentences p + .what-next {
-  padding-top: 10px;
 }
 .only-heard {
   position: absolute;
@@ -291,25 +309,9 @@ g.model-row.is-further-back {
 .is-model .timeline i {
   background: light-dark(#4f9d25, #a6ee74);
 }
-.is-model .player-controls button {
-  white-space: nowrap;
-}
-.is-model .button-main {
-  min-height: 44px;
-  padding: 0 20px;
-}
-.is-model .button-main:not(:disabled) {
-  border-color: light-dark(#12283a, #ffd45e);
-  background: light-dark(#12283a, #ffd45e);
-  color: light-dark(#fff, #12283a);
-}
 @media (min-width: 620px) {
   .model {
     height: 400px;
-  }
-  .model-label {
-    font-size: 16px;
-    line-height: 20px;
   }
   .sentences {
     padding: 18px 20px 8px;
@@ -317,17 +319,30 @@ g.model-row.is-further-back {
   }
 }
 /* The smallest phones */
-@media (max-width: 350px) {
+@container model (max-width: 315px) {
   .model-label {
     font-size: 13px;
     line-height: 15px;
   }
-  .model-label:is(.is-sign, .is-state-sign) {
+  .model-label:is(.is-sign, .is-sign-below, .is-state-sign) {
     padding: 2px 5px;
   }
   .model-label.is-mark {
     width: 14px;
     height: 14px;
     font-size: 11px;
+  }
+}
+@container model (min-width: 560px) {
+  .model-label {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .model-label.is-state-sign {
+    gap: 9px;
+    margin-left: 10px;
+    padding: 6px 13px;
+    font-size: 21px;
+    line-height: 26px;
   }
 }

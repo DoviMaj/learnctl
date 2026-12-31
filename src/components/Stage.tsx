@@ -3,12 +3,13 @@ import type { Animation, NodeState } from '../content/types.ts';
 import { lineName } from '../motion/flight.ts';
 import { animate } from '../motion/motion.ts';
 import { centreOf, nodeTop, pictureAt } from '../motion/stage.ts';
+import { CellRow } from './CellRow.tsx';
 import { IconTile } from './IconTile.tsx';
 import { classes } from './style.ts';
 
-/** The dotted lines between nodes that send each other something. */
-function linesOf({ frames }: Animation) {
-  const moves = frames.flatMap((frame) => frame.moves);
+/** The dotted lines between nodes that send each other something. Rows do without. */
+function linesOf({ nodes, frames }: Animation) {
+  const moves = frames.flatMap((frame) => frame.moves).filter(({ from, to }) => nodes[from] && nodes[to]);
   const names = new Set(moves.map(({ from, to }) => lineName(from, to)));
   return [...names].map((name) => ({ name, ends: name.split('>') }));
 }
@@ -71,9 +72,9 @@ interface StageProps {
   isSettled: boolean;
   root: RefObject<HTMLDivElement | null>;
 }
-/** An animation drawn flat: nodes with icons and lines between them. */
+/** An animation drawn flat: nodes with icons, lines between them, and rows of cells. */
 export function Stage({ animation, frame, isSettled, root }: StageProps) {
-  const { states, hidden } = pictureAt(animation, frame, isSettled);
+  const { states, rows, hidden } = pictureAt(animation, frame, isSettled);
   const shownNodes = Object.keys(animation.nodes).filter((name) => !hidden.has(name));
   const nodesBefore = useRef(shownNodes);
   useLayoutEffect(() => {
@@ -87,9 +88,11 @@ export function Stage({ animation, frame, isSettled, root }: StageProps) {
     }
     nodesBefore.current = shownNodes;
   });
-  const rowCount = new Set(Object.values(animation.nodes).map(({ y }) => y)).size;
+  const lineCount = new Set(
+    [...Object.values(animation.nodes), ...Object.values(animation.rows ?? {})].map(({ y }) => y),
+  ).size;
   return (
-    <div className={classes('stage', rowCount === 1 && 'is-one-row')} ref={root}>
+    <div className={classes('stage', lineCount === 1 && 'is-one-row')} ref={root}>
       <svg aria-hidden="true">
         {linesOf(animation)
           .filter(({ ends }) => ends.every((end) => !hidden.has(end)))
@@ -107,6 +110,11 @@ export function Stage({ animation, frame, isSettled, root }: StageProps) {
       {shownNodes.map((name) => (
         <StageNode key={name} name={name} node={animation.nodes[name]} state={states[name]} />
       ))}
+      {Object.entries(animation.rows ?? {})
+        .filter(([name]) => !hidden.has(name))
+        .map(([name, row]) => (
+          <CellRow key={name} name={name} row={row} shown={rows[name]} />
+        ))}
     </div>
   );
 }

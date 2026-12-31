@@ -11,6 +11,9 @@
   display: none;
   color: var(--soft);
 }
+.path-title.has-summary p {
+  display: block;
+}
 .path-title .account-warning {
   display: block;
   margin-top: 6px;
@@ -31,7 +34,7 @@
 .level-list {
   padding: 0 var(--gap) 28px;
 }
-.level-list section {
+.level-list > :is(section, li) {
   border-bottom: 2px solid var(--line);
 }
 .level-list h2 {

@@ -1,13 +1,15 @@
 import { useMemo, type CSSProperties, type RefObject } from 'react';
 import type { Animation, Model, StagePlace } from '../../content/types.ts';
-import { fitModel, footprintsOf, isCrateMove, rowsFromBack, rowsInUse, wayOfWire } from '../../motion/pieces.ts';
-import { leavingCells, pictureAt, readPlace, type ShownRow } from '../../motion/stage.ts';
+import { cargoOf, rowsFromBack, rowsInUse, wayOfWire } from '../../motion/pieces.ts';
+import { sceneAt } from '../../motion/scene.ts';
+import { chapterAt, leavingCells, pictureAt, readPlace, sceneFrame, type ShownRow } from '../../motion/stage.ts';
 import { classes } from '../style.ts';
 import { useSizeOf } from '../useSizeOf.ts';
 import { Board } from './Board.tsx';
 import { ModelLabels } from './ModelLabels.tsx';
-import { Card, MovingCrate, RowPiece } from './pieces.tsx';
+import { Card, MovingCrate, RowPiece, SearchSign } from './pieces.tsx';
 import { Line, UnitContext } from './shapes.tsx';
+import { useScene } from './useScene.ts';
 
 function Wires({ model, animation, frame }: { model: Model; animation: Animation; frame: number }) {
   const { moves } = animation.frames[frame];
@@ -20,15 +22,17 @@ function Wires({ model, animation, frame }: { model: Model; animation: Animation
 
 /** What moves in this frame. motion/carry.ts makes it seen and moves it. */
 function Cargo({ model, animation, frame }: { model: Model; animation: Animation; frame: number }) {
-  return animation.frames[frame].moves.map(({ from, label }, index) => (
-    <g key={`${frame} ${index}`} className="cargo" data-move={index}>
-      {isCrateMove(animation, frame, index) ? (
-        <MovingCrate row={model.rows[readPlace(from).name]} text={label} />
-      ) : (
-        <Card text={label} />
-      )}
-    </g>
-  ));
+  return animation.frames[frame].moves.map(({ from, label }, index) => {
+    const row = model.rows[readPlace(from).name];
+    const cargo = cargoOf(animation, frame, index);
+    return (
+      <g key={`${frame} ${index}`} className="cargo" data-move={index}>
+        {cargo === 'crate' && row && <MovingCrate row={row} text={label} />}
+        {cargo === 'search' && <SearchSign text={label} />}
+        {cargo === 'card' && <Card text={label} />}
+      </g>
+    );
+  });
 }
 
 interface ModelStageProps {
@@ -37,17 +41,20 @@ interface ModelStageProps {
   frame: number;
   /** The moves of this frame have arrived, so its results show. */
   isSettled: boolean;
-  /** Rows that already got everything of this frame. */
-  landed: ReadonlySet<string>;
+  /** How many moves of this frame have left and how many have arrived. */
+  started: number;
+  landed: number;
   root: RefObject<HTMLDivElement | null>;
 }
 /** An animation drawn in 3D. */
-export function ModelStage({ animation, model, frame, isSettled, landed, root }: ModelStageProps) {
+export function ModelStage({ animation, model: wholeModel, frame, isSettled, started, landed, root }: ModelStageProps) {
   const size = useSizeOf(root);
-  const fit = useMemo(() => fitModel(model, size), [model, size]);
+  const { first: chapter } = chapterAt(animation, sceneFrame(animation, frame, isSettled));
+  const target = useMemo(() => sceneAt(animation, wholeModel, chapter, size), [animation, wholeModel, chapter, size]);
+  const { model, fit, bounds } = useScene(target, size.width);
   const { rows, hidden } = pictureAt(animation, frame, isSettled, landed);
   const used = rowsInUse(animation, frame);
-  const leaving = isSettled ? new Set<StagePlace>() : leavingCells(animation, frame);
+  const leaving = isSettled ? new Set<StagePlace>() : leavingCells(animation, frame, started);
   const isLeaving = (name: string) => (cell: number) => leaving.has(`${name}[${cell}]`) || leaving.has(name);
   // What a sign says about a value goes with that value
   const shownRow = (name: string): ShownRow => {
@@ -71,12 +78,12 @@ export function ModelStage({ animation, model, frame, isSettled, landed, root }:
   });
   const origin = `translate(${fit.left} ${fit.top})`;
   return (
-    <div className="stage model" data-world={model.world} ref={root}>
+    <div className="stage model" data-world={model.world} data-settled={isSettled} ref={root}>
       {size.width > 0 && (
         <UnitContext value={fit.unit}>
           <svg aria-hidden="true">
             <g transform={origin}>
-              <Board footprints={footprintsOf(model)} />
+              <Board bounds={bounds} />
               <Wires model={model} animation={animation} frame={frame} />
               {rowsFromBack(model).map(([name, row]) => (
                 <g key={name} data-row={name} {...lookOf(name)}>

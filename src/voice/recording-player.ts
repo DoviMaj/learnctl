@@ -30,7 +30,7 @@ const isRecorded = ({ parts }: Line) => parts.every(clipOf);
 
 export function hasRecordings(lines: Line[]) {
   // An animation without one of its captions makes no sense
-  if (!lines.filter(({ narrated }) => narrated).every(isRecorded)) return false;
+  if (!lines.filter(({ frame }) => frame).every(isRecorded)) return false;
   const recorded = lines.filter(isRecorded).length;
   return recorded > lines.length * MIN_RECORDED_SHARE;
 }

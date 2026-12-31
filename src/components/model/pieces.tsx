@@ -1,16 +1,17 @@
 // The pieces that models are built with. Their sizes stand in motion/pieces.ts.
 import type { ReactNode } from 'react';
 import type { CellTone, ModelRow, Point } from '../../content/types.ts';
-import { cellSizeOf, cornerOf, CRATE_HEIGHT, footprintOf, PIECES } from '../../motion/pieces.ts';
+import { cellSizeOf, cornerOf, crateSizeOf, footprintOf, PIECES } from '../../motion/pieces.ts';
 import { classes } from '../style.ts';
-import { Block, Face, Inlay, Line, Value } from './shapes.tsx';
+import { Block, Face, Inlay, Line, Value, type BlockSize } from './shapes.tsx';
 
 const GAP = 0.06;
-const CRATE_INSET = 0.14;
 const SLOT_INSET = 0.1;
 const SCREEN_INSET = 0.18;
 const FLAT_BIT_HEIGHT = 0.16;
-const CARD = { width: 1.5, depth: 1.1, height: 0.3 };
+/** A digit stands a little away from the next bit, which is drawn over this one and would cut its edge. */
+const BIT_TEXT_SHARE = 0.84;
+const CARD = { width: 0.95, depth: 0.8, height: 0.25 };
 
 const middleOf = ([x, y, z = 0]: Point, width: number, depth: number, height: number): Point => [
   x + width / 2,
@@ -19,11 +20,11 @@ const middleOf = ([x, y, z = 0]: Point, width: number, depth: number, height: nu
 ];
 
 /** A yellow box with a value on it. at is its corner at the back. */
-export function Crate({ at, width, depth, text }: { at: Point; width: number; depth: number; text: string }) {
+export function Crate({ at, width, depth, height, text }: BlockSize & { text: string }) {
   return (
     <g className="is-gold">
-      <Block at={at} width={width} depth={depth} height={CRATE_HEIGHT} />
-      <Value at={middleOf(at, width, depth, CRATE_HEIGHT)}>{text}</Value>
+      <Block at={at} width={width} depth={depth} height={height} />
+      <Value at={middleOf(at, width, depth, height)}>{text}</Value>
     </g>
   );
 }
@@ -39,10 +40,28 @@ export function Card({ text }: { text: string }) {
   );
 }
 
+const SEARCH = { text: 14, letter: 8, height: 26, icon: 22, padding: 8 };
+/** An upright sign with a magnifier, for something that is looked for. Its size is in pixels, like that of all signs. */
+export function SearchSign({ text }: { text: string }) {
+  const width = text.length * SEARCH.letter + SEARCH.icon + 2 * SEARCH.padding;
+  const left = -width / 2;
+  const lens = left + SEARCH.padding + 6;
+  return (
+    <g className="search-sign">
+      <rect x={left} y={-SEARCH.height / 2} width={width} height={SEARCH.height} rx={SEARCH.height / 2} />
+      <circle cx={lens} cy={-1.5} r={5} />
+      <path d={`M${lens + 3.7} 2.2l4 4`} />
+      <text className="value" x={left + SEARCH.padding + SEARCH.icon + (text.length * SEARCH.letter) / 2} y={0}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
 /** The crate of a cell of this row, with its middle at 0 0, for the time it moves. */
 export function MovingCrate({ row, text }: { row: ModelRow; text: string }) {
-  const [width, depth] = cellSizeOf(row).map((side) => side - 2 * CRATE_INSET);
-  return <Crate at={[-width / 2, -depth / 2, 0]} width={width} depth={depth} text={text} />;
+  const { width, depth, height } = crateSizeOf(row);
+  return <Crate at={[-width / 2, -depth / 2, 0]} width={width} depth={depth} height={height} text={text} />;
 }
 
 interface CellProps {
@@ -53,9 +72,8 @@ interface CellProps {
 
 function CrateInCell({ row, at: [x, y, z = 0], text }: CellProps) {
   if (!text) return null;
-  const [width, depth] = cellSizeOf(row);
-  const corner: Point = [x + CRATE_INSET, y + CRATE_INSET, z + PIECES[row.piece].height];
-  return <Crate at={corner} width={width - 2 * CRATE_INSET} depth={depth - 2 * CRATE_INSET} text={text} />;
+  const { inset, ...size } = crateSizeOf(row);
+  return <Crate at={[x + inset, y + inset, z + PIECES[row.piece].height]} {...size} text={text} />;
 }
 
 function Plate({ row, at, text }: CellProps) {
@@ -78,7 +96,7 @@ function Bit({ row, at, text }: CellProps) {
     // A new key, so that a bit that becomes 1 rises
     <g key={text} className={isOne ? 'is-leaf rises' : undefined}>
       <Block at={at} width={width - GAP} depth={depth} height={height} />
-      <Value at={middleOf(at, width - GAP, depth, height)} size={0.8} isLying>
+      <Value at={middleOf(at, width * BIT_TEXT_SHARE, depth, height)} size={0.6}>
         {text}
       </Value>
     </g>

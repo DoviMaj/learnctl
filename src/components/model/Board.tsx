@@ -1,9 +1,9 @@
 import type { Point } from '../../content/types.ts';
-import { outlineAround, type Footprint } from '../../motion/isometric.ts';
-import { BOARD_HEIGHT, BOARD_MARGIN } from '../../motion/pieces.ts';
+import { outlineOf, widen, type Bounds } from '../../motion/isometric.ts';
+import { BOARD_HEIGHT } from '../../motion/pieces.ts';
 import { Face, Line, useSpot } from './shapes.tsx';
 
-const TRACE_MARGIN = BOARD_MARGIN - 0.32;
+const TRACE_FROM_EDGE = 0.26;
 const CONTACT = { width: 0.22, step: 0.42, top: -0.12, bottom: -0.43 };
 
 const below = ([x, y]: Point): Point => [x, y, -BOARD_HEIGHT];
@@ -36,10 +36,10 @@ function Contacts({ outline }: { outline: Point[] }) {
 }
 
 /** Everything stands on a circuit board: it has a trace along its edge, solder points and gold contacts. */
-export function Board({ footprints }: { footprints: Footprint[] }) {
+export function Board({ bounds }: { bounds: Bounds }) {
   const spot = useSpot();
-  const outline = outlineAround(footprints, BOARD_MARGIN);
-  const trace = outlineAround(footprints, TRACE_MARGIN);
+  const outline = outlineOf(bounds);
+  const trace = outlineOf(widen(bounds, -TRACE_FROM_EDGE));
   return (
     <g className="board">
       {outline.map((corner, index) => {

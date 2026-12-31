@@ -6,6 +6,7 @@ import { PathPage } from './components/PathPage.tsx';
 import { ProjectScreen } from './components/ProjectScreen.tsx';
 import { QuizScreen } from './components/QuizScreen.tsx';
 import { ResultScreen } from './components/ResultScreen.tsx';
+import { SampleScreen } from './components/SampleScreen.tsx';
 import { ShortcutsDialog } from './components/ShortcutsDialog.tsx';
 import { VoiceDialog } from './components/VoiceDialog.tsx';
 import { enterScreen } from './motion/enter-screen.ts';
@@ -17,9 +18,10 @@ import { readScreen, stopReading, useReader } from './voice/reader.ts';
 const DIALOGS = { shortcuts: ShortcutsDialog, voices: VoiceDialog, account: AccountDialog };
 
 function OpenView() {
-  const { view, place, project, quiz, question } = useSession();
+  const { view, place, project, sample, quiz, question } = useSession();
   if (view === 'lesson' && place) return <LessonScreen place={place} />;
   if (view === 'project' && project !== null) return <ProjectScreen level={project} />;
+  if (view === 'sample' && sample !== null) return <SampleScreen place={sample} />;
   if (view === 'quiz' && quiz) return <QuizScreen quiz={quiz} open={question} />;
   if (view === 'result' && quiz) return <ResultScreen quiz={quiz} />;
   return <PathPage />;

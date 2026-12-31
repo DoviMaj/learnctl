@@ -62,6 +62,26 @@ async function visitMenuAndDialogs(page: Page, visit: Visit) {
   }
 }
 
+async function visitSamples(page: Page, visit: Visit) {
+  const paths = await page.evaluate(() => window.inside.content.PATHS.map(({ samples = [] }) => samples.length));
+  const next = page.getByRole('button', { name: 'Next step' });
+  for (const [path, count] of paths.entries()) {
+    for (let place = 0; place < count; place++) {
+      await page.evaluate(
+        ([chosen, sample]) => {
+          window.inside.session.choosePath(chosen);
+          window.inside.session.openSample(sample);
+        },
+        [path, place],
+      );
+      await visit(`sample ${place + 1} of path ${path}`);
+      while (await next.isEnabled()) await next.click();
+      await visit(`sample ${place + 1} of path ${path}, last step`);
+    }
+  }
+  await page.evaluate(() => window.inside.session.choosePath(0));
+}
+
 async function visitLessons(page: Page, visit: Visit) {
   const lessons = await page.evaluate(() => window.inside.content.LEVELS.map((level) => level.lessons[0].id));
   for (const lesson of lessons) {
@@ -81,14 +101,6 @@ async function visitLessons(page: Page, visit: Visit) {
       await next.click();
       await visit(`scene of lesson ${lesson}, step ${step}`);
     }
-  }
-  for (const lesson of await page.evaluate(() => window.inside.lessonsWithQuestion())) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
-    const options = page.locator('.what-next .option');
-    while ((await options.count()) === 0) await next.click();
-    await visit(`what happens next, lesson ${lesson}`);
-    await options.first().click();
-    await visit(`what happens next, lesson ${lesson}, answered`);
   }
 
   await page.evaluate(() => window.inside.showLesson(0, 1));
@@ -152,6 +164,7 @@ async function visitProjects(page: Page, visit: Visit) {
 export async function visitEverything(page: Page, visit: Visit) {
   await visitPaths(page, visit);
   await visitMenuAndDialogs(page, visit);
+  await visitSamples(page, visit);
   await visitLessons(page, visit);
   await visitQuizzes(page, visit);
   await visitProjects(page, visit);

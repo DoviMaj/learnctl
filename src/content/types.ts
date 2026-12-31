@@ -58,25 +58,10 @@ export interface TypeQuestion extends QuestionBase {
 export type Question =
   ChoiceQuestion | TrueFalseQuestion | PickQuestion | FillQuestion | OrderQuestion | MatchQuestion | TypeQuestion;
 
-/** Something to guess before it's explained. Nobody has to, and it doesn't count for any score. */
-export interface Guess {
-  question: string;
-  right: string;
-  wrong: string[];
-  why: string;
-}
-/** Stops the animation of the lesson and asks what happens next. */
-export interface WhatNext extends Guess {
-  /** The frame that shows the answer, counted from 0. The animation stops before it. */
-  frame: number;
-}
-
 export interface Lesson {
   /** Never change or reuse an id: saved progress points to it. */
   id: number;
   name: string;
-  /** Asked before the lesson says anything. */
-  opening?: Guess;
   summary: string;
   example: string;
   /** Boxes with arrows: "Browser > Node* > Postgres". * marks the one it is about, < points back, · starts a new row. */
@@ -89,14 +74,10 @@ export interface Lesson {
   remember: string;
   /** A name from the animations.ts of this path. Shown instead of the diagram. */
   animation?: string;
-  whatNext?: WhatNext;
   /** Which steps the captions of the animation already say, counted from 0. The voice then skips them. */
   stepsInAnimation?: number[];
   questions: Question[];
 }
-
-/** What an animation needs to know about its lesson to ask what happens next. */
-export type AskingLesson = Pick<Lesson, 'id' | 'whatNext'>;
 
 /** Something to build after a level. Nobody has to. */
 export interface Project {
@@ -119,9 +100,22 @@ export interface Level {
 export interface Animation {
   /** x and y are percentages of the stage. */
   nodes: Record<string, { label: string; x: number; y: number }>;
-  /** Draws the animation as a model in 3D. It has rows of cells instead of nodes. */
+  /** Cells with values between the nodes, such as files, tests or steps. */
+  rows?: Record<string, CellRow>;
+  /** Draws the animation as a model in 3D. Its rows stand in the model, and it has no nodes. */
   model?: Model;
   frames: AnimationFrame[];
+}
+/** A row of cells in an animation that is drawn flat. */
+export interface CellRow {
+  /** Stands above the cells. */
+  label?: string;
+  /** Where the middle of the row is, as a percentage of the stage. From left to right it is always in the middle. */
+  y: number;
+  /** What the cells hold at the start. '' is an empty cell. */
+  cells: string[];
+  /** A percentage of the stage. */
+  cellWidth: number;
 }
 /**
  * A small world on a board. Places are in units, about as wide as one cell: x goes right and down on the screen,
@@ -133,7 +127,7 @@ export interface Model {
   rows: Record<string, ModelRow>;
   /** Lines on the board between two places. They light up while something goes that way. */
   wires?: [from: StagePlace, to: StagePlace][];
-  /** Space in pixels for labels that stand next to the board. */
+  /** Space in pixels for signs next to the board. Those at the sides are bigger on a wide stage, and so is their space. */
   room?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
 }
 /** Cells with values, such as an array, the bits of a number, or one call on the stack. */
@@ -144,8 +138,8 @@ export interface ModelRow {
   at: Point;
   /** What the cells hold at the start. '' is an empty cell. */
   cells: string[];
-  /** The name on a sign, and the point it stands above. */
-  label?: { text: string; at: Point };
+  /** The name on a sign, above or below a point. The point is counted from the corner of the row, so it moves along. */
+  label?: { text: string; at: Point; side?: 'below' };
   /** Shows 0, 1, 2 … in front of the cells. */
   hasIndexes?: boolean;
   /** Width and depth of a cell, if not those of the piece. */
@@ -153,6 +147,7 @@ export interface ModelRow {
 }
 export type PieceName = 'plate' | 'bit' | 'slot' | 'belt' | 'display' | 'slab' | 'held';
 export type Point = [x: number, y: number, z?: number];
+export type RowPlace = Pick<ModelRow, 'at' | 'cellSize'>;
 export interface AnimationFrame {
   caption: string;
   moves: AnimationMove[];
@@ -166,6 +161,12 @@ export interface AnimationFrame {
   appear?: string[];
   /** Nodes and rows that go once the moves are done. */
   vanish?: string[];
+  /**
+   * In a model: builds the scene again before anything moves. The rows named here get a new place or size, and the board
+   * and the scale fit what is seen from here on. So nothing keeps space free for what comes later. {} only fits again, as soon as
+   * the frame before is done. A search needs a scene of its own, which puts its row in the middle of the board.
+   */
+  places?: Record<string, RowPlace>;
 }
 /** A node, a row, or one cell of a row, such as "slots[2]". */
 export type StagePlace = string;
@@ -174,6 +175,10 @@ export interface AnimationMove {
   to: StagePlace;
   label: string;
   isLost?: boolean;
+  /** Starts when the move before it has arrived. For labels that would cover each other on the way. */
+  isAfterLast?: boolean;
+  /** In a model: only looks at one cell after another, along the front of their row. */
+  isSearch?: boolean;
 }
 export interface RowChange {
   /** New values by the place of their cell. They stay. */
@@ -198,16 +203,29 @@ export interface Section {
   quizId?: number;
 }
 
+/** An animation to look at before its lesson is written. */
+export interface Sample {
+  /** A name from the animations.ts of this path. */
+  animation: string;
+  name: string;
+  about: string;
+}
+
 export interface Path {
   name: string;
   title: string;
   /** What it is about. pathSummary() adds how it is built. */
   about?: string;
   sections: Section[];
-  /** One quiz on the whole path. Without it, every section ends with a bigger quiz. Never change or reuse an id. */
+  /**
+   * One quiz on the whole path. Without it, every section with a quizId ends with a bigger quiz. A path with moreToCome
+   * may have neither yet. Never change or reuse an id.
+   */
   finalQuiz?: { id: number; name: string };
   /** For a path that isn't finished: what is still missing. */
   moreToCome?: string;
+  /** For a path that has no levels yet. */
+  samples?: Sample[];
   /** By the id of their level. */
   projects: Record<number, Project>;
   /** Names are shared by all paths, so each is used once. */

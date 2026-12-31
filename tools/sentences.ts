@@ -5,13 +5,14 @@ import {
   ANIMATION_NAMES,
   BIG_QUIZZES,
   LEVELS,
+  PATHS,
   PROJECT_LEVELS,
   animationByName,
   projectOfLevel,
 } from '../src/content/index.ts';
 import { aboutBigQuiz, bigQuizLength, hoursText, quizTitle } from '../src/content/course-text.ts';
 import { plainText } from '../src/content/plain-text.ts';
-import type { Guess, Lesson, Question } from '../src/content/types.ts';
+import type { Lesson, Question, Sample } from '../src/content/types.ts';
 import { blanksOf, filledSentence, openQuestion, textAroundBlanks, TYPE_NAMES } from '../src/quiz/question.ts';
 import { MIXED_LENGTH, REVIEW_LENGTH } from '../src/quiz/quiz.ts';
 import { keyOf, spokenText } from '../src/voice/speech-text.ts';
@@ -32,8 +33,6 @@ const FIXED = [
   'Avoid it',
   'What it costs',
   'Remember',
-  'Take a guess',
-  'The answer',
   'What you build',
   'What you need',
   'Time',
@@ -127,8 +126,6 @@ const projectSentences = () =>
     return [title, goal, needs, hoursText(project), ...steps, doneWhen];
   });
 
-const guessSentences = (guess?: Guess) => (guess ? [guess.question, guess.right, ...guess.wrong, guess.why] : []);
-
 const lessonSentences = (lesson: Lesson) => [
   lesson.summary,
   lesson.example,
@@ -137,8 +134,6 @@ const lessonSentences = (lesson: Lesson) => [
   lesson.cost,
   ...lesson.steps,
   lesson.remember,
-  ...guessSentences(lesson.opening),
-  ...guessSentences(lesson.whatNext),
   ...lesson.questions.flatMap(questionSentences),
   ...captionsOfLesson(lesson),
 ];
@@ -173,6 +168,12 @@ const mostOptions = () =>
       .map((question) => openQuestion(question.id).options.length),
   );
 
+const sampleSentences = ({ animation, name, about }: Sample) => [
+  name,
+  about,
+  ...animationByName(animation).frames.map(({ caption }) => caption),
+];
+
 function sentencesByFile(): [file: string, sentences: string[]][] {
   const options = Array.from({ length: mostOptions() }, (_, index) => `Option ${index + 1}:`);
   const names = LESSONS.flatMap(({ name }) => [name, `Next: ${name}`]);
@@ -180,6 +181,7 @@ function sentencesByFile(): [file: string, sentences: string[]][] {
     ['ui', [...FIXED, ...Object.values(TYPE_NAMES), ...options, ...names]],
     ['results', [...levelSentences(), ...bigQuizSentences(), ...resultSentences()]],
     ['projects', projectSentences()],
+    ['samples', PATHS.flatMap(({ samples = [] }) => samples.flatMap(sampleSentences))],
     // The number in the file name is the lesson's id + 1
     ...LESSONS.map((lesson): [string, string[]] => [`lesson-${lesson.id + 1}`, lessonSentences(lesson)]),
   ];

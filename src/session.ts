@@ -5,16 +5,13 @@ import {
   hasLesson,
   lessonOfQuestion,
   levelById,
-  lessonById,
   levelOfLesson,
   pathOfQuestion,
   projectOfLevel,
   type CourseLevel,
 } from './content/index.ts';
-import type { Guess } from './content/types.ts';
 import { updateProgress, useProgress } from './progress/progress.ts';
 import { unreadLessons } from './progress/status.ts';
-import { isRightGuess, SKIPPED } from './quiz/guess.ts';
 import { canCheck, isAnswerRight, openQuestion, pickOption, takeBack, type OpenQuestion } from './quiz/question.ts';
 import { newQuiz, readQuiz, recordAnswer, recordResult, type Quiz, type QuizKind } from './quiz/quiz.ts';
 import { readSaved, writeSaved } from './saved.ts';
@@ -35,17 +32,17 @@ export interface LessonPlace {
 }
 
 interface Session {
-  view: 'start' | 'lesson' | 'quiz' | 'result' | 'project';
+  view: 'start' | 'lesson' | 'quiz' | 'result' | 'project' | 'sample';
   place: LessonPlace | null;
   /** The level whose project is open. */
   project: number | null;
+  /** The place of the open sample in its path. */
+  sample: number | null;
   /** The running quiz or, for "result", the finished one. */
   quiz: Quiz | null;
   question: OpenQuestion | null;
   /** A quiz the person left. It goes on from the start page or a lesson. */
   waitingQuiz: Quiz | null;
-  /** The chosen option of each question that a lesson asks along the way. Not saved: a guess counts for nothing. */
-  guesses: Record<string, number>;
   /** Which way lesson screens move: 1 forward, -1 back. */
   direction: 1 | -1;
   /** False until the first click or key, so opening the page doesn't move the focus. */
@@ -64,10 +61,10 @@ function firstSession(): Session {
   const nothing = {
     place: null,
     project: null,
+    sample: null,
     quiz: null,
     question: null,
     waitingQuiz: null,
-    guesses: {},
     direction: 1,
     hasActed: false,
   } as const;
@@ -139,6 +136,9 @@ export function openProject(level: number) {
   show({ ...leaveQuiz(), view: 'project', project: level });
 }
 
+/** One of the samples of the open path. */
+export const openSample = (sample: number) => show({ ...leaveQuiz(), view: 'sample', sample });
+
 export function markProject(level: number, isDone: boolean) {
   const { projects } = useProgress.getState();
   updateProgress({ projects: { ...projects, [level]: { isDone, changedAt: Date.now() } } });
@@ -205,36 +205,11 @@ export function moveInLesson(direction: 1 | -1) {
   else openLesson(lessonAfter(place.lesson));
 }
 
-export const openingKey = (lesson: number) => `opening ${lesson}`;
-export const whatNextKey = (lesson: number) => `next ${lesson}`;
-
-export function answerGuess(key: string, guess: Guess, answer: number) {
-  const { guesses } = get();
-  if (guesses[key] !== undefined) return;
-  useSession.setState({ guesses: { ...guesses, [key]: answer }, hasActed: true, direction: 1 });
-  if (answer !== SKIPPED) playTone(isRightGuess(guess, answer));
-}
-
-/** The lesson starts with a question that is still open. Who comes from a quiz wants to look something up instead. */
-export function isOpeningAsked({ view, place, guesses } = get()) {
-  if (view !== 'lesson' || place?.screen !== 0 || place.isFromQuiz) return false;
-  return lessonById(place.lesson).opening !== undefined && guesses[openingKey(place.lesson)] === undefined;
-}
-
-export function skipOpening() {
-  const { place } = get();
-  const opening = place && lessonById(place.lesson).opening;
-  if (opening) answerGuess(openingKey(place.lesson), opening, SKIPPED);
-}
-
 /** Reading goes on to the next lesson screen. In a quiz it waits for the person. False: a level ends here, so it stops. */
 export function moveAfterReading() {
   const { view, place } = get();
+  if (view === 'sample') return false;
   if (view !== 'lesson' || !place) return true;
-  if (isOpeningAsked()) {
-    skipOpening();
-    return true;
-  }
   const isLast = place.screen === LAST_LESSON_SCREEN;
   if (isLast && (place.isFromQuiz || isEndOfLevel(levelOfLesson(place.lesson), place.lesson))) return false;
   moveInLesson(1);
@@ -310,10 +285,10 @@ export function checkAnswer() {
 }
 
 /** Changes with every new screen, and only then. */
-export function screenKey(session: Session, path: number): string {
-  const { view, place, project, quiz, question } = session;
-  if (view === 'lesson') return `lesson ${place?.lesson} ${place?.screen} ${isOpeningAsked(session)}`;
+export function screenKey({ view, place, project, sample, quiz, question }: Session, path: number): string {
+  if (view === 'lesson') return `lesson ${place?.lesson} ${place?.screen}`;
   if (view === 'project') return `project ${project}`;
+  if (view === 'sample') return `sample ${path} ${sample}`;
   if (view === 'quiz') return `quiz ${JSON.stringify(quiz?.about)} ${quiz?.position} ${question?.isAnswered}`;
   return `${view} ${path}`;
 }

@@ -83,21 +83,16 @@ interface ValueProps {
   at: Point;
   /** In units. It never gets too small to read. */
   size?: number;
-  /** For one sign, such as 0 or 1: it lies on the block. Everything longer stays upright. */
-  isLying?: boolean;
   name?: string;
   children: ReactNode;
 }
 const SMALLEST_TEXT_PX = 14;
-export function Value({ at, size = 0.5, isLying = false, name, children }: ValueProps) {
+/** Always upright, so that all values face the same way. */
+export function Value({ at, size = 0.5, name, children }: ValueProps) {
   const unit = use(UnitContext);
   const { x, y } = useSpot()(at);
   return (
-    <text
-      className={classes('value', name)}
-      fontSize={Math.max(SMALLEST_TEXT_PX, size * unit)}
-      transform={isLying ? `matrix(.866 .5 -.866 .5 ${x} ${y})` : `translate(${x} ${y})`}
-    >
+    <text className={classes('value', name)} fontSize={Math.max(SMALLEST_TEXT_PX, size * unit)} x={x} y={y}>
       {children}
     </text>
   );
