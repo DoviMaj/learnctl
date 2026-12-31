@@ -141,21 +141,21 @@ function tooSmall(elements: HTMLElement[]) {
 }
 
 const SAMPLE_PX = 2;
-/** How much of a thing in a drawing nothing else stands in front of, from 0 to 1. */
+/** How much of a thing in a drawing nothing else stands in front of, from 0 to 1. A node of a scene has things in it. */
 function visiblePart(thing: SVGGElement) {
-  const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse')].filter(
-    (shape) => getComputedStyle(shape).fill !== 'none',
-  );
-  const toShape = thing.getScreenCTM()?.inverse();
+  // Parts of a thing can be moved or turned, so each shape has its own way from the screen
+  const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse')]
+    .filter((shape) => getComputedStyle(shape).fill !== 'none' && shape.checkVisibility({ opacityProperty: true }))
+    .map((shape) => ({ shape, toShape: shape.getScreenCTM()?.inverse() }));
   const { left, top, right, bottom } = thing.getBoundingClientRect();
   let ownCount = 0;
   let seenCount = 0;
   for (let x = left; x < right; x += SAMPLE_PX) {
     for (let y = top; y < bottom; y += SAMPLE_PX) {
-      const point = new DOMPoint(x, y).matrixTransform(toShape);
-      if (!shapes.some((shape) => shape.isPointInFill(point))) continue;
+      const point = new DOMPoint(x, y);
+      if (!shapes.some(({ shape, toShape }) => shape.isPointInFill(point.matrixTransform(toShape)))) continue;
       ownCount += 1;
-      if (document.elementFromPoint(x, y)?.closest('[data-thing]') === thing) seenCount += 1;
+      if (thing.contains(document.elementFromPoint(x, y))) seenCount += 1;
     }
   }
   return ownCount === 0 ? 0 : seenCount / ownCount;

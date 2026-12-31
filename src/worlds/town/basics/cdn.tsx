@@ -9,7 +9,7 @@ import { Road, Tree } from '../street.tsx';
 import { GroundSign } from './GroundSign.tsx';
 
 const ANA = groundAt(-9, -2.4);
-const BEN = groundAt(-9, 3.6);
+const BEN = groundAt(-9, 3.9);
 const CDN: Point = [0, 0];
 const SERVER = groundAt(14, 0.9);
 /** Where the road turns, in the middle of the sea. */
@@ -183,11 +183,11 @@ export const cdn: Scene = {
   },
   routes: {
     'ana-madrid>cdn-in-madrid': [
-      [ANA[0] + 2.6, ANA[1]],
+      [ANA[0] + 3.5, ANA[1]],
       [-0.9, ANA[1]],
     ],
-    'ben-madrid>cdn-in-madrid': [[BEN[0] + 2.4, BEN[1]], BENS_TURN, [BENS_TURN[0], 2.2]],
-    'cdn-in-madrid>your-server-us': [[3, 0], TURN, [TURN[0], SERVER[1] + 2.9]],
+    'ben-madrid>cdn-in-madrid': [[BEN[0] + 3, BEN[1]], BENS_TURN, [BENS_TURN[0], 2.2]],
+    'cdn-in-madrid>your-server-us': [[3.7, 0], TURN, [TURN[0], SERVER[1] + 2.9]],
   },
   driveMs: { 'ana-madrid>cdn-in-madrid': 1100, 'ben-madrid>cdn-in-madrid': 1300, 'cdn-in-madrid>your-server-us': 2100 },
   focus: [

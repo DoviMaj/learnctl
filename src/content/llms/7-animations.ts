@@ -118,10 +118,10 @@ export const animations: AnimationSet = {
   },
   'two-kinds-of-waiting': {
     nodes: {
-      text: { label: 'Your text', x: 17, y: 50 },
-      model: { label: 'Model', x: 50, y: 50 },
-      memory: { label: 'Weights in memory', x: 50, y: 90 },
-      answer: { label: 'Chat answer', x: 83, y: 50 },
+      text: { label: 'Your text', x: 17, y: 26 },
+      model: { label: 'Model', x: 50, y: 26 },
+      memory: { label: 'Weights in memory', x: 50, y: 78 },
+      answer: { label: 'Chat answer', x: 83, y: 26 },
     },
     frames: [
       {
