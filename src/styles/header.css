@@ -76,49 +76,70 @@
   stroke-linecap: round;
 }
 .header-tools,
-.screen-bar > .theme-switch,
+.screen-bar .theme-switch,
 .on-wide {
   display: none;
 }
+/* The middle of the row is the middle of the screen, whatever stands beside it */
+.screen-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
 .leave-button {
-  margin-right: auto;
+  justify-self: start;
+  gap: 6px;
 }
-.page-number {
-  display: inline-flex;
-  align-items: center;
-}
-.page-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 44px;
-  height: 44px;
-  color: var(--ink);
-}
-.page-back.is-first {
-  display: none;
-}
-.page-back svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
+.leave-button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
-  stroke-width: 2.6;
+  stroke-width: 3;
   stroke-linecap: round;
-  stroke-linejoin: round;
+}
+.bar-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.bar-middle {
+  position: relative;
+}
+.run-note {
+  position: absolute;
+  top: calc(50% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  line-height: 1.2;
 }
 .progress-track {
+  --track: color-mix(in srgb, var(--soft) 45%, var(--sky));
+  display: flex;
+  /* The same room on both sides, enough for the cross and its word */
+  width: min(240px, 100vw - 204px);
+}
+/* High enough for a thumb. The line in it is thin. */
+.progress-piece {
+  display: grid;
   flex: 1;
+  align-items: center;
+  height: 44px;
+  padding: 0 2px;
+}
+.progress-piece > span,
+.progress-track[role='progressbar'] {
   height: 8px;
-  border-radius: 2px;
-  background: var(--line);
+  border-radius: 4px;
+  background: var(--track);
   overflow: hidden;
 }
 .progress-track i {
   display: block;
   height: 100%;
-  background: var(--mark);
+  border-radius: 4px;
+  background: var(--go);
   transition: width 0.3s;
 }
 
@@ -255,7 +276,13 @@
     display: flex;
     gap: 30px;
   }
-  .screen-bar > .theme-switch {
+  .bar-end {
+    gap: 30px;
+  }
+  .progress-track {
+    width: 320px;
+  }
+  .screen-bar .theme-switch {
     display: inline-grid;
   }
   #menu,
@@ -269,9 +296,6 @@
   }
   .on-wide {
     display: inline;
-  }
-  .page-back {
-    margin-right: 14px;
   }
   #menu-panel {
     inset: 84px var(--gap) auto auto;

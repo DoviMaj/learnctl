@@ -57,6 +57,7 @@
 .short-answer b {
   font-weight: 600;
 }
+.your-answer ol,
 .short-answer ol,
 .short-answer ul {
   padding-left: 22px;
@@ -81,6 +82,7 @@
   padding-left: 4px;
 }
 .screen .steps,
+.your-answer ol,
 .short-answer ol {
   list-style: decimal;
 }

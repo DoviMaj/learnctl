@@ -205,6 +205,12 @@ export function moveInLesson(direction: 1 | -1) {
   else openLesson(lessonAfter(place.lesson));
 }
 
+export function openLessonPage(screen: number) {
+  const { place } = get();
+  if (!place || place.screen === screen) return;
+  showLesson({ ...place, screen }, { direction: screen > place.screen ? 1 : -1 });
+}
+
 /** Reading goes on to the next lesson screen. In a quiz it waits for the person. False: a level ends here, so it stops. */
 export function moveAfterReading() {
   const { view, place } = get();

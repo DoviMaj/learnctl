@@ -125,6 +125,11 @@ const inside = {
     ];
   },
 
+  /** Drawn with icons and flying labels: no scene and no model. */
+  isFlat(name: string) {
+    const animation = content.animationByName(name);
+    return !animation.model && !sceneOf(animation);
+  },
   lessonsWithScene: () =>
     content.LEVELS.flatMap((level) => level.lessons)
       .filter(({ animation }) => animation && sceneOf(content.animationByName(animation)))

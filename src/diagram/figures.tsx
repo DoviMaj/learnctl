@@ -1,8 +1,8 @@
 // The figures of the drawings: people and AI agents, cut from slanted blocks like the houses. Each stands at x, y and looks
 // to the front left, or with `heading="right"` to the front right. Nobody wears anything on their head.
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
-import { Disc, Face } from '../drawing/shapes.tsx';
-import { toScreen, type Point } from '../drawing/projection.ts';
+import { Disc } from '../drawing/shapes.tsx';
+import { polygonPoints, toScreen } from '../drawing/projection.ts';
 import type { Tone } from '../worlds/town/buildings.tsx';
 import { Ball } from './shapes3d.tsx';
 
@@ -37,7 +37,12 @@ const METAL = shades(
   'light-dark(#3f4256, #585c73)',
   '#262838',
 );
-const DARK_HAIR = shades('#4a4350', '#332d38', '#241f28', '#17131a');
+const DARK_HAIR = shades(
+  'light-dark(#4a4350, #6a6272)',
+  'light-dark(#332d38, #4b4452)',
+  'light-dark(#241f28, #37313d)',
+  '#17131a',
+);
 const RED_HAIR = shades('#c96f3a', '#a9521f', '#823b12', '#5f290a');
 const SHOES = shades(
   'light-dark(#5b5360, #8d8593)',
@@ -46,12 +51,9 @@ const SHOES = shades(
   '#1c181f',
 );
 const SAND = shades('#f0dfc0', '#d9c096', '#b99d70', '#957a4d');
-const BLACK_CLOTHES = shades(
-  'light-dark(#5d6675, #7b8596)',
-  'light-dark(#3a4250, #566072)',
-  'light-dark(#272d38, #3f4757)',
-  '#171b23',
-);
+const WHITE_STRIPE = shades('#fff', '#f1f3f5', '#ccd3da', '#5d6675');
+const BLACK_STRIPE = shades('#4d5461', '#2b303a', '#1c2027', '#5d6675');
+const MASK = shades('#4d5461', '#262a33', '#171a20', '#0c0e12');
 const SKINS = {
   light: shades('#ffe3cb', '#f3c6a2', '#d9a27a', '#ad7a54'),
   brown: shades('#dba87c', '#c08a5c', '#9c6b42', '#754d2b'),
@@ -62,6 +64,11 @@ const EYE_LIGHT = '#7df0ff';
 const EYE_PROBLEM = '#ff9f7a';
 
 const Heading = createContext<'left' | 'right'>('left');
+/** Of the lines around each side. Without it, they are as in every other drawing. */
+const LineWidth = createContext<number | undefined>(undefined);
+const Side = ({ className, corners }: { className: string; corners: readonly Spot[] }) => (
+  <polygon className={className} style={{ strokeWidth: useContext(LineWidth) }} points={polygonPoints(corners)} />
+);
 function useTurn() {
   const heading = useContext(Heading);
   return ([x, y, z]: Spot): Spot => (heading === 'right' ? [y, x, z] : [x, y, z]);
@@ -102,8 +109,14 @@ function shadeOf(side: readonly Spot[], inside: Spot) {
   return left > right ? 'is-left' : 'is-right';
 }
 
+interface SolidProps {
+  low: readonly Spot[];
+  high: readonly Spot[];
+  /** Only the walls, for something that goes around another block. */
+  isOpen?: boolean;
+}
 /** A block between two rings of four corners. */
-function Solid({ low, high }: { low: readonly Spot[]; high: readonly Spot[] }) {
+function Solid({ low, high, isOpen }: SolidProps) {
   const turn = useTurn();
   const [bottom, top] = [low.map(turn), high.map(turn)];
   const inside = middleOf([...bottom, ...top]);
@@ -111,9 +124,9 @@ function Solid({ low, high }: { low: readonly Spot[]; high: readonly Spot[] }) {
     const next = (side + 1) % 4;
     return [bottom[side], bottom[next], top[next], top[side]];
   });
-  return [bottom, ...walls, top].map((side, index) => {
+  return (isOpen ? walls : [bottom, ...walls, top]).map((side, index) => {
     const shade = shadeOf(side, inside);
-    return shade && <Face key={index} className={shade} corners={side} />;
+    return shade && <Side key={index} className={shade} corners={side} />;
   });
 }
 /** Blocks on top of each other: each ring is where one ends and the next begins. */
@@ -137,14 +150,8 @@ function Beam({ from, to, thickness }: { from: Spot; to: Spot; thickness: number
 
 function Plate({ color, corners }: { color: string; corners: readonly Spot[] }) {
   const turn = useTurn();
-  return <polygon fill={color} points={cornersToPoints(corners.map(turn))} />;
+  return <polygon fill={color} points={polygonPoints(corners.map(turn))} />;
 }
-const cornersToPoints = (corners: readonly Point[]) =>
-  corners
-    .map(toScreen)
-    .map(({ left, top }) => `${left},${top}`)
-    .join(' ');
-
 function Joint({ at, radius }: { at: Spot; radius: number }) {
   const [x, y, z] = useTurn()(at);
   return (
@@ -154,13 +161,13 @@ function Joint({ at, radius }: { at: Spot; radius: number }) {
   );
 }
 
-function Parcel() {
+function Parcel({ y = 0.92, z = 0.95 }) {
   const PARCEL = shades('#fff', '#f3efe6', '#d8d1c1', '#9c947f');
-  const top = 1.38;
+  const top = z + 0.43;
   return (
     <g style={PARCEL} data-part="parcel">
-      <Solid low={flat([0, 0.92, 0.95], [0.6, 0.6])} high={flat([0, 0.92, top], [0.6, 0.6])} />
-      <Plate color="#e2432e" corners={flat([0, 0.92, top], [0.1, 0.6])} />
+      <Solid low={flat([0, y, z], [0.6, 0.6])} high={flat([0, y, top], [0.6, 0.6])} />
+      <Plate color="#e2432e" corners={flat([0, y, top], [0.1, 0.6])} />
     </g>
   );
 }
@@ -325,119 +332,236 @@ export function Robot({ tone = 'violet', pose = 'standing', ...place }: FigurePr
   return <Figure {...place} body={body} hands={hands} />;
 }
 
-/** The middle of the hand in each pose. A sleeve goes there from the shoulder. */
-const HAND_AT: Record<Pose, (side: number) => Spot> = {
-  standing: (side) => [side * 0.5, 0.05, 1.08],
-  waiting: (side) => (side > 0 ? [1, -0.12, 2.1] : [-0.5, 0.05, 1.08]),
-  problem: (side) => (side > 0 ? [1, -0.12, 2.2] : [-0.7, 0.1, 2.2]),
-  working: (side) => [side * 0.34, 0.8, 1.2],
-  'handing over': (side) => [side * 0.4, 0.8, 1.22],
-};
+type Ring = readonly Spot[];
+/** A part of the clothes: in one colour, or in stripes from black to white and back. */
+function Cloth({ low, high, stripes }: { low: Ring; high: Ring; stripes?: number }) {
+  if (!stripes) return <Solid low={low} high={high} />;
+  const ringAt = (share: number) =>
+    low.map((corner, index) => plus(times(corner, 1 - share), times(high[index], share)));
+  return Array.from({ length: stripes }, (_, stripe) => (
+    <g key={stripe} style={stripe % 2 ? WHITE_STRIPE : BLACK_STRIPE}>
+      <Solid low={ringAt(stripe / stripes)} high={ringAt((stripe + 1) / stripes)} />
+    </g>
+  ));
+}
+
+/** One side alone, with the shade of the left. */
+function LeftFace({ corners }: { corners: Ring }) {
+  const turn = useTurn();
+  return <Side className="is-left" corners={corners.map(turn)} />;
+}
+
+/** Thin, so that the small sides of the face stay clear. */
+const PERSON_LINES = 0.35;
+const HIP = 0.95;
+const SHOULDER = 1.87;
+const HEAD = 2.07;
+/** How far the arms are from the middle. */
+const ARM = 0.43;
+const TABLE = 1.12;
+
 interface Look {
   skin: CSSProperties;
-  top?: CSSProperties;
-  topTone?: Tone;
-  legs: CSSProperties;
+  hair: CSSProperties;
+  /** The colour of the jacket. Without one, the clothes have black and white stripes. */
+  jacket?: Tone;
   isMasked?: boolean;
 }
 
 function Human({ look, pose = 'standing', ...place }: FigureProps & { look: Look }) {
-  const { skin, top, topTone, legs, isMasked } = look;
-  const headLow = 1.98;
-  const leg = (x: number) => (
+  const { skin, hair, jacket, isMasked } = look;
+  const isAtWork = pose === 'working' || pose === 'handing over';
+  const stripes = (count: number) => (jacket ? undefined : count);
+
+  const leg = (x: number, ahead: number) => (
     <>
-      <g style={legs}>
-        <Solid low={flat([x, 0, 0.08], [0.2, 0.24])} high={flat([x, 0, 0.95], [0.27, 0.34])} />
+      <g style={SAND}>
+        <Cloth
+          low={flat([x, ahead, 0.08], [0.2, 0.24])}
+          high={flat([x, ahead, HIP], [0.27, 0.34])}
+          stripes={stripes(5)}
+        />
       </g>
       <g style={SHOES}>
-        <Solid low={flat([x, 0.07, 0], [0.22, 0.42])} high={flat([x, 0.02, 0.11], [0.2, 0.3])} />
+        <Solid low={flat([x, ahead + 0.07, 0], [0.22, 0.42])} high={flat([x, ahead + 0.02, 0.11], [0.2, 0.3])} />
       </g>
     </>
   );
-  const arm = (side: number) => {
-    const hand = HAND_AT[pose](side);
-    const shoulder: Spot = [side * 0.46, 0, 1.72];
-    const cuff = plus(hand, times(unitOf(plus(shoulder, times(hand, -1))), 0.08));
+  const loweredArm = (side: number, ahead: number) => {
+    const [x, handX] = [side * ARM * 1.17, side * ARM * 1.2];
     return (
-      <g data-part={side > 0 ? 'near-arm' : 'far-arm'}>
+      <>
         <g style={skin}>
           <Solid
-            low={flat(plus(hand, [0, 0, -0.08]), [0.15, 0.15])}
-            high={flat(plus(hand, [0, 0, 0.08]), [0.15, 0.15])}
+            low={flat([handX, ahead * 1.5, SHOULDER - 0.86], [0.12, 0.15])}
+            high={flat([handX, ahead * 1.5, SHOULDER - 0.7], [0.12, 0.15])}
           />
         </g>
-        <g className={topTone} style={top}>
-          <Beam from={cuff} to={shoulder} thickness={0.21} />
+        <g className={jacket}>
+          <Cloth
+            low={flat([x, ahead, SHOULDER - 0.72], [0.17, 0.2])}
+            high={flat([x, ahead, SHOULDER - 0.02], [0.2, 0.26])}
+            stripes={stripes(4)}
+          />
+        </g>
+      </>
+    );
+  };
+  /** The upper arm goes to the side and the lower arm goes up. */
+  const raisedArm = (side: number) => {
+    const x = side * ARM * 2.05;
+    return (
+      <>
+        <g className={jacket} style={jacket ? undefined : BLACK_STRIPE}>
+          <Beam from={[side * ARM, 0, SHOULDER - 0.16]} to={[x + side * 0.08, 0, SHOULDER - 0.24]} thickness={0.21} />
+        </g>
+        <g className={jacket}>
+          <Cloth
+            low={flat([x, 0, SHOULDER - 0.18], [0.2, 0.22])}
+            high={flat([x + side * 0.05, 0, SHOULDER + 0.28], [0.17, 0.19])}
+            stripes={stripes(3)}
+          />
+        </g>
+        <g style={skin}>
+          <Solid
+            low={flat([x + side * 0.05, 0, SHOULDER + 0.28], [0.13, 0.15])}
+            high={flat([x + side * 0.05, 0, SHOULDER + 0.45], [0.13, 0.15])}
+          />
+        </g>
+      </>
+    );
+  };
+  const upperArm = (side: number) => (
+    <g className={jacket}>
+      <Cloth
+        low={flat([side * ARM * 1.12, 0.12, SHOULDER - 0.5], [0.18, 0.3])}
+        high={flat([side * ARM * 1.12, 0.02, SHOULDER - 0.04], [0.2, 0.26])}
+        stripes={stripes(3)}
+      />
+    </g>
+  );
+  const lowerArm = (side: number) => {
+    const [x, handX] = [side * ARM * 1.02, side * ARM * 0.96];
+    // From the elbow to the hand, so that the stripes go around the arm
+    const across = (y: number): Spot[] => [
+      [x - 0.08, y, TABLE],
+      [x + 0.08, y, TABLE],
+      [x + 0.08, y, TABLE + 0.17],
+      [x - 0.08, y, TABLE + 0.17],
+    ];
+    return (
+      <g data-part={side > 0 ? 'near-arm' : 'far-arm'}>
+        <g className={jacket}>
+          <Cloth low={across(0.17)} high={across(0.67)} stripes={stripes(3)} />
+        </g>
+        <g style={skin}>
+          <Solid
+            low={flat([handX, 0.75, TABLE + 0.01], [0.14, 0.17])}
+            high={flat([handX, 0.75, TABLE + 0.14], [0.14, 0.17])}
+          />
         </g>
       </g>
     );
   };
-  const onFace = (left: number, low: number, width: number, height: number): Spot[] => [
-    [left, 0.215, headLow + low],
-    [left + width, 0.215, headLow + low],
-    [left + width, 0.215, headLow + low + height],
-    [left, 0.215, headLow + low + height],
+  const arm = (side: number, ahead: number) => {
+    if (isAtWork) return upperArm(side);
+    const isUp = pose === 'problem' || (pose === 'waiting' && side > 0);
+    return <g data-part={side > 0 ? 'near-arm' : 'far-arm'}>{isUp ? raisedArm(side) : loweredArm(side, ahead)}</g>;
+  };
+
+  const shirtFront: Spot[] = [
+    [0.06, 0.25, SHOULDER],
+    [0.24, 0.25, SHOULDER],
+    [0.2, 0.24, SHOULDER - 0.42],
+    [0.08, 0.24, SHOULDER - 0.42],
   ];
-  const eyeColor = isMasked || skin === SKINS.dark ? '#fff6ea' : '#241f28';
+  const shirt = (
+    <g className={jacket === 'gold' ? 'teal' : 'gold'}>
+      <Solid low={flat([0, 0.02, SHOULDER], [0.46, 0.46])} high={flat([0, 0.02, SHOULDER + 0.15], [0.36, 0.38])} />
+      <LeftFace corners={shirtFront} />
+    </g>
+  );
+  const eye = (x: number) => (
+    <Plate
+      color={skin === SKINS.dark ? '#fff6ea' : '#241f28'}
+      corners={[
+        [x, 0.214, HEAD + 0.17],
+        [x + 0.045, 0.214, HEAD + 0.17],
+        [x + 0.045, 0.214, HEAD + 0.255],
+        [x, 0.214, HEAD + 0.255],
+      ]}
+    />
+  );
   const head = (
     <g data-part="head">
       <g style={skin}>
-        <Solid low={flat([0, 0, 1.84], [0.2, 0.2])} high={flat([0, 0, headLow], [0.2, 0.2])} />
         <Stack
           rings={[
-            flat([0, 0, headLow], [0.34, 0.36]),
-            flat([0, 0, headLow + 0.14], [0.42, 0.42]),
-            flat([0, 0, headLow + 0.38], [0.42, 0.42]),
+            flat([0, 0, HEAD], [0.34, 0.36]),
+            flat([0, 0, HEAD + 0.14], [0.42, 0.42]),
+            flat([0, 0, HEAD + 0.38], [0.42, 0.42]),
           ]}
         />
       </g>
-      {isMasked && <Plate color="#171b23" corners={onFace(-0.21, 0.14, 0.42, 0.15)} />}
-      <Plate color={eyeColor} corners={onFace(-0.13, 0.17, 0.05, 0.085)} />
-      <Plate color={eyeColor} corners={onFace(0.07, 0.17, 0.05, 0.085)} />
-      <g style={isMasked ? RED_HAIR : DARK_HAIR}>
-        <Solid
-          low={flat([0, -0.14, headLow + 0.12], [0.44, 0.15])}
-          high={flat([0, -0.14, headLow + 0.38], [0.43, 0.15])}
-        />
-        <Solid low={flat([0, 0, headLow + 0.37], [0.43, 0.43])} high={flat([0, 0, headLow + 0.43], [0.36, 0.36])} />
+      {isMasked && (
+        <g style={MASK}>
+          <Solid low={flat([0, 0, HEAD - 0.01], [0.35, 0.37])} high={flat([0, 0, HEAD + 0.15], [0.43, 0.43])} isOpen />
+        </g>
+      )}
+      {eye(-0.13)}
+      {eye(0.07)}
+      <g style={hair}>
+        <Solid low={flat([0, -0.15, HEAD + 0.2], [0.45, 0.16])} high={flat([0, -0.15, HEAD + 0.4], [0.46, 0.18])} />
+        {isMasked ? (
+          // Short, or it would look like a cap above the mask
+          <Solid low={flat([0, 0, HEAD + 0.33], [0.45, 0.45])} high={flat([0, 0, HEAD + 0.44], [0.38, 0.38])} />
+        ) : (
+          <Solid low={flat([0, 0, HEAD + 0.36], [0.46, 0.46])} high={flat([0, 0.05, HEAD + 0.6], [0.54, 0.56])} />
+        )}
       </g>
     </g>
   );
-  const coat = (
-    <g className={topTone} style={top}>
-      <Solid low={flat([0, 0, 0.93], [0.56, 0.42])} high={flat([0, 0, 1.86], [0.82, 0.5])} />
-    </g>
-  );
-  const hasHandsInFront = pose === 'working' || pose === 'handing over';
+  const stride = isAtWork ? 0 : 0.05;
   const body = (
     <>
-      {leg(-0.17)}
-      {leg(0.17)}
-      {!hasHandsInFront && arm(-1)}
-      {coat}
+      {leg(-0.17, -stride)}
+      {leg(0.17, stride)}
+      {arm(-1, 0.05)}
+      <g className={jacket}>
+        <Cloth low={flat([0, 0, HIP], [0.56, 0.42])} high={flat([0, 0, SHOULDER], [0.86, 0.5])} stripes={stripes(5)} />
+      </g>
+      {jacket && shirt}
+      {arm(1, -0.03)}
+      <g style={skin}>
+        <Solid low={flat([0, 0, SHOULDER], [0.2, 0.2])} high={flat([0, 0, HEAD], [0.2, 0.2])} />
+      </g>
       {head}
     </>
   );
-  const hands = (
+  const hands = isAtWork && (
     <>
-      {hasHandsInFront && arm(-1)}
-      {pose === 'handing over' && <Parcel />}
-      {arm(1)}
+      {lowerArm(-1)}
+      {pose === 'handing over' && <Parcel y={0.86} z={TABLE - 0.1} />}
+      {lowerArm(1)}
     </>
   );
-  return <Figure {...place} body={body} hands={hands} />;
+  return (
+    <LineWidth value={PERSON_LINES}>
+      <Figure {...place} body={body} hands={hands} />
+    </LineWidth>
+  );
 }
 
-/** `tone` is the colour of the clothes. */
+/** `tone` is the colour of the jacket. */
 export const Person = ({
   tone = 'teal',
   skin = 'dark',
   ...props
 }: FigureProps & { tone?: Tone; skin?: keyof typeof SKINS }) => (
-  <Human {...props} look={{ skin: SKINS[skin], topTone: tone, legs: SAND }} />
+  <Human {...props} look={{ skin: SKINS[skin], hair: DARK_HAIR, jacket: tone }} />
 );
 
-/** Someone who breaks in: black clothes and a mask over the eyes. */
+/** Someone who breaks in: a mask over the mouth and nose, and striped prison clothes. */
 export const Attacker = (props: FigureProps) => (
-  <Human {...props} look={{ skin: SKINS.light, top: BLACK_CLOTHES, legs: BLACK_CLOTHES, isMasked: true }} />
+  <Human {...props} look={{ skin: SKINS.light, hair: RED_HAIR, isMasked: true }} />
 );

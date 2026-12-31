@@ -97,6 +97,18 @@ function YourAnswer({ open }: { open: OpenQuestion }) {
   if (open.isRight || answers.length === 0) return null;
   // What someone typed has no recording
   const recorded = open.question.type === 'type' ? [] : answers;
+  if (open.question.type === 'order') {
+    return (
+      <div className="your-answer" ref={speaks('You answered:', ...recorded)}>
+        You answered:
+        <ol>
+          {answers.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
   return (
     <p className="your-answer" ref={speaks('You answered:', ...recorded)}>
       You answered: {answers.join(', ')}

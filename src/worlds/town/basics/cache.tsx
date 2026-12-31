@@ -72,7 +72,7 @@ export const cache: Scene = {
         ]}
       />
       <Tree x={5.4} y={-8} />
-      <Tree x={8.9} y={-1.2} size={0.9} />
+      <Tree x={8.9} y={-2.4} size={0.9} />
       <Tree x={-3.4} y={0.2} size={0.9} />
     </>
   ),
@@ -143,7 +143,7 @@ export const cache: Scene = {
     'node>redis': [
       [2.7, 0],
       [4, 0],
-      [4, -1.9],
+      [4, -1.2],
     ],
     'node>postgres': [
       [2.7, 0],

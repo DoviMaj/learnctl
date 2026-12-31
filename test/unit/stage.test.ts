@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { PATHS } from '../../src/content/index.ts';
 import type { Animation } from '../../src/content/types.ts';
-import { centreOf, chapterAt, leavingCells, pictureAt, readPlace, sceneFrame } from '../../src/motion/stage.ts';
+import {
+  centreOf,
+  chapterAt,
+  leavingCells,
+  nodeTop,
+  pictureAt,
+  readPlace,
+  sceneFrame,
+} from '../../src/motion/stage.ts';
 
 const animation: Animation = {
   nodes: { hash: { label: 'Hash', x: 20, y: 50 }, late: { label: 'Late', x: 80, y: 50 } },
@@ -36,7 +45,7 @@ const animation: Animation = {
 test('a place is a node, a row or one cell of a row', () => {
   assert.deepEqual(readPlace('slots[12]'), { name: 'slots', cell: 12 });
   assert.deepEqual(readPlace('hash'), { name: 'hash', cell: undefined });
-  assert.deepEqual(centreOf(animation, 'hash'), { x: 20, y: 43 });
+  assert.deepEqual(centreOf(animation, 'hash'), { x: 20, y: nodeTop(50) });
 });
 
 test('cells and signs change once the moves of a frame are done, and stay', () => {
@@ -100,4 +109,15 @@ test('a scene that only fits what is left is built as soon as the frame before i
   assert.equal(sceneFrame(built, 0, true), 1);
   assert.equal(sceneFrame(built, 1, true), 1, 'what is new comes with its own frame');
   assert.equal(sceneFrame(built, 2, true), 2);
+});
+
+test('the icons of the first row keep clear of the upper edge', () => {
+  // On a laptop, half an icon is 38 of 420 px
+  const min = (38 + 8) / 4.2;
+  for (const shown of PATHS.flatMap(({ animations }) => Object.values(animations))) {
+    if (shown.model) continue;
+    for (const { label, y } of Object.values(shown.nodes)) {
+      assert.ok(nodeTop(y) >= min, `${label} at ${y}`);
+    }
+  }
 });

@@ -9,8 +9,14 @@
 }
 /* A flat drawing with smaller things needs less of the page */
 .lesson-how .is-story .stage:not(.scene) {
-  height: 262px;
+  height: 284px;
   border-bottom: 1px solid var(--line);
+}
+@media (min-width: 380px) {
+  /* Here names need fewer lines */
+  .lesson-how .is-story .stage:not(.scene) {
+    height: 262px;
+  }
 }
 .lesson-how .is-story .stage.is-two-rows {
   height: 220px;

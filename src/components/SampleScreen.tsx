@@ -18,7 +18,7 @@ export function SampleScreen({ place }: { place: number }) {
   const isLast = place === samples.length - 1;
   return (
     <>
-      <ScreenBar hasVoice={false}>
+      <ScreenBar closes="sample" hasVoice={false}>
         <span className="page-number">
           Sample {place + 1} of {samples.length}
         </span>

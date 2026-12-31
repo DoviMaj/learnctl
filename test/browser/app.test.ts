@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
-import { freePort, launchBrowser, openPage, VOICES } from './setup.ts';
+import { freePort, launchBrowser, openPage, silenceDeviceVoice, VOICES } from './setup.ts';
 
 const PORT = await freePort();
 const ADDRESS = `http://localhost:${PORT}/`;
@@ -41,6 +41,25 @@ test('the app is called learnctl and starts with system design', async () => {
   assert.equal(await page.locator('h1').textContent(), 'System design');
   assert.equal(await page.locator('[data-account]').count(), 0, 'no sign-in without the API');
   assert.deepEqual(problems, []);
+});
+
+test('nobody hears the voice of the computer in a test', async () => {
+  const { page } = await openApp();
+  const events = await page.evaluate(async () => {
+    if (/native code/.test(speechSynthesis.speak.toString())) throw new Error('The real voice would speak');
+    const heard: string[] = [];
+    for (const isCancelled of [false, true]) {
+      const utterance = new SpeechSynthesisUtterance('Hello');
+      for (const type of ['start', 'end']) utterance.addEventListener(type, () => heard.push(type));
+      const end = new Promise((resolve) => utterance.addEventListener('end', resolve));
+      speechSynthesis.speak(utterance);
+      await Promise.resolve();
+      if (isCancelled) speechSynthesis.cancel();
+      await end;
+    }
+    return heard;
+  });
+  assert.deepEqual(events, ['start', 'end', 'start', 'end']);
 });
 
 test('a chosen voice goes on at the same line and is remembered', async () => {
@@ -110,6 +129,7 @@ test('one sample plays at a time, stops by itself or with its button, and choose
 
 test('progress from the first version of the app is taken over', async () => {
   const context = await browser.newContext();
+  await silenceDeviceVoice(context);
   await context.addInitScript(() => {
     const first = { read: { 0: 1, 1: 1 }, V: { 0: { best: 8, times: 1 } }, miss: ['12-1'], days: {}, p: 0, ts: 5 };
     localStorage.setItem('sd-path', JSON.stringify(first));
@@ -213,12 +233,12 @@ test('in a lesson, all text is there from the start and the animation plays besi
     assert.deepEqual(await last.boundingBox(), lastBox, 'the text stays where it is');
 
     await sentences.first().click();
-    assert.equal(await present.textContent(), await textAt(0));
+    await page.locator('.told[aria-current]', { hasText: await textAt(0) }).waitFor();
     await page.getByRole('button', { name: /^Play/ }).waitFor();
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 300)));
     assert.equal(await present.textContent(), await textAt(0), 'scrolling changes nothing');
-    await page.getByRole('button', { name: 'Next step' }).click();
+    await page.getByRole('button', { name: 'Step on' }).click();
     await page.locator('.told[aria-current]', { hasText: await textAt(1) }).waitFor();
     await last.click();
     await page.getByRole('button', { name: 'Play again' }).waitFor({ timeout: 15_000 });
@@ -233,9 +253,14 @@ test('on a phone turned sideways, the drawing and the present sentence are both 
   for (const lesson of [0, 2, 402]) {
     await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
     const sentences = page.locator('.told');
+    const isPresent = async (step: number) => {
+      const caption = (await sentences.nth(step - 1).textContent()) ?? '';
+      await page.locator('.told[aria-current]', { hasText: caption }).waitFor();
+    };
     await sentences.first().click();
-    const next = page.getByRole('button', { name: 'Next step' });
+    const next = page.getByRole('button', { name: 'Step on' });
     for (let step = 1; ; step++) {
+      await isPresent(step);
       const [stage, sentence, top, bottom] = await Promise.all(
         ['.stage', '.told[aria-current]', '.screen-bar', '.action-bar'].map((part) => page.locator(part).boundingBox()),
       );
@@ -261,8 +286,8 @@ test('Step does not move the page while the present sentence is in sight', async
     window.inside.session.choosePath(chosen);
     window.inside.session.openSample(1);
   }, path);
-  await page.getByRole('button', { name: 'Next step' }).click();
-  await page.getByRole('button', { name: 'Previous step' }).click();
+  await page.getByRole('button', { name: 'Step on' }).click();
+  await page.getByRole('button', { name: 'Step back' }).click();
   assert.equal(await page.evaluate(() => scrollY), 0);
 });
 
@@ -273,7 +298,7 @@ test('with reduced motion the last step shows at once, and an animation is neede
   const last = await page.locator('.told').last().textContent();
   assert.equal(await page.locator('.told[aria-current]').textContent(), last);
   await page.locator('.told').first().click();
-  assert.notEqual(await page.locator('.told[aria-current]').textContent(), last);
+  await page.locator('.told[aria-current]', { hasNotText: last ?? '' }).waitFor();
 
   await page.evaluate(() => window.inside.showDiagram(4));
   await page.getByRole('heading', { name: 'How it works' }).waitFor();
@@ -286,9 +311,10 @@ test('an animation in a quiz plays, waits and steps', async () => {
     const { LEVELS, animationByName } = window.inside.content;
     const questions = LEVELS.flatMap((level) => level.lessons).flatMap((lesson) => lesson.questions);
     const question = questions.find(
-      ({ animation }) => animation && animationByName(animation).frames[0].moves.length > 0,
+      ({ animation }) =>
+        animation && window.inside.isFlat(animation) && animationByName(animation).frames[0].moves.length > 0,
     );
-    if (!question?.animation) throw new Error('No question has an animation that starts with a move');
+    if (!question?.animation) throw new Error('No question has a flat animation that starts with a move');
     window.inside.ask(question.id);
     window.inside.answer(true);
     return animationByName(question.animation).frames.map(({ caption }) => caption);
@@ -362,7 +388,7 @@ test('night mode follows the device until someone chooses, and the choice stays'
 test('nothing in an animation covers something else on a small phone, at any step', async () => {
   const { page } = await openApp({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
   await page.clock.install();
-  const next = page.getByRole('button', { name: 'Next step' });
+  const next = page.getByRole('button', { name: 'Step on' });
   const crowded: string[] = [];
   for (const name of await page.evaluate(() => window.inside.animationNames())) {
     await page.evaluate(() => window.inside.session.openStart());

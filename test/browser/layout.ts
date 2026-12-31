@@ -74,7 +74,7 @@ const visibleBox = (element: HTMLElement) =>
 
 /** What lies on something else. The text that scrolls behind a bar may, and only that. */
 function covering(elements: HTMLElement[]) {
-  const pieces = elements.filter((element) => isTarget(element) || element.matches('.page-number, h1, h2'));
+  const pieces = elements.filter((element) => isTarget(element) || element.matches('.page-number, .run-note, h1, h2'));
   return pieces.flatMap((first, index) =>
     pieces
       .slice(index + 1)
@@ -132,7 +132,9 @@ function tooSmall(elements: HTMLElement[]) {
   return elements
     .filter((element) => {
       const { width, height } = element.getBoundingClientRect();
-      return isTarget(element) && Math.min(width, height) < MIN_TARGET_PX - 0.5;
+      // The pieces of the progress share the width that is left. They are as high as other buttons.
+      const size = element.matches('.progress-piece') ? height : Math.min(width, height);
+      return isTarget(element) && size < MIN_TARGET_PX - 0.5;
     })
     .map((element) => {
       const { width, height } = element.getBoundingClientRect();
@@ -141,21 +143,21 @@ function tooSmall(elements: HTMLElement[]) {
 }
 
 const SAMPLE_PX = 2;
-/** How much of a thing in a drawing nothing else stands in front of, from 0 to 1. */
+/** How much of a thing in a drawing nothing else stands in front of, from 0 to 1. A node of a scene has things in it. */
 function visiblePart(thing: SVGGElement) {
-  const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse')].filter(
-    (shape) => getComputedStyle(shape).fill !== 'none',
-  );
-  const toShape = thing.getScreenCTM()?.inverse();
+  // Parts of a thing can be moved or turned, so each shape has its own way from the screen
+  const shapes = [...thing.querySelectorAll<SVGGeometryElement>('polygon, path, circle, ellipse')]
+    .filter((shape) => getComputedStyle(shape).fill !== 'none' && shape.checkVisibility({ opacityProperty: true }))
+    .map((shape) => ({ shape, toShape: shape.getScreenCTM()?.inverse() }));
   const { left, top, right, bottom } = thing.getBoundingClientRect();
   let ownCount = 0;
   let seenCount = 0;
   for (let x = left; x < right; x += SAMPLE_PX) {
     for (let y = top; y < bottom; y += SAMPLE_PX) {
-      const point = new DOMPoint(x, y).matrixTransform(toShape);
-      if (!shapes.some((shape) => shape.isPointInFill(point))) continue;
+      const point = new DOMPoint(x, y);
+      if (!shapes.some(({ shape, toShape }) => shape.isPointInFill(point.matrixTransform(toShape)))) continue;
       ownCount += 1;
-      if (document.elementFromPoint(x, y)?.closest('[data-thing]') === thing) seenCount += 1;
+      if (thing.contains(document.elementFromPoint(x, y))) seenCount += 1;
     }
   }
   return ownCount === 0 ? 0 : seenCount / ownCount;
@@ -206,6 +208,36 @@ function belowTheFold() {
     .map((element) => `${element.className} is below the fold`);
 }
 
+const MAX_OFF_MIDDLE_PX = 1;
+/** The progress on top is in the middle of the screen, whatever stands beside it. */
+function progressBesideMiddle() {
+  return [...document.querySelectorAll('.progress-track')]
+    .map((track) => track.getBoundingClientRect())
+    .filter(
+      ({ left, right }) => Math.abs((left + right - document.documentElement.clientWidth) / 2) > MAX_OFF_MIDDLE_PX,
+    )
+    .map(() => 'the progress is not in the middle');
+}
+
+/** Rows of a list with a button in some of them. */
+function unevenRows() {
+  const rows = [...document.querySelectorAll('.quiz-lessons li')];
+  const heights = rows
+    .filter((row) => (row.querySelector('span')?.getBoundingClientRect().height ?? 0) < 40)
+    .map((row) => row.getBoundingClientRect().height);
+  return heights.length > 0 && Math.max(...heights) - Math.min(...heights) > 1 ? ['the rows are not even'] : [];
+}
+
+/** Room between the things of a drawing and the upper edge of its card. */
+function thingsAtUpperEdge() {
+  return [...document.querySelectorAll('.stage:not(.scene, .model)')]
+    .filter((stage) => {
+      const { top } = stage.getBoundingClientRect();
+      return [...stage.querySelectorAll('.icon-tile')].some((icon) => icon.getBoundingClientRect().top - top < 8);
+    })
+    .map(() => 'a thing touches the upper edge of its drawing');
+}
+
 const END_PX = 40;
 const END_OF_BAR_PX = 10;
 /** The last thing on a page keeps its distance from the end. On a phone, the bar at the bottom does it in its own way. */
@@ -246,6 +278,9 @@ export const layout = {
       emptyBoxes,
       belowTheFold,
       tooCloseToEnd,
+      progressBesideMiddle,
+      unevenRows,
+      thingsAtUpperEdge,
     ];
     return checks.flatMap((check) => check(elements));
   },

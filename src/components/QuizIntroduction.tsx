@@ -25,21 +25,19 @@ function AboutLevel({ level }: { level: CourseLevel }) {
       </p>
       <ul className="quiz-lessons">
         {level.lessons.map((lesson, index) => (
-          <li key={lesson.id} ref={speaks(lesson.name)}>
+          <li key={lesson.id}>
             <b>{index + 1}</b>
-            <span>
-              {lesson.name}{' '}
-              {unread.includes(lesson) && (
-                <button
-                  className="link-button"
-                  type="button"
-                  onClick={() => openLesson(lesson.id)}
-                  {...shortcut(String(unread.indexOf(lesson) + 1))}
-                >
-                  Read it first
-                </button>
-              )}
-            </span>
+            <span ref={speaks(lesson.name)}>{lesson.name}</span>
+            {unread.includes(lesson) && (
+              <button
+                className="link-button"
+                type="button"
+                onClick={() => openLesson(lesson.id)}
+                {...shortcut(String(index + 1))}
+              >
+                Read it first
+              </button>
+            )}
           </li>
         ))}
       </ul>
