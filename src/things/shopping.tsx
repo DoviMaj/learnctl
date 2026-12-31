@@ -3,17 +3,44 @@
 import type { ReactNode } from 'react';
 import { toScreen, UNIT, type Point } from '../drawing/projection.ts';
 import { CircleOnSide, Disc, Drum, Face, Line } from '../drawing/shapes.tsx';
-import { CutOut } from '../diagram/shapes3d.tsx';
+import { CutOut, DrawnOnSide } from '../diagram/shapes3d.tsx';
 import { Placed } from './Placed.tsx';
 
-/** One big shoe, because a pair hides its own form when it's small. */
+const SHOE = { size: 2, depth: 0.42 };
+/** Where the laces go over the edge between the side and the top, on the square of the outline. */
+const LACES = [
+  [13.6, 9.9],
+  [15.25, 11.5],
+  [16.9, 13.1],
+];
+/** One big sneaker, because a pair hides its own form when it's small. */
 const Shoe = () => (
-  <CutOut
-    path="M2 9C4.5 11 8 10.5 9.5 7.5L16 14C19 15.2 22.5 15.5 22.5 19V23H2Z"
-    mark="M2.5 19.6H22M10.6 12.6L12.8 10.4M13.4 15.2L15.6 13"
-    size={2}
-    depth={0.6}
-  />
+  <>
+    <g className="shoe-sole">
+      <CutOut path="M1.5 19H23Q24 23.5 20.5 23.5H4Q1 23.5 1.5 19Z" size={SHOE.size} depth={SHOE.depth} />
+    </g>
+    <CutOut
+      path="M2 19.2C2.4 15 1.2 12 2 8.4Q3 7.6 4 8.6Q6.5 11.6 10 9.2L11.6 8Q12.8 8 13.6 9.9L17 13.4Q21.8 13.8 21.8 19.2Z"
+      size={SHOE.size}
+      depth={SHOE.depth}
+    />
+    <DrawnOnSide
+      className="shoe-opening"
+      path="M4 8.6Q6.5 11.6 10 9.2L11.4 8.2L14.6 5L13.2 6Q9.5 8 7 5.4Z"
+      x={-SHOE.size / 2}
+      y={SHOE.depth / 2}
+      z={0}
+      size={SHOE.size}
+    />
+    <DrawnOnSide
+      className="shoe-laces"
+      path={LACES.map(([x, y]) => `M${x - 1.6} ${y + 2.2}L${x} ${y}L${x + 3} ${y - 3}`).join('')}
+      x={-SHOE.size / 2}
+      y={SHOE.depth / 2}
+      z={0}
+      size={SHOE.size}
+    />
+  </>
 );
 
 const CAP = { width: 0.78, down: 0.45, height: 0.98 };
@@ -154,9 +181,9 @@ const HandleBar = ({ y }: { y: number }) => (
 );
 
 /** Where products stand. They look out of the basket, so that you see what they are. */
-const PRODUCT_Z = 1.95;
+const PRODUCT_Z = 2.15;
 /** Low ones lie on something, or the wire hides their form. */
-const LIFT: Partial<Record<Product, number>> = { cap: 0.6, giftCard: 0.45 };
+const LIFT: Partial<Record<Product, number>> = { cap: 0.4, giftCard: 0.25 };
 const PRODUCT_PLACES: Record<number, number[]> = { 1: [0.1], 2: [-0.8, 1] };
 const PRODUCT_SIZE = 1.15;
 

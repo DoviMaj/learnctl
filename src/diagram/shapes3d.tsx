@@ -84,10 +84,11 @@ interface DrawnProps {
   size: number;
   side?: Side;
   thickness?: number;
+  className?: string;
 }
 /** Thin lines on a side of something, the left one if not said. They are drawn on a square of 24 of this size. */
-export const DrawnOnSide = ({ path, x, y, z, size, side, thickness = 2.6 }: DrawnProps) => (
-  <path className="sign is-mark" d={path} strokeWidth={thickness} transform={onSide(x, y, z + size, size, side)} />
+export const DrawnOnSide = ({ path, x, y, z, size, side, thickness = 2.6, className = 'sign is-mark' }: DrawnProps) => (
+  <path className={className} d={path} strokeWidth={thickness} transform={onSide(x, y, z + size, size, side)} />
 );
 
 interface Round {
