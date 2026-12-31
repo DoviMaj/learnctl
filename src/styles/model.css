@@ -266,7 +266,7 @@ g.model-row.is-further-back {
 .sentences {
   display: grid;
   padding: 14px 16px 6px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -277,8 +277,14 @@ g.model-row.is-further-back {
   visibility: hidden;
 }
 .sentence-link {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
+  /* Longer lines are hard to follow on a tablet */
+  max-width: 38rem;
+  min-height: 44px;
+  /* The bar at the bottom can have two rows */
+  scroll-margin-bottom: 50px;
   padding: 5px 0 5px 12px;
   border: 0;
   border-left: 3px solid transparent;
@@ -315,7 +321,7 @@ g.model-row.is-further-back {
   }
   .sentences {
     padding: 18px 20px 8px;
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 }
 /* The smallest phones */

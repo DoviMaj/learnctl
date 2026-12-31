@@ -9,6 +9,8 @@
 }
 .path-title p {
   display: none;
+  /* Longer lines are hard to follow on a tablet */
+  max-width: 38rem;
   color: var(--soft);
 }
 .path-title.has-summary p {
