@@ -117,8 +117,8 @@
 .progress-track {
   --track: color-mix(in srgb, var(--soft) 45%, var(--sky));
   display: flex;
-  /* The same room on both sides, enough for the cross and its word */
-  width: min(240px, 100vw - 204px);
+  /* The same room on both sides, enough for the cross and its word, also when the text is large */
+  width: min(240px, 100vw - 112px - 5.4em);
 }
 /* High enough for a thumb. The line in it is thin. */
 .progress-piece {

@@ -1676,9 +1676,9 @@ export const animations: AnimationSet = {
   'cache-eviction': {
     nodes: {
       node: { label: 'Node', x: 17, y: 50 },
-      'place-1': { label: 'Place 1', x: 80, y: 16 },
-      'place-2': { label: 'Place 2', x: 80, y: 50 },
-      'place-3': { label: 'Place 3', x: 80, y: 84 },
+      'place-1': { label: 'Place 1', x: 80, y: 14 },
+      'place-2': { label: 'Place 2', x: 80, y: 51 },
+      'place-3': { label: 'Place 3', x: 80, y: 88 },
     },
     frames: [
       {
