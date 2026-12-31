@@ -16,9 +16,15 @@ interface Account {
   /** undefined: this copy has no accounts. '': signed out. */
   email?: string;
   message: string;
+  /** Something didn't work or changed, so the message shows outside the menu too. */
+  isWarning: boolean;
 }
-export const useAccount = create<Account>(() => ({ message: 'Your progress is saved in this browser.' }));
-const tell = (message: string) => useAccount.setState({ message });
+export const useAccount = create<Account>(() => ({
+  message: 'Your progress is saved in this browser.',
+  isWarning: false,
+}));
+const tell = (message: string) => useAccount.setState({ message, isWarning: false });
+const warn = (message: string) => useAccount.setState({ message, isWarning: true });
 
 class ApiError extends Error {
   readonly code: string;
@@ -58,7 +64,7 @@ function setEmail(email: string) {
 function signedOut(message: string) {
   isConnected = false;
   setEmail('');
-  tell(message);
+  warn(message);
 }
 
 const tellSaved = () => tell(`Your progress is saved to your account, ${useAccount.getState().email}.`);
@@ -122,7 +128,7 @@ async function saveFailed(code: string) {
     saveLater(0);
     return;
   }
-  tell('Saved in this browser. It goes to your account when the connection is back.');
+  warn('Saved in this browser. It goes to your account when the connection is back.');
   saveLater(RETRY_AFTER_MS);
 }
 
@@ -169,14 +175,11 @@ export async function connectAccount() {
     const code = codeOf(error);
     if (code === 'no-accounts') return;
     if (code !== 'signed-out') {
-      tell('Saved in this browser. Your account can’t be reached right now.');
+      warn('Saved in this browser. Your account can’t be reached right now.');
       return;
     }
-    signedOut(
-      isFailedSignIn
-        ? 'Sign-in didn’t work. Your progress is saved in this browser. Try again.'
-        : 'Your progress is saved in this browser. Sign in to have it on all your devices.',
-    );
+    signedOut('Sign-in didn’t work. Your progress is saved in this browser. Try again.');
+    if (!isFailedSignIn) tell('Your progress is saved in this browser. Sign in to have it on all your devices.');
   }
 }
 

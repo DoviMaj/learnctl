@@ -9,13 +9,16 @@
   gap: 14px;
   align-items: center;
   width: 100%;
-  min-height: 56px;
-  padding: 12px 16px;
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  background: var(--card);
+  min-height: 60px;
+  padding: 8px 18px;
+  border: 2px solid transparent;
+  border-bottom: 4px solid var(--line);
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 1.3;
+  background: var(--sheet);
   text-align: left;
-  font-weight: 400;
+  font-weight: 600;
   transition:
     border-color 0.12s,
     background 0.12s;
@@ -28,31 +31,24 @@
   display: grid;
   place-items: center;
   width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--side);
-  font:
-    500 13px/1 'Geist Variable',
-    sans-serif;
-  color: var(--mute);
+  height: 28px;
+  border: 1px solid;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  font: 600 14px/1 var(--font);
+  opacity: 0.82;
 }
 .is-selected {
-  border-color: var(--blue) !important;
-  background: var(--tint) !important;
-  box-shadow: inset 0 0 0 1px var(--blue);
+  border-color: var(--focus) !important;
+  background: var(--sheet) !important;
 }
-.is-selected kbd {
-  border-color: var(--blue);
-  color: var(--accent);
+:is(.option, .word, .blank).is-right {
+  border-color: var(--good) !important;
+  background: var(--good-sheet) !important;
 }
-.is-right {
-  border-color: var(--ok) !important;
-  background: var(--okb) !important;
-}
-.is-wrong {
-  border-color: var(--no) !important;
-  background: var(--nob) !important;
+:is(.option, .word, .blank).is-wrong {
+  border-color: var(--bad) !important;
+  background: var(--bad-sheet) !important;
 }
 .option:disabled,
 .word:disabled {
@@ -81,9 +77,9 @@
   min-width: 92px;
   min-height: 40px;
   padding: 4px 12px;
-  border: 1px dashed var(--edge);
+  border: 1px dashed var(--line);
   border-radius: 8px;
-  background: var(--side);
+  background: var(--sheet);
   line-height: 1.5;
   vertical-align: middle;
 }
@@ -96,10 +92,10 @@
 .word {
   min-height: 46px;
   padding: 9px 16px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--card);
-  font-weight: 400;
+  background: var(--sheet);
+  font-weight: 600;
   text-align: left;
 }
 .word.is-used {
@@ -118,73 +114,59 @@
   gap: 12px;
   align-items: center;
   font-weight: 500;
-  color: var(--mute);
+  color: var(--soft);
   font-variant-numeric: tabular-nums;
 }
 .order-slots button {
   width: 100%;
   min-height: 48px;
   padding: 10px 16px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--card);
+  background: var(--sheet);
   text-align: left;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--ink);
 }
 .order-slots i {
   height: 48px;
-  border: 1px dashed var(--edge);
+  border: 1px dashed var(--line);
   border-radius: 8px;
-  background: var(--side);
+  background: var(--sheet);
 }
 #answer {
   width: 100%;
   height: 56px;
   margin-top: 26px;
   padding: 0 16px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--card);
+  background: var(--sheet);
   color: inherit;
-  font:
-    400 18px 'Geist Variable',
-    system-ui,
-    sans-serif;
+  font: 400 18px var(--font);
 }
-.action-bar {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 4;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-.action-bar > div {
+.action-bar:not(.is-lesson) > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   max-width: 720px;
   margin: auto;
-  padding: 13px 18px calc(15px + env(safe-area-inset-bottom, 0px));
 }
 .action-bar .button-main {
   min-width: 132px;
   margin-left: auto;
 }
 .action-bar .key-note {
-  font-size: 14px;
-  color: var(--mute);
+  font-size: 15px;
+  color: var(--soft);
 }
 @media (max-width: 560px) {
-  .action-bar .key-note {
-    display: none;
-  }
   .action-bar .button-main {
     flex: 1;
   }
 }
-@media (hover: none) {
+@media (max-width: 560px), (hover: none) {
   .action-bar .key-note {
     display: none;
   }

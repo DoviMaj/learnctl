@@ -70,22 +70,29 @@ after(async () => {
 const problems: string[] = [];
 async function newDevice(options: BrowserContextOptions = {}) {
   const { page } = await openPage(browser, ADDRESS, options, problems);
-  await page.locator('.page-foot [data-account]').waitFor();
+  await page.locator('[data-account]').waitFor({ state: 'attached' });
   return page;
 }
 
+/** Signing in, or the account, is in the menu. */
+async function openAccount(page: Page) {
+  await page.locator('#menu').click();
+  await page.locator('[data-account]').click();
+}
+const showsAccount = (page: Page, email: string) =>
+  page.locator('[data-account]', { hasText: email }).waitFor({ state: 'attached' });
+
 async function signIn(page: Page, person: string) {
   await page.context().addCookies([{ name: 'person', value: person, domain: 'localhost', path: '/' }]);
-  await page.locator('.page-foot [data-account]').click();
-  await page.locator('.page-foot [data-account]', { hasText: `${person}@example.com` }).waitFor();
+  await openAccount(page);
+  await showsAccount(page, `${person}@example.com`);
 }
 
 const isSaved = (page: Page) =>
   page.waitForFunction(() => /saved to your account/.test(document.querySelector('#sync')?.textContent ?? ''));
 const lessonsRead = (page: Page) =>
   page
-    .locator('.stats b')
-    .first()
+    .locator('.part-count')
     .textContent()
     .then((shown) => shown ?? '');
 // The fourth screen of a lesson marks it as read
@@ -122,7 +129,7 @@ test('progress follows the person to another device, both ways, and what was don
   await readLesson(phone, second);
 
   await lookAgain(mac);
-  await mac.waitForFunction(() => document.querySelector('.stats b')?.textContent?.startsWith('2 of'));
+  await mac.waitForFunction(() => document.querySelector('.part-count')?.textContent?.startsWith('2 of'));
   await mac.reload();
   await isSaved(mac);
   assert.match(await lessonsRead(mac), /^2 of/);
@@ -151,9 +158,9 @@ test('signing out leaves nothing for the next person, and people never see each 
   await signIn(page, 'cleo');
   const lesson = await page.locator('.path-levels [data-lesson]').first().getAttribute('data-lesson');
   await readLesson(page, lesson);
-  await page.locator('.page-foot [data-account]').click();
+  await openAccount(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page.locator('.page-foot [data-account]', { hasText: 'Sign in' }).waitFor();
+  await showsAccount(page, 'Sign in');
   assert.match(await lessonsRead(page), /^0 of/);
   assert.ok(workosCalls.some((call) => call.includes('sessions/revoke') && call.includes('session_cleo')));
   assert.equal(await page.evaluate(() => localStorage.getItem('learnctl-account')), null);
@@ -171,7 +178,7 @@ test('progress made without a connection is saved to the account when it is back
   await page.locator('.path-levels [data-lesson]').first().click();
   for (let screen = 0; screen < 3; screen++) await page.locator('.action-bar .button-main').click();
   await page.keyboard.press('Escape');
-  await page.getByText('It goes to your account when the connection is back').waitFor();
+  await page.locator('.account-warning', { hasText: 'when the connection is back' }).waitFor();
   await page.unroute('**/api/progress');
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await isSaved(page);
@@ -183,11 +190,11 @@ test('progress made without a connection is saved to the account when it is back
 test('a sign-in that fails or that another browser started signs nobody in', async () => {
   const page = await newDevice();
   await page.context().addCookies([{ name: 'person', value: 'refused', domain: 'localhost', path: '/' }]);
-  await page.locator('.page-foot [data-account]').click();
-  await page.getByText('Sign-in didn’t work').waitFor();
+  await openAccount(page);
+  await page.locator('.account-warning', { hasText: 'Sign-in didn’t work' }).waitFor();
   assert.equal(page.url(), `${ADDRESS}/`);
   await page.goto(`${ADDRESS}/api/callback?code=mallory&state=made-up`);
-  await page.getByText('Sign-in didn’t work').waitFor();
+  await page.locator('.account-warning', { hasText: 'Sign-in didn’t work' }).waitFor();
   assert.equal(await page.evaluate(() => fetch('/api/progress').then((response) => response.status)), 401);
 });
 
@@ -218,10 +225,10 @@ test('deleting the account signs out everywhere and keeps this browser’s progr
   await readLesson(page, await page.locator('.path-levels [data-lesson]').first().getAttribute('data-lesson'));
   const other = await newDevice();
   await signIn(other, 'iris');
-  await page.locator('.page-foot [data-account]').click();
+  await openAccount(page);
   await page.getByRole('button', { name: 'Delete account' }).click();
   await page.getByRole('button', { name: 'Yes, delete it' }).click();
-  await page.getByText('Your account is deleted').waitFor();
+  await page.locator('.account-warning', { hasText: 'Your account is deleted' }).waitFor();
   assert.ok(workosCalls.some((call) => call.startsWith('DELETE /user_management/users/user_iris')));
   assert.match(await lessonsRead(page), /^1 of/);
   assert.equal(await other.evaluate(() => fetch('/api/progress').then((response) => response.status)), 401);

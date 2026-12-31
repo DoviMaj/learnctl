@@ -29,10 +29,8 @@ export function QuizFrame({ quiz, className, keyNote, mainLabel, isMainDisabled,
   };
   return (
     <>
-      <div className={classes('screen', className)}>
-        <ScreenBar track={track} />
-        {children}
-      </div>
+      <ScreenBar track={track} />
+      <div className={classes('screen', className)}>{children}</div>
       <div className="action-bar">
         <div>
           <button className="button-side" type="button" onClick={openLessonOfQuiz} {...shortcut('ArrowLeft')}>

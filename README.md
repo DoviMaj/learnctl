@@ -4,7 +4,7 @@
 
 [Open learnctl](https://learnctl.vercel.app): free, and no account needed.
 
-![A lesson about caches, with an animation of a request that checks Redis first](docs/lesson.png)
+![A lesson with an animation: a van drives a request from the server to the database](docs/lesson.png)
 
 ## What's in it
 
@@ -17,7 +17,7 @@
 - **A key for everything.** Press `?` to see them all.
 - **Your progress on every device**, if you sign in. Without an account, it stays in your browser.
 
-![The start page with the paths and the levels](docs/start.png)
+![The system design path as a town: every lesson you read switches on a building](docs/start.png)
 
 ## Run it
 
@@ -75,6 +75,8 @@ React, TypeScript and Vite. The only other library in the page is zustand, for s
 | `src/quiz/`       | How questions are chosen, answered and counted. No screens in here.                            |
 | `src/progress/`   | What is remembered, and how the progress of two devices is put together.                       |
 | `src/voice/`      | Reads the screen aloud and leads the animations.                                               |
+| `src/worlds/`     | How each path looks: its pictures, and the stages of its animations.                           |
+| `src/drawing/`    | The shapes that all pictures are made of, and their angle.                                     |
 | `src/components/` | The screens. `src/styles/` is how they look: `base.css` has the colours, `icons.ts` the icons. |
 | `server/`         | Sign-in and saved progress. `api/index.ts` connects it to Vercel.                              |
 | `tools/`          | Records the voices, and runs the app with sign-in on your computer.                            |
@@ -102,6 +104,8 @@ piece stands where: the comments in `src/motion/pieces.ts` and `src/content/type
 - **A lesson or a level:** write it like the others in `src/content/<path>/`, and name a new level in that folder's
   `path.ts`. Ids are never changed or used again, because people's progress points to them.
 - **A path:** make a folder with its own `path.ts` and add it at the end of `PATHS` in `src/content/index.ts`.
+- **A world for a path:** make it like `src/worlds/town/town.tsx` and name it in `src/worlds/index.ts`. A path without one
+  gets the quiet world, and an animation without a scene is drawn flat.
 
 `npm test` finds what's missing: an id used twice, an animation that doesn't exist, or a level without a project.
 

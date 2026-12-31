@@ -9,15 +9,22 @@ import { answerGuess, useSession, whatNextKey } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
 import { narrates, type NarratedLine, type Narration } from '../voice/lines.ts';
 import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
+import { sceneOf } from '../worlds/index.ts';
+import { InBottomBar } from './bottom-bar.tsx';
 import { ModelStage } from './model/ModelStage.tsx';
+import { clearRoads, drive, wayOf } from './scene/drive.ts';
+import { isGoneAfter, SceneStage } from './scene/SceneStage.tsx';
 import { Sentences } from './Sentences.tsx';
 import { Stage } from './Stage.tsx';
 import { classes } from './style.ts';
+import { Transcript } from './Transcript.tsx';
 import { WhatNextAnswer, WhatNextQuestion } from './WhatNext.tsx';
 
 const MOVE_MS = 1100;
 /** The next move starts after the one before it, if it leaves from where that one arrived. */
 const NEXT_MOVE_MS = 1150;
+/** A road is longer than a line. Two vans in a row still arrive within three seconds. */
+const DRIVE_MS = 1400;
 const MIN_REST_MS = 2400;
 const REST_MS_PER_LETTER = 48;
 const STILL_FRAME_MS = 150;
@@ -44,15 +51,18 @@ function enter(frame: number, mode: 'playing' | 'stepped', stop: Stop | undefine
 }
 
 /** When each move of a frame starts, and when the last one has arrived. */
-function schedule({ frames }: Animation, frame: number) {
+function schedule(animation: Animation, frame: number) {
+  const { frames } = animation;
+  const moveMs = sceneOf(animation) ? DRIVE_MS : MOVE_MS;
+  const nextMoveMs = moveMs + NEXT_MOVE_MS - MOVE_MS;
   let start = 0;
   let arrivedAt: string | null = null;
   let end = 0;
   const moves = frames[frame].moves.map((move) => {
-    if (arrivedAt === move.from) start += NEXT_MOVE_MS;
+    if (arrivedAt === move.from) start += nextMoveMs;
     arrivedAt = move.to;
-    end = start + MOVE_MS;
-    return { move, start };
+    end = start + moveMs;
+    return { move, start, moveMs };
   });
   return { moves, end };
 }
@@ -126,7 +136,7 @@ const nameOf = (place: string) => readPlace(place).name;
 /** Rows whose last delivery of this frame has come in by a certain time. */
 function rowsReachedBy(moves: ReturnType<typeof schedule>['moves'], time: number) {
   const isComplete = (name: string) =>
-    moves.every(({ move, start }) => nameOf(move.to) !== name || start + MOVE_MS <= time);
+    moves.every(({ move, start, moveMs }) => nameOf(move.to) !== name || start + moveMs <= time);
   return new Set(moves.map(({ move }) => nameOf(move.to)).filter(isComplete));
 }
 
@@ -139,6 +149,7 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
   const timeline = useRef<HTMLElement>(null);
   const captionLine = useRef<HTMLParagraphElement>(null);
   const { model } = animation;
+  const scene = sceneOf(animation);
   // A model goes on with one tap for each step. Play shows all of it.
   const [step, setStep] = useState<Step>(() => ({
     frame: 0,
@@ -170,13 +181,17 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
       const { moves, end } = schedule(animation, frame);
       const isStill = hasReducedMotion();
       const send = (move: AnimationMove, index: number) => {
+        const way = scene && wayOf(scene, move.from, move.to);
         if (animation.model) carry(element, animation, frame, index, MOVE_MS);
-        else timers.push(sendMove(element, animation, move));
+        else if (way) {
+          const goesIn = isGoneAfter(animation.frames[frame].moves, index);
+          drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs: DRIVE_MS });
+        } else timers.push(sendMove(element, animation, move));
       };
       if (!isStill)
-        moves.forEach(({ move, start }, index) => {
+        moves.forEach(({ move, start, moveMs }, index) => {
           later(() => send(move, index), start);
-          later(() => setLanding({ step, rows: rowsReachedBy(moves, start + MOVE_MS) }), start + MOVE_MS);
+          later(() => setLanding({ step, rows: rowsReachedBy(moves, start + moveMs) }), start + moveMs);
         });
       const arrive = () => {
         setSettled(step);
@@ -197,9 +212,10 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
       timers.forEach(clearTimeout);
       clearStage(element);
       clearCargo(element);
+      clearRoads(element);
       for (const running of bar?.getAnimations() ?? []) running.cancel();
     };
-  }, [animation, stop, step, frame, mode, lastFrame]);
+  }, [animation, scene, stop, step, frame, mode, lastFrame]);
 
   const isWithVoice = mode === 'waiting' || mode === 'narrated';
   const isLedByVoice = isWithVoice || step.isVoiceWaiting || step.goesOnAs === 'narrated';
@@ -238,7 +254,7 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
   const lineLength = mode === 'finished' ? 1 : isLedByVoice ? frame / animation.frames.length : undefined;
   return (
     <div
-      className={classes('animation', model && 'is-model')}
+      className={classes('animation', model && 'is-model', scene && 'is-scene')}
       data-world={model?.world}
       role="group"
       aria-label="Step-by-step animation"
@@ -253,6 +269,8 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           landed={landing?.step === step ? landing.rows : NO_ROWS}
           root={stage}
         />
+      ) : scene ? (
+        <SceneStage animation={animation} scene={scene} frame={frame} isSettled={isSettled} root={stage} />
       ) : (
         <Stage animation={animation} frame={frame} isSettled={isSettled} root={stage} />
       )}
@@ -268,6 +286,8 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           onAnswer={goOn}
           onGoTo={moveTo}
         />
+      ) : scene ? (
+        <Transcript animation={animation} frame={frame} onGoTo={moveTo} />
       ) : (
         <>
           {lesson?.whatNext && mode === 'asking' ? (
@@ -280,32 +300,34 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           {lesson?.whatNext && frame === lesson.whatNext.frame && <WhatNextAnswer lesson={lesson} />}
         </>
       )}
-      <div className="player-controls">
-        <button
-          type="button"
-          className="button-side"
-          aria-label="Previous step"
-          disabled={frame === 0}
-          onClick={() => moveTo(frame - 1)}
-          {...shortcut(',')}
-        >
-          Back
-        </button>
-        <button type="button" className="button-side" onClick={togglePlay} {...shortcut('Space')}>
-          {isRunning ? 'Pause' : isAtEnd ? 'Play again' : 'Play'}
-        </button>
-        <button
-          type="button"
-          className={model ? 'button-main' : 'button-side'}
-          aria-label="Next step"
-          disabled={isAtEnd}
-          onClick={() => moveTo(frame + 1)}
-          {...shortcut('.')}
-        >
-          Step
-        </button>
-        <span>{`${frame + 1} of ${animation.frames.length}`}</span>
-      </div>
+      <InBottomBar>
+        <div className="player-controls">
+          <button
+            type="button"
+            className="button-side"
+            aria-label="Previous step"
+            disabled={frame === 0}
+            onClick={() => moveTo(frame - 1)}
+            {...shortcut(',')}
+          >
+            Back
+          </button>
+          <button type="button" className="button-side" onClick={togglePlay} {...shortcut('Space')}>
+            {isRunning ? 'Pause' : isAtEnd ? 'Play again' : 'Play'}
+          </button>
+          <button
+            type="button"
+            className={model ? 'button-main' : 'button-side'}
+            aria-label="Next step"
+            disabled={isAtEnd}
+            onClick={() => moveTo(frame + 1)}
+            {...shortcut('.')}
+          >
+            Step
+          </button>
+          <span>{`${frame + 1} of ${animation.frames.length}`}</span>
+        </div>
+      </InBottomBar>
     </div>
   );
 }

@@ -21,14 +21,6 @@ button,
   transform: scale(0.975);
   transition-duration: 0.2s, 0.2s, 0.2s, 0.25s, 0.2s, 0.08s, 0.2s;
 }
-#sidebar {
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.42s;
-}
-#shade {
-  transition: opacity 0.3s;
-}
 .shake {
   animation: shake 0.4s ease-out;
 }
@@ -50,16 +42,16 @@ button,
   margin-right: 2px;
   align-self: center;
   fill: none;
-  stroke: var(--ok);
+  stroke: var(--good);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .result.is-missed .result-mark {
-  stroke: var(--no);
+  stroke: var(--bad);
 }
 .stage {
-  background: radial-gradient(90% 80% at 50% 40%, var(--scene-light), var(--scene));
+  background: radial-gradient(90% 80% at 50% 40%, var(--sheet), var(--sheet));
 }
 .stage .flow {
   stroke: var(--c);
@@ -68,7 +60,7 @@ button,
   opacity: 0;
 }
 .packet {
-  box-shadow: 0 8px 20px -6px var(--c, var(--blue));
+  box-shadow: 0 8px 20px -6px var(--c, var(--focus));
   transition: none;
   will-change: transform;
 }
@@ -96,7 +88,7 @@ button,
 .timeline i {
   display: block;
   height: 100%;
-  background: var(--blue);
+  background: var(--focus);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }

@@ -40,8 +40,8 @@ export function ProjectScreen({ level: id }: { level: number }) {
   if (!project) return null;
   return (
     <>
-      <div className="screen lesson">
-        <ScreenBar track={{ label: 'Project', value: isDone ? 1 : 0, max: 1, note: isDone ? 'Done' : '' }} />
+      <ScreenBar track={{ label: 'Project', value: isDone ? 1 : 0, max: 1, note: isDone ? 'Done' : '' }} />
+      <div className="screen">
         <p className="kicker">
           Level {number}: {name}. Build it
         </p>

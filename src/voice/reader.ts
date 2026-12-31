@@ -29,6 +29,8 @@ export const currentLine = () => reading?.line ?? 0;
 function scrollToLine(element: HTMLElement) {
   const { top, bottom, height } = element.getBoundingClientRect();
   const room = innerHeight - ACTION_BAR_HEIGHT;
+  // An animation whose parts stand apart has no box of its own. Its text follows the step by itself
+  if (element.getClientRects().length === 0) return;
   if (bottom <= room && top >= TOP_BAR_HEIGHT) return;
   const margin = TOP_BAR_HEIGHT + 10;
   const place = height > room - margin ? margin : Math.max(margin, (room - height) / 2);
@@ -49,11 +51,11 @@ function elementOf({ element, narrated }: Line) {
 }
 
 const PROBLEMS: Record<SpeechProblem, string> = {
-  recording: 'The recording didn’t load. Check your connection and tap Listen again.',
-  blocked: 'Tap Listen once more to start.',
+  recording: 'The recording didn’t load. Check your connection and turn the voice on again.',
+  blocked: 'Press Voice once more to start.',
   interrupted: '',
-  silent: 'Your device’s voice didn’t start. Tap Listen to try again.',
-  failed: 'The voice couldn’t start. Tap Listen to try again.',
+  silent: 'Your device’s voice didn’t start. Press Voice to try again.',
+  failed: 'The voice couldn’t start. Press Voice to try again.',
 };
 
 function stopSound() {

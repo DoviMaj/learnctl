@@ -8,6 +8,7 @@ import { linesOnScreen } from '../../src/voice/lines.ts';
 import { currentLine, useReader } from '../../src/voice/reader.ts';
 import { isPlayingRecording } from '../../src/voice/recording-player.ts';
 import { clipOf, useVoices } from '../../src/voice/voices.ts';
+import { sceneOf } from '../../src/worlds/index.ts';
 
 const wasDrawn = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -90,6 +91,29 @@ const inside = {
       ...outside.map(({ name }) => `${name} sticks out`),
       ...hidden.map(({ name }) => `something stands in front of ${name}`),
     ];
+  },
+
+  lessonsWithScene: () =>
+    content.LEVELS.flatMap((level) => level.lessons)
+      .filter(({ animation }) => animation && sceneOf(content.animationByName(animation)))
+      .map(({ id }) => id),
+  /** Names in a scene that cover each other or stick out of the screen, at any moment of this time. */
+  async watchScene(durationMs: number) {
+    const found = new Set<string>();
+    const end = performance.now() + durationMs;
+    while (performance.now() < end) {
+      const names = [...document.querySelectorAll('.scene-label, .van-name')]
+        .filter((name) => getComputedStyle(name).opacity !== '0')
+        .map((name) => ({ text: name.textContent, box: name.getBoundingClientRect() }));
+      names.forEach(({ text, box }, index) => {
+        if (box.left < 0 || box.right > innerWidth) found.add(`${text} sticks out`);
+        for (const other of names.slice(index + 1)) {
+          if (doCover(box, other.box)) found.add(`${text} covers ${other.text}`);
+        }
+      });
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return [...found];
   },
 
   showLesson: (lesson: number, screen: number) =>

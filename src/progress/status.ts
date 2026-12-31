@@ -51,3 +51,13 @@ export function nextStep(progress: Progress): NextStep {
   if (!unread) return null;
   return { lesson: unread.id, level: levelOfLesson(unread.id).id };
 }
+
+/** The quizzes of the open path, and how many of them were taken. */
+export function quizCount(progress: Progress) {
+  const levels = levelsOfPath(progress.path);
+  const bigQuizzes = new Set(levels.map((level) => level.bigQuiz));
+  const taken =
+    levels.filter(({ id }) => progress.levelScores[id]).length +
+    [...bigQuizzes].filter((id) => progress.bigQuizScores[id]).length;
+  return { taken, count: levels.length + bigQuizzes.size };
+}

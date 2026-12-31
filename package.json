@@ -21,8 +21,7 @@
     "test:voices": "node --test test/voices.test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^6.0.2",
-    "@fontsource-variable/geist-mono": "^6.0.2",
+    "@fontsource-variable/nunito-sans": "^6.0.2",
     "@neondatabase/serverless": "^1.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

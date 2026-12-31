@@ -37,8 +37,8 @@ const heading = (page: Page) => page.locator('#app h1, #app h2').first().textCon
 test('the app is called learnctl and starts with system design', async () => {
   const { page, problems } = await openApp();
   assert.equal(await page.title(), 'learnctl');
-  assert.equal(await page.locator('#sidebar .logo').textContent(), 'learnctl');
-  assert.equal(await page.locator('h1').textContent(), 'System design path');
+  assert.equal(await page.locator('.logo').textContent(), 'learnctl');
+  assert.equal(await page.locator('h1').textContent(), 'System design');
   assert.equal(await page.locator('[data-account]').count(), 0, 'no sign-in without the API');
   assert.deepEqual(problems, []);
 });
@@ -57,7 +57,7 @@ test('a chosen voice goes on at the same line and is remembered', async () => {
   await page.getByRole('button', { name: 'Done' }).click();
   await readingAt(page, line);
   assert.ok((await page.evaluate(() => window.inside.currentLine())) <= line + 1);
-  await page.locator('.screen-bar').getByText(VOICES[1].name).waitFor();
+  await page.locator('.voice-box').getByText(VOICES[1].name).waitFor();
   await page.reload();
   await takeInside(page);
   assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[1].id);
@@ -69,7 +69,7 @@ test('reading goes on to the next screen, marks its line and stops with L', asyn
   await page.keyboard.press('Enter');
   await page.keyboard.press('l');
   await page.locator('[data-reading]').waitFor();
-  await page.locator('h2', { hasText: 'How it works' }).waitFor();
+  await page.locator('h3', { hasText: 'How it works' }).waitFor();
   await readingAt(page, 1);
   await page.keyboard.press('+');
   assert.equal(await page.locator('.speed-select').inputValue(), '1.1');
@@ -108,8 +108,8 @@ test('progress from the first version of the app is taken over', async () => {
   });
   const page = await context.newPage();
   await page.goto(ADDRESS);
-  assert.match((await page.locator('.stats b').first().textContent()) ?? '', /^2 of/);
-  await page.getByText('Best 8 of 10').waitFor();
+  assert.match((await page.locator('.part-count').textContent()) ?? '', /^2 of/);
+  await page.getByText('Quiz 8 of 10').waitFor();
   await page.getByRole('button', { name: 'Review mistakes (1)' }).waitFor();
 });
 
@@ -185,16 +185,22 @@ test('number keys, Backspace and Enter answer a question', async () => {
 
 test('an animation plays, waits and steps', async () => {
   const { page, problems } = await openApp();
-  await page.evaluate(() => window.inside.showLesson(0, 1));
+  const captions = await page.evaluate(() => {
+    const { LEVELS, animationByName } = window.inside.content;
+    const lesson = LEVELS.flatMap((level) => level.lessons).find(({ name }) => name === 'Cache');
+    if (!lesson?.animation) throw new Error('The lesson Cache has no animation');
+    window.inside.showLesson(lesson.id, 1);
+    return animationByName(lesson.animation).frames.map(({ caption }) => caption);
+  });
   const player = page.locator('.animation');
   await player.locator('.packet').first().waitFor();
   await page.keyboard.press('Space');
-  await player.getByRole('button', { name: 'Play' }).waitFor();
+  await page.getByRole('button', { name: 'Play' }).waitFor();
   assert.equal(await player.locator('.packet').count(), 0);
   await page.keyboard.press('.');
-  await player.getByText('2 of').waitFor();
+  await player.locator('.caption', { hasText: captions[1] }).waitFor();
   await page.keyboard.press(',');
-  await player.getByText('1 of').waitFor();
+  await player.locator('.caption', { hasText: captions[0] }).waitFor();
   assert.deepEqual(problems, []);
 });
 
@@ -220,7 +226,7 @@ test('the voice leads the animation, and skips the steps that the captions say',
   const firstLine = spoken[0].findIndex(({ frame }) => frame === firstFrame);
   for (const [index, caption] of captions.entries()) {
     await page.waitForFunction((line) => window.inside.currentLine() === line, firstLine + index);
-    assert.equal(await page.locator('.caption').textContent(), caption);
+    assert.equal(await page.locator('.caption, .told[aria-current]').textContent(), caption);
   }
   assert.deepEqual(problems, []);
 });
@@ -250,7 +256,7 @@ test('a project is read, marked as done and still done after a reload', async ()
     .locator('.path-levels')
     .getByRole('button', { name: /^Build it/ })
     .first();
-  assert.match((await project.textContent()) ?? '', /Open$/);
+  assert.match((await project.textContent()) ?? '', /if you like$/);
   await project.click();
   await page.locator('h3', { hasText: 'Step by step' }).waitFor();
   await page.getByRole('button', { name: 'Mark as done' }).click();
@@ -260,19 +266,54 @@ test('a project is read, marked as done and still done after a reload', async ()
   await project.click();
   await page.getByRole('button', { name: 'Not done yet' }).click();
   await page.locator('.action-bar').getByText('Back').click();
-  assert.match((await project.textContent()) ?? '', /Open$/);
+  assert.match((await project.textContent()) ?? '', /if you like$/);
   assert.deepEqual(problems, []);
 });
 
-test('the menu of a phone opens a lesson and closes', async () => {
+test('on a phone, the menu changes the path and closes, and a level opens its lessons', async () => {
   const { page, problems } = await openApp({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  assert.equal(await page.locator('#sidebar').isVisible(), false);
+  const menu = page.locator('#menu-panel');
+  assert.equal(await menu.isVisible(), false);
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.locator('#sidebar').getByRole('button', { name: 'Rough numbers' }).click();
-  await page.locator('h2', { hasText: 'Rough numbers' }).waitFor();
-  await page.locator('#sidebar').waitFor({ state: 'hidden' });
+  await menu.getByRole('button', { name: 'Cybersecurity' }).click();
+  await menu.waitFor({ state: 'hidden' });
+  assert.equal(await heading(page), 'Cybersecurity');
+  await page.getByRole('button', { name: 'Attacks on web apps' }).click();
+  await page.locator('[data-lesson]').first().click();
+  await page.getByText('Level 2, lesson 1 of 5').waitFor();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.equal(overflow, 0);
+  assert.deepEqual(problems, []);
+});
+
+test('day or night follows the device until someone chooses, and the choice is remembered', async () => {
+  const { page, problems } = await openApp({ colorScheme: 'light' });
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const day = await background();
+  await page.keyboard.press('d');
+  const night = await background();
+  assert.notEqual(night, day);
+  await page.reload();
+  assert.equal(await background(), night);
+  assert.deepEqual(problems, []);
+});
+
+test('in a scene, no name covers another one or leaves a small phone, also while a van drives', async () => {
+  const { page, problems } = await openApp({ viewport: { width: 360, height: 780 } });
+  const crowded = new Set<string>();
+  const lessons = await page.evaluate(() => window.inside.lessonsWithScene());
+  assert.ok(lessons.length > 0);
+  for (const lesson of lessons) {
+    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
+    await page.keyboard.press('Space');
+    const sentences = page.locator('.told');
+    for (let frame = 0; frame < (await sentences.count()); frame++) {
+      await sentences.nth(frame).click();
+      const problemsOnTheWay = await page.evaluate(() => window.inside.watchScene(3500));
+      for (const problem of problemsOnTheWay) crowded.add(`lesson ${lesson}, step ${frame + 1}: ${problem}`);
+    }
+  }
+  assert.deepEqual([...crowded], []);
   assert.deepEqual(problems, []);
 });
 

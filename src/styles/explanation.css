@@ -1,9 +1,9 @@
 .result {
   margin-top: 22px;
   padding: 13px 16px;
-  border: 1px solid var(--ok);
+  border: 1px solid var(--good);
   border-radius: 10px;
-  background: var(--okb);
+  background: var(--good-sheet);
 }
 .result div {
   display: flex;
@@ -14,14 +14,14 @@
 .result b {
   font-size: 17px;
   font-weight: 600;
-  color: var(--ok);
+  color: var(--good);
 }
 .result.is-missed {
-  border-color: var(--no);
-  background: var(--nob);
+  border-color: var(--bad);
+  background: var(--bad-sheet);
 }
 .result.is-missed b {
-  color: var(--no);
+  color: var(--bad);
 }
 .result span {
   font-size: 15px;
@@ -37,7 +37,7 @@
 .your-answer {
   margin-top: 12px;
   font-size: 16px;
-  color: var(--no);
+  color: var(--bad);
 }
 .short-answer {
   margin-top: 20px;
@@ -82,7 +82,7 @@
 }
 .steps li::marker {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--ink);
 }
 .diagram {
   display: flex;
@@ -94,7 +94,7 @@
   padding: 26px 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--scene);
+  background: var(--sheet);
 }
 .diagram span {
   display: flex;
@@ -112,13 +112,13 @@
 }
 .diagram .is-focus .icon-tile {
   box-shadow:
-    0 0 0 3px var(--scene),
+    0 0 0 3px var(--sheet),
     0 0 0 5px var(--c);
 }
 .diagram i {
   margin-top: 13px;
   font-style: normal;
-  color: var(--mute);
+  color: var(--soft);
 }
 .diagram hr {
   flex-basis: 100%;
@@ -136,25 +136,12 @@
 .lesson-links span {
   flex-basis: 100%;
   font-size: 15px;
-  color: var(--mute);
+  color: var(--soft);
 }
 .lesson-links .button-side {
   font-size: 15px;
   min-height: 44px;
   padding: 8px 14px;
-}
-.deeper {
-  margin-top: 22px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.deeper summary {
-  padding: 13px 16px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.deeper div {
-  padding: 2px 16px 18px;
 }
 .deeper p + p {
   margin-top: 12px;
@@ -166,11 +153,8 @@
 .short-answer code {
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--side);
-  font:
-    14px 'Geist Mono Variable',
-    ui-monospace,
-    monospace;
+  background: var(--sheet);
+  font: 14px var(--font-code);
   overflow-wrap: anywhere;
 }
 .quiz-end {
@@ -181,22 +165,7 @@
 }
 .quiz-end .end-note {
   margin-top: 12px;
-  color: var(--mute);
-}
-.interview-line {
-  margin-top: 28px;
-  padding: 20px 22px;
-  border-radius: 10px;
-  background: var(--dark-panel);
-  color: var(--onb);
-  font-size: 18px;
-  line-height: 1.5;
-}
-.interview-line small {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 14px;
-  color: var(--onb);
+  color: var(--soft);
 }
 .review {
   margin-top: 32px;
@@ -215,4 +184,23 @@
 }
 .review .deeper {
   margin-top: 12px;
+}
+.deeper {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-top: 18px;
+  font-size: 17px;
+}
+.deeper h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.review .deeper {
+  border-top: 0;
+  padding-top: 0;
+  font-size: 16px;
+}
+.review .deeper h3 {
+  font-size: 16px;
 }

@@ -19,10 +19,11 @@ function growTrack(app: HTMLElement) {
   lastTrackWidth = width;
 }
 
-const mainParts = (app: HTMLElement) =>
-  app.querySelector('.path-levels')
-    ? app.querySelectorAll('.start-header > div, .stats > div, .path-levels h2, .path-levels section > p, .level-card')
-    : app.querySelectorAll('.screen > :not(.screen-bar):not(.quiz-end), .quiz-end > *');
+const PATH_PARTS = '.path-title, .path-overview, .path-picture, .level-sheet, .level-list > section';
+// The picture beside the text stays the same on every page of a lesson, so it doesn't move
+const LESSON_PARTS = '.lesson-title, .lesson-text > *, .steps-title';
+const SCREEN_PARTS = '.screen > :not(.quiz-end), .quiz-end > *';
+const mainParts = (app: HTMLElement) => app.querySelectorAll(`${PATH_PARTS}, ${LESSON_PARTS}, ${SCREEN_PARTS}`);
 
 function drawMark(app: HTMLElement) {
   app.querySelectorAll<SVGPathElement>('.result-mark path').forEach((path, index) => {
@@ -38,7 +39,7 @@ function drawMark(app: HTMLElement) {
 
 export function enterScreen(app: HTMLElement, sideways: 1 | -1 | 0) {
   growTrack(app);
-  const heading = `${app.querySelector('.kicker')?.textContent ?? ''}${app.querySelector('h1, h2')?.textContent}`;
+  const heading = [...app.querySelectorAll('.kicker, .page-number, h1, h2')].map((part) => part.textContent).join();
   const isSameHeading = heading === lastHeading;
   lastHeading = heading;
   if (isSameHeading || hasReducedMotion()) return;

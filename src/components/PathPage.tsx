@@ -1,0 +1,330 @@
+// The page of a path: its picture, its levels, and the one thing to do next.
+import { useState, type CSSProperties } from 'react';
+import { bigQuizLength, hoursText, pathSummary, quizTitle } from '../content/course-text.ts';
+import {
+  bigQuizById,
+  lessonById,
+  lessonsOfPath,
+  levelById,
+  PATHS,
+  projectOfLevel,
+  type BigQuiz,
+  type CourseLevel,
+} from '../content/index.ts';
+import { placeInView, viewBoxOf } from '../drawing/projection.ts';
+import { useAccount } from '../progress/account.ts';
+import { useProgress } from '../progress/progress.ts';
+import { isRead, missedInPath, nextStep, unreadLessons, type NextStep } from '../progress/status.ts';
+import type { Progress } from '../progress/types.ts';
+import type { Quiz } from '../quiz/quiz.ts';
+import { openLesson, openProject, resumeQuiz, startQuiz, useSession } from '../session.ts';
+import { shortcut } from '../shortcuts.ts';
+import { worldOfPath } from '../worlds/index.ts';
+import { levelProgressOf } from '../worlds/progress.ts';
+import { Building } from '../worlds/town/buildings.tsx';
+import type { LevelProgress, Overview } from '../worlds/world.ts';
+import { Logo } from './Logo.tsx';
+import { MenuButton } from './Menu.tsx';
+import { classes } from './style.ts';
+import { ThemeButton } from './ThemeButton.tsx';
+import { useIsWide } from './useIsWide.ts';
+
+function nameOfQuiz({ about }: Quiz) {
+  if (about.kind === 'level') return `the level ${levelById(about.id).number} quiz`;
+  if (about.kind === 'big') return `the ${bigQuizById(about.id).name} quiz`;
+  return about.kind === 'review' ? 'your review' : 'the mixed test';
+}
+
+/** The one thing to do now, for the main button. */
+function mainAction(next: NextStep, waitingQuiz: Quiz | null, hasBegun: boolean) {
+  if (waitingQuiz) {
+    const { rightCount, count } = waitingQuiz;
+    return { label: `Go on with ${nameOfQuiz(waitingQuiz)} (${rightCount} of ${count})`, start: resumeQuiz };
+  }
+  if (!next) return { label: 'Mixed test', start: () => startQuiz({ kind: 'mixed' }) };
+  if ('bigQuiz' in next) {
+    const { isFinal, name, id } = bigQuizById(next.bigQuiz);
+    return { label: `Take the ${isFinal ? 'final' : name} quiz`, start: () => startQuiz({ kind: 'big', id }) };
+  }
+  if ('levelQuiz' in next) {
+    const { number, id } = levelById(next.levelQuiz);
+    return { label: `Take the level ${number} quiz`, start: () => startQuiz({ kind: 'level', id }) };
+  }
+  const { name, id } = lessonById(next.lesson);
+  return { label: `${hasBegun ? 'Continue' : 'Start'}: ${name}`, start: () => openLesson(id) };
+}
+
+/** The level to show first: where to go on, else the last one. */
+function levelToOpen(levels: LevelProgress[], next: NextStep) {
+  const current = levels.findIndex(({ state }) => state === 'current');
+  if (current >= 0) return current;
+  const quizLevel = next && 'bigQuiz' in next ? bigQuizById(next.bigQuiz).levels.at(-1)?.id : undefined;
+  const before = levels.findIndex(({ level }) => level.id === quizLevel);
+  return before >= 0 ? before : levels.length - 1;
+}
+
+function stateText(progress: Progress, level: CourseLevel) {
+  const readCount = level.lessons.length - unreadLessons(progress, level).length;
+  const score = progress.levelScores[level.id];
+  const built = progress.projects[level.id]?.isDone ? ', built' : '';
+  if (score) return `Quiz ${score.best} of 10${built}`;
+  if (readCount === level.lessons.length) return `All ${readCount} on, quiz ready${built}`;
+  return readCount > 0 ? `${readCount} of ${level.lessons.length} on${built}` : '';
+}
+
+/** The quiz after the last level of its group. */
+const quizAfter = (level: CourseLevel) => {
+  const quiz = bigQuizById(level.bigQuiz);
+  return quiz.levels.at(-1)?.id === level.id ? quiz : undefined;
+};
+
+function BigQuizRow({ quiz, next }: { quiz: BigQuiz; next: NextStep }) {
+  const score = useProgress((progress) => progress.bigQuizScores[quiz.id]);
+  const isNext = next !== null && 'bigQuiz' in next && next.bigQuiz === quiz.id;
+  const length = bigQuizLength(quiz);
+  return (
+    <button
+      type="button"
+      className={classes('row', isNext && 'is-next')}
+      onClick={() => startQuiz({ kind: 'big', id: quiz.id })}
+    >
+      <span>{quizTitle(quiz)}</span>
+      <small>{score ? `Best ${score.best} of ${length}` : `${length} questions`}</small>
+    </button>
+  );
+}
+
+function LevelContent({ level, next }: { level: CourseLevel; next: NextStep }) {
+  const progress = useProgress();
+  const score = progress.levelScores[level.id];
+  const project = projectOfLevel(level.id);
+  const isBuilt = progress.projects[level.id]?.isDone ?? false;
+  const isQuizNext = next !== null && 'levelQuiz' in next && next.levelQuiz === level.id;
+  const bigQuiz = quizAfter(level);
+  return (
+    <>
+      <ol>
+        {level.lessons.map((lesson) => {
+          const isNext = next !== null && 'lesson' in next && next.lesson === lesson.id;
+          return (
+            <li key={lesson.id}>
+              <button
+                type="button"
+                className={classes('row', isNext && 'is-next')}
+                data-lesson={lesson.id}
+                onClick={() => openLesson(lesson.id)}
+              >
+                <span>{lesson.name}</span>
+                <small>{isRead(progress, lesson) ? 'On' : isNext && 'Next'}</small>
+              </button>
+            </li>
+          );
+        })}
+        <li>
+          <button
+            type="button"
+            className={classes('row', isQuizNext && 'is-next')}
+            onClick={() => startQuiz({ kind: 'level', id: level.id })}
+          >
+            <span>Level {level.number} quiz</span>
+            <small>{score ? `Best ${score.best} of 10` : '10 questions'}</small>
+          </button>
+        </li>
+        {bigQuiz && !bigQuiz.isFinal && (
+          <li>
+            <BigQuizRow quiz={bigQuiz} next={next} />
+          </li>
+        )}
+      </ol>
+      {project && (
+        <button type="button" className="build" onClick={() => openProject(level.id)}>
+          <svg viewBox="-57 -79 123 136" aria-hidden="true">
+            <Building name={isBuilt ? 'house' : 'yard'} x={-0.4} y={-0.2} z={0} tone="rust" />
+          </svg>
+          <span>
+            <b>Build it: {project.title}</b>
+            <small>{isBuilt ? 'Done' : `${hoursText(project)}, if you like`}</small>
+          </span>
+        </button>
+      )}
+    </>
+  );
+}
+
+const Pips = ({ isRead: lessons }: { isRead: boolean[] }) => (
+  <span className="pips" aria-hidden="true">
+    {lessons.map((isOn, place) => (
+      <i key={place} className={isOn ? 'is-on' : ''} />
+    ))}
+  </span>
+);
+
+interface LevelsProps {
+  levels: LevelProgress[];
+  next: NextStep;
+  open: number;
+  onOpen: (place: number) => void;
+}
+
+/** Every level is one row. One is open at a time. */
+function LevelList({ levels, next, open, onOpen }: LevelsProps) {
+  const progress = useProgress();
+  const finalQuiz = bigQuizById(levels[0].level.bigQuiz);
+  return (
+    <div className="level-list path-levels">
+      {levels.map(({ level, isRead: lessons }, place) => {
+        const isOpen = place === open;
+        const state = stateText(progress, level);
+        return (
+          <section key={level.id}>
+            <h2>
+              <button
+                type="button"
+                className="level-row"
+                aria-expanded={isOpen}
+                onClick={() => onOpen(isOpen ? -1 : place)}
+              >
+                <b className="level-number">{level.number}</b>
+                <span>
+                  <b>{level.name}</b>
+                  {state && <small>{state}</small>}
+                </span>
+                <Pips isRead={lessons} />
+              </button>
+            </h2>
+            {isOpen && (
+              <div className="level-inside">
+                <LevelContent level={level} next={next} />
+              </div>
+            )}
+          </section>
+        );
+      })}
+      {finalQuiz.isFinal && <BigQuizRow quiz={finalQuiz} next={next} />}
+    </div>
+  );
+}
+
+function LevelNames({ overview, levels, open, onOpen }: Omit<LevelsProps, 'next'> & { overview: Overview }) {
+  const progress = useProgress();
+  return levels.map(({ level, state, isRead: lessons }, place) => {
+    const { left, top } = placeInView(overview.view, overview.labelPoint(place));
+    const readCount = lessons.filter(Boolean).length;
+    const text =
+      state === 'current' ? `You are here, ${readCount} of ${lessons.length} on` : stateText(progress, level);
+    const style: CSSProperties = { left, top, maxWidth: `calc(100% - ${left})` };
+    return (
+      <button
+        key={level.id}
+        type="button"
+        className={`level-name is-${state}`}
+        aria-pressed={place === open}
+        style={style}
+        onClick={() => onOpen(place)}
+      >
+        <b>
+          {level.number} {level.name}
+        </b>
+        {text && <small>{state === 'learned' ? `✓ ${text}` : text}</small>}
+      </button>
+    );
+  });
+}
+
+function PathHeader({ readCount, count }: { readCount: number; count: number }) {
+  const missedCount = useProgress((progress) => missedInPath(progress).length);
+  return (
+    <header className="path-header">
+      <Logo />
+      <span className="part-count">{`${readCount} of ${count} parts on`}</span>
+      <span className="header-tools">
+        {missedCount > 0 && (
+          <button type="button" onClick={() => startQuiz({ kind: 'review' })} {...shortcut('V')}>
+            Review mistakes ({missedCount})
+          </button>
+        )}
+        <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
+          Mixed test
+        </button>
+        <ThemeButton />
+      </span>
+      <MenuButton />
+    </header>
+  );
+}
+
+function AccountWarning() {
+  const { message, isWarning } = useAccount();
+  if (!isWarning) return null;
+  return (
+    <p className="account-warning" role="status">
+      {message}
+    </p>
+  );
+}
+
+export function PathPage() {
+  const progress = useProgress();
+  const waitingQuiz = useSession((session) => session.waitingQuiz);
+  const path = PATHS[progress.path];
+  const { overview: wideOverview, LevelPicture } = worldOfPath(progress.path);
+  const overview = useIsWide() ? wideOverview : undefined;
+  const next = nextStep(progress);
+  const levels = levelProgressOf(progress, next);
+  const [chosen, setChosen] = useState<number>();
+  const open = chosen ?? levelToOpen(levels, next);
+  /** The picture keeps the last level when all rows are closed. */
+  const [pictured, setPictured] = useState(open);
+  const choose = (place: number) => {
+    setChosen(place);
+    if (place >= 0) setPictured(place);
+  };
+  const lessons = lessonsOfPath(progress.path);
+  const readCount = lessons.filter((lesson) => isRead(progress, lesson)).length;
+  const action = mainAction(next, waitingQuiz, readCount > 0);
+  const { level } = levels[pictured];
+  const mainButton = (
+    <button className="button-main" type="button" onClick={action.start} {...shortcut('Enter')}>
+      {action.label}
+    </button>
+  );
+  return (
+    <div className={classes('path-page', overview && 'has-overview')}>
+      <PathHeader readCount={readCount} count={lessons.length} />
+      <div className="path-title">
+        <h1>{path.name}</h1>
+        <p>
+          {next
+            ? pathSummary(progress.path)
+            : `You’ve finished every level${path.moreToCome ? ' so far' : ''}. Retake a quiz for new questions, or try the mixed test.`}
+        </p>
+        <AccountWarning />
+      </div>
+      {overview ? (
+        <>
+          <div className="path-overview">
+            <svg viewBox={viewBoxOf(overview.view)} aria-hidden="true">
+              <overview.Drawing levels={levels} />
+            </svg>
+            <LevelNames overview={overview} levels={levels} open={pictured} onOpen={choose} />
+          </div>
+          <section className="level-sheet path-levels">
+            <h2>
+              {level.number} {level.name}
+            </h2>
+            <LevelContent level={level} next={next} />
+            {mainButton}
+          </section>
+        </>
+      ) : (
+        <>
+          <div className="path-picture">
+            <LevelPicture levels={levels} open={pictured} />
+          </div>
+          <LevelList levels={levels} next={next} open={open} onOpen={choose} />
+          <div className="path-action">{mainButton}</div>
+        </>
+      )}
+    </div>
+  );
+}

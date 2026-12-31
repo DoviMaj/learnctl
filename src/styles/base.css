@@ -1,27 +1,47 @@
-/* Quiet professional tool: white or near-black ground, hairlines, one blue for action and progress, green and red only for results */
+/* Only the letters of English. The browser loads it where there is no Avenir Next: on Android, Windows and Linux. */
+@font-face {
+  font-family: 'Nunito Sans Variable';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+/* A white model: things are white until you learn them, then they get one full colour. The sky is the page. */
 :root {
   color-scheme: light dark;
-  --scene: light-dark(#edf2fc, #151d31);
-  --scene-light: light-dark(#f8faff, #1c2742);
-  --bg: light-dark(#fff, #0f1115);
-  --side: light-dark(#f6f7f9, #14171d);
-  --ink: light-dark(#111419, #fff);
-  --mute: light-dark(#59616e, #fff);
-  --line: light-dark(#e0e4ea, #292e38);
-  --edge: light-dark(#c5ccd6, #434b59);
-  --card: light-dark(#fff, #171b22);
-  --blue: light-dark(#1f55e0, #3a66e8);
-  --accent: light-dark(#1f55e0, #fff);
-  --onb: #fff;
-  --quiet-card: light-dark(#fafbfc, #13161b);
-  --pressed: light-dark(#eaedf2, #1d222b);
-  --dark-panel: light-dark(#111419, #1d222b);
-  --veil: #0009;
-  --tint: light-dark(#edf2ff, #1a2340);
-  --ok: light-dark(#08714a, #57cf9d);
-  --okb: light-dark(#eaf7f1, #12291f);
-  --no: light-dark(#bd2525, #ff938a);
-  --nob: light-dark(#fdefee, #321a1a);
+  --font: 'Avenir Next', 'Nunito Sans Variable', system-ui, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --sky: light-dark(#dbe8f1, #0f1d2a);
+  --sheet: light-dark(#f6fafc, #172a3a);
+  --ink: light-dark(#12283a, #f1f6f9);
+  --soft: light-dark(#3d5567, #b9cad6);
+  --line: light-dark(#b4c6d3, #3a5266);
+  /* The main button */
+  --go: light-dark(#12283a, #ffd45e);
+  --go-text: light-dark(#fff, #12283a);
+  --focus: light-dark(#1c5fd0, #8dbbff);
+  --mark: #f5b91f;
+  --good: light-dark(#0d6b52, #7fdcbd);
+  --bad: light-dark(#b3340f, #ffa27f);
+  --good-sheet: color-mix(in srgb, var(--good) 12%, var(--sheet));
+  --bad-sheet: color-mix(in srgb, var(--bad) 12%, var(--sheet));
+  --veil: #07121caa;
+
+  /* The space beside everything */
+  --gap: max(18px, env(safe-area-inset-left));
+
+  /* What model.css and animation.css call them */
+  --card: var(--sheet);
+  --mute: var(--soft);
+  --ok: var(--good);
+  --no: var(--bad);
+  --scene: var(--sheet);
+}
+@media (min-width: 1100px) {
+  :root {
+    --gap: 48px;
+  }
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -36,73 +56,93 @@
 [hidden] {
   display: none !important;
 }
+html {
+  -webkit-text-size-adjust: 100%;
+}
 body {
   margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
+  min-height: 100svh;
+  background: var(--sky);
   color: var(--ink);
-  font:
-    16px/1.6 'Geist Variable',
-    system-ui,
-    sans-serif;
+  font: 500 17px/1.5 var(--font);
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 h1,
 h2,
 h3,
-h4,
 p,
 ul,
 ol {
   margin: 0;
+  padding: 0;
+}
+ol,
+ul {
+  list-style: none;
 }
 h1,
 h2,
 h3 {
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
+h1 {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+b {
+  font-weight: 700;
+}
+svg {
+  display: block;
+}
 button {
-  font:
-    500 16px/1.35 'Geist Variable',
-    system-ui,
-    sans-serif;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   color: inherit;
+  text-align: left;
   cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 h1:focus,
 h2:focus {
   outline: none;
 }
-.button-main {
-  min-height: 46px;
-  padding: 10px 22px;
-  border: 1px solid var(--blue);
-  border-radius: 8px;
-  background: var(--blue);
-  color: var(--onb);
+.button-main,
+.button-side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 22px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
 }
-.button-main:hover:not(:disabled) {
-  filter: brightness(1.08);
+.button-main {
+  background: var(--go);
+  color: var(--go-text);
 }
 .button-main:disabled {
-  background: var(--side);
-  border-color: var(--line);
-  color: var(--mute);
+  background: var(--sheet);
+  color: var(--soft);
   cursor: default;
 }
 .button-side {
-  min-height: 46px;
-  padding: 9px 18px;
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  background: var(--card);
+  border: 2px solid var(--soft);
 }
 .button-side:hover:not(:disabled) {
   border-color: var(--ink);
@@ -110,6 +150,19 @@ h2:focus {
 .button-side:disabled {
   opacity: 0.4;
   cursor: default;
+}
+@media (hover: hover) {
+  .button-main:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+@media (min-width: 1100px) {
+  body {
+    font-size: 18px;
+  }
+  h1 {
+    font-size: 46px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,

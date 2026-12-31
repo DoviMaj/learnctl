@@ -1,8 +1,8 @@
 // A page to look at new animations before their lessons exist. Not part of the app. How to open it: README.md.
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/geist/index.css';
 import '../../src/styles/base.css';
+import '../../src/styles/lesson.css';
 import '../../src/styles/question.css';
 import '../../src/styles/screen.css';
 import '../../src/styles/animation.css';

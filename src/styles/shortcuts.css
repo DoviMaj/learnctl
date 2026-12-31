@@ -1,50 +1,23 @@
+/* The key of a button stands on it, on computers with a mouse */
 @media (hover: hover) and (pointer: fine) {
   [data-hint]::after {
     content: attr(data-hint);
     flex: none;
     display: inline-block;
-    margin-left: 9px;
-    font:
-      500 12px/1.4 'Geist Variable',
-      system-ui,
-      sans-serif;
+    box-sizing: border-box;
+    min-width: 26px;
+    padding: 5px 6px 4px;
+    border: 1px solid;
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    font: 600 14px/1 var(--font);
     text-align: center;
-    opacity: 0.72;
+    opacity: 0.82;
   }
-  #sidebar [data-hint]::after {
-    margin-left: auto;
-  }
-  #sidebar .main-nav em + *,
-  .close-button[data-hint] {
-    width: auto;
-    padding: 0 8px;
-  }
-  .voice-button[data-hint]::after {
-    margin-left: 2px;
+  .leave-button[data-hint]::after {
+    order: -1;
   }
   .deeper > summary[data-hint]::after {
     float: right;
   }
-  #sidebar .keys-link {
-    display: flex;
-  }
-}
-.deeper {
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  padding-top: 18px;
-  font-size: 17px;
-}
-.deeper h3 {
-  font-size: 17px;
-  margin-bottom: 8px;
-}
-.review .deeper {
-  border-top: 0;
-  padding-top: 0;
-  font-size: 16px;
-}
-.review .deeper h3 {
-  font-size: 16px;
 }

@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { AccountDialog } from './components/AccountDialog.tsx';
 import { LessonScreen } from './components/LessonScreen.tsx';
-import { Sidebar, TopBar } from './components/Navigation.tsx';
+import { Menu } from './components/Menu.tsx';
+import { PathPage } from './components/PathPage.tsx';
 import { ProjectScreen } from './components/ProjectScreen.tsx';
 import { QuizScreen } from './components/QuizScreen.tsx';
 import { ResultScreen } from './components/ResultScreen.tsx';
 import { ShortcutsDialog } from './components/ShortcutsDialog.tsx';
-import { StartPage } from './components/StartPage.tsx';
 import { VoiceDialog } from './components/VoiceDialog.tsx';
 import { enterScreen } from './motion/enter-screen.ts';
 import { useProgress } from './progress/progress.ts';
@@ -22,7 +22,7 @@ function OpenView() {
   if (view === 'project' && project !== null) return <ProjectScreen level={project} />;
   if (view === 'quiz' && quiz) return <QuizScreen quiz={quiz} open={question} />;
   if (view === 'result' && quiz) return <ResultScreen quiz={quiz} />;
-  return <StartPage />;
+  return <PathPage />;
 }
 
 /** A new screen has a new key, so what runs here once runs for each: it moves in, gets the focus and is read aloud. */
@@ -53,12 +53,11 @@ export function App() {
   const OpenDialog = dialog && DIALOGS[dialog];
   return (
     <div className={isMenuOpen ? 'menu-open' : ''}>
-      <TopBar />
-      <Sidebar />
-      <button id="shade" type="button" aria-label="Close the menu" tabIndex={-1} onClick={() => setMenuOpen(false)} />
       <main id="app" ref={app} inert={isMenuOpen}>
         <Screen key={key} app={app} />
       </main>
+      <button id="shade" type="button" aria-label="Close the menu" tabIndex={-1} onClick={() => setMenuOpen(false)} />
+      <Menu />
       {OpenDialog && <OpenDialog />}
     </div>
   );

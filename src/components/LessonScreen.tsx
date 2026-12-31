@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
 import type { Guess, Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
-import { unreadLessons } from '../progress/status.ts';
+import { isRead, unreadLessons } from '../progress/status.ts';
 import {
   LAST_LESSON_SCREEN,
   answerGuess,
@@ -19,21 +19,68 @@ import {
 } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
+import { worldOfPath } from '../worlds/index.ts';
 import { AnimationPlayer } from './AnimationPlayer.tsx';
+import { PlayerPlace } from './bottom-bar.tsx';
 import { Diagram } from './Diagram.tsx';
 import { GuessAnswer, GuessOptions } from './Guess.tsx';
 import { Part } from './Part.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
+import { classes } from './style.ts';
+import { VoiceBox } from './VoiceBox.tsx';
+
+/** Under the title: which lesson this is, and what it adds to the world of the path. */
+function Place({ lesson, hasName }: { lesson: Lesson; hasName?: boolean }) {
+  const level = levelOfLesson(lesson.id);
+  const place = level.lessons.findIndex(({ id }) => id === lesson.id);
+  return (
+    <p className="lesson-place">
+      Level {level.number}, lesson {place + 1} of {level.lessons.length}
+      {hasName && `: ${lesson.name}`}
+    </p>
+  );
+}
+
+function LessonPicture({ lesson }: { lesson: Lesson }) {
+  const level = levelOfLesson(lesson.id);
+  const isLessonRead = useProgress((progress) => isRead(progress, lesson));
+  const { LessonPicture: Picture } = worldOfPath(level.path);
+  if (!Picture) return null;
+  const place = level.lessons.findIndex(({ id }) => id === lesson.id);
+  return (
+    <div className="lesson-picture">
+      <Picture level={level} place={place} isRead={isLessonRead} />
+    </div>
+  );
+}
+
+interface PageProps {
+  lesson: Lesson;
+  title: ReactNode;
+  /** The title isn't the name of the lesson, so that stands below it. */
+  hasName?: boolean;
+  children: ReactNode;
+}
+/** A page with a picture on one side and text on the other. On a phone the text comes below. */
+const Page = ({ lesson, title, hasName, children }: PageProps) => (
+  <div className="lesson-page">
+    <LessonPicture lesson={lesson} />
+    <div className="lesson-title">
+      {title}
+      <Place lesson={lesson} hasName={hasName} />
+    </div>
+    <div className="lesson-text">{children}</div>
+  </div>
+);
 
 const Title = ({ text }: { text: string }) => <h2 ref={speaks(text)}>{text}</h2>;
 
 function OpeningQuestion({ lesson, opening }: { lesson: Lesson; opening: Guess }) {
   return (
-    <>
-      <Title text={lesson.name} />
+    <Page lesson={lesson} title={<Title text={lesson.name} />}>
       <Part title="Take a guess" text={opening.question} />
       <GuessOptions guess={opening} onAnswer={(answer) => answerGuess(openingKey(lesson.id), opening, answer)} />
-    </>
+    </Page>
   );
 }
 
@@ -43,10 +90,10 @@ function InShort({ lesson }: { lesson: Lesson }) {
   const { name, opening, summary, example } = lesson;
   if (opening && isAsked) return <OpeningQuestion lesson={lesson} opening={opening} />;
   const isAnswered = opening !== undefined && answer !== undefined;
+  // The voice said the name with the question
+  const title = <h2 ref={isAnswered ? undefined : speaks(name)}>{name}</h2>;
   return (
-    <>
-      {/* The voice said the name with the question */}
-      <h2 ref={isAnswered ? undefined : speaks(name)}>{name}</h2>
+    <Page lesson={lesson} title={title}>
       {isAnswered && (
         <>
           <p className="text">{opening.question}</p>
@@ -55,13 +102,19 @@ function InShort({ lesson }: { lesson: Lesson }) {
       )}
       <Part title="In short" text={summary} />
       <Part title="An everyday example" text={example} />
-    </>
+    </Page>
   );
 }
 
 const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
-  <>
-    <Title text="How it works" />
+  <div className="lesson-how">
+    <div className="lesson-title">
+      <h2>{lesson.name}</h2>
+      <Place lesson={lesson} />
+    </div>
+    <h3 className="steps-title" ref={speaks('How it works')}>
+      How it works
+    </h3>
     {lesson.animation ? (
       <AnimationPlayer animation={animationByName(lesson.animation)} lesson={lesson} />
     ) : (
@@ -74,7 +127,7 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
         </li>
       ))}
     </ol>
-  </>
+  </div>
 );
 
 const HEADINGS_FOR_A_TOOL = {
@@ -94,24 +147,11 @@ const HEADINGS_FOR_AN_IDEA = {
 function WhenToUseIt({ lesson }: { lesson: Lesson }) {
   const headings = lesson.whyItMatters ? HEADINGS_FOR_AN_IDEA : HEADINGS_FOR_A_TOOL;
   return (
-    <>
-      <Title text={headings.title} />
+    <Page lesson={lesson} title={<Title text={headings.title} />} hasName>
       <Part title={headings.good} text={lesson.useWhen} />
       <Part title={headings.bad} text={lesson.avoidWhen} />
       <Part title={headings.cost} text={lesson.cost} />
-    </>
-  );
-}
-
-function LastWords({ lesson: { name, interviewLine, whyItMatters } }: { lesson: Lesson }) {
-  return (
-    <>
-      <Title text={whyItMatters ? 'Why it matters' : 'Say it in the interview'} />
-      <div className="interview-line" ref={speaks(whyItMatters ?? interviewLine ?? '')}>
-        <small>{name}</small>
-        {whyItMatters ?? `“${interviewLine}”`}
-      </div>
-    </>
+    </Page>
   );
 }
 
@@ -148,9 +188,12 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
   const unread = unreadLessons(progress, level);
   const next = `Next: ${lessonById(lessonAfter(lesson.id)).name}`;
   const ending = `You’ve reached the end of level ${level.number}`;
+  const { whyItMatters, interviewLine } = lesson;
   return (
-    <>
-      <LastWords lesson={lesson} />
+    <Page lesson={lesson} title={<Title text={whyItMatters ? 'Why it matters' : 'Say it in the interview'} />} hasName>
+      <p className="interview-line" ref={speaks(whyItMatters ?? interviewLine ?? '')}>
+        {whyItMatters ?? `“${interviewLine}”`}
+      </p>
       {isEndOfLevel(level, lesson.id) ? (
         <>
           <h3 ref={speaks(ending)}>{ending}</h3>
@@ -167,19 +210,38 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
           {next}
         </p>
       )}
-    </>
+    </Page>
   );
 }
 
 const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, TheEnd];
 
+function PageNumber({ page }: { page: number }) {
+  return (
+    <span className="page-number">
+      <button
+        className={classes('page-back', page === 1 && 'is-first')}
+        type="button"
+        aria-label="Back"
+        onClick={() => moveInLesson(-1)}
+        {...shortcut('ArrowLeft')}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      Page {page} of {SCREENS.length}
+    </span>
+  );
+}
+
 export function LessonScreen({ place }: { place: LessonPlace }) {
   const lesson = lessonById(place.lesson);
   const level = levelOfLesson(place.lesson);
-  const number = level.lessons.findIndex(({ id }) => id === lesson.id) + 1;
   const isLast = place.screen === LAST_LESSON_SCREEN;
   const Screen = SCREENS[place.screen];
   const isAsked = useSession((session) => isOpeningAsked(session));
+  const [playerPlace, setPlayerPlace] = useState<HTMLElement | null>(null);
   const nextLabel = !isLast
     ? isAsked
       ? 'Skip the question'
@@ -187,27 +249,20 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
     : isEndOfLevel(level, lesson.id)
       ? `Take the level ${level.number} quiz`
       : 'Next lesson';
-  const track = {
-    label: 'Lesson progress',
-    value: place.screen + 1,
-    max: SCREENS.length,
-    note: `${place.screen + 1} of ${SCREENS.length}`,
-  };
   return (
     <>
-      <div className="screen lesson">
-        <ScreenBar track={track} />
-        <p className="kicker">
-          Level {level.number}, lesson {number} of {level.lessons.length}
-          {place.screen > 0 && `: ${lesson.name}`}
-        </p>
-        <Screen lesson={lesson} />
+      <ScreenBar hasVoice={false}>
+        <PageNumber page={place.screen + 1} />
+      </ScreenBar>
+      <div className="lesson">
+        <PlayerPlace value={playerPlace}>
+          <Screen lesson={lesson} />
+        </PlayerPlace>
       </div>
-      <div className="action-bar">
-        <div>
-          <button className="button-side" type="button" onClick={() => moveInLesson(-1)} {...shortcut('ArrowLeft')}>
-            Back
-          </button>
+      <div className="action-bar is-lesson">
+        <VoiceBox />
+        <div className="player-place" ref={setPlayerPlace} />
+        <div className="next-buttons">
           {place.isFromQuiz && !isLast && (
             <button
               className="button-side"
