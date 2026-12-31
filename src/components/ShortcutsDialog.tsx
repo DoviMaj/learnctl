@@ -22,7 +22,15 @@ const SHORTCUTS: [keys: string[], action: string][] = [
 
 export function ShortcutsDialog() {
   return (
-    <Dialog id="keys" title="Keyboard shortcuts">
+    <Dialog
+      id="keys"
+      title="Keyboard shortcuts"
+      actions={
+        <button className="button-main" type="button" data-first-focus onClick={closeDialog}>
+          Close
+        </button>
+      }
+    >
       <dl>
         {SHORTCUTS.map(([keys, action]) => (
           <Fragment key={action}>
@@ -38,9 +46,6 @@ export function ShortcutsDialog() {
           </Fragment>
         ))}
       </dl>
-      <button className="button-main" type="button" data-first-focus onClick={closeDialog}>
-        Close
-      </button>
     </Dialog>
   );
 }

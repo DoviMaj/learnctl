@@ -3,6 +3,7 @@ import { closeDialog } from '../ui.ts';
 import { continueReading, pauseReading } from '../voice/reader.ts';
 import { chooseVoice, useVoices, type Voice } from '../voice/voices.ts';
 import { Dialog } from './Dialog.tsx';
+import { PlayerIcon } from './PlayerIcon.tsx';
 
 /** Plays the sample of one voice at a time. */
 function useSample(onProblem: () => void) {
@@ -18,13 +19,15 @@ function useSample(onProblem: () => void) {
     const sample = new Audio(`/voices/${voice.id}/sample.mp3`);
     audio.current = sample;
     setPlaying(voice.id);
-    sample.addEventListener('ended', stop);
-    sample.play().catch(() => {
-      // Another sample or a stop also ends here, and neither is a problem
+    // Another sample or a stop also ends in these, and neither is a problem
+    const fail = () => {
       if (audio.current !== sample) return;
       stop();
       onProblem();
-    });
+    };
+    sample.addEventListener('ended', stop);
+    sample.addEventListener('error', fail);
+    sample.play().catch(fail);
   };
   useEffect(() => () => audio.current?.pause(), []);
   return { playing, play, stop };
@@ -54,7 +57,16 @@ export function VoiceDialog() {
   };
 
   return (
-    <Dialog id="voices" title="Choose a voice" onClosed={continueReading}>
+    <Dialog
+      id="voices"
+      title="Choose a voice"
+      onClosed={continueReading}
+      actions={
+        <button className="button-main" type="button" onClick={closeDialog}>
+          Done
+        </button>
+      }
+    >
       <fieldset className="voice-list" aria-labelledby="voices-title">
         {voices.map((voice) => {
           const isPlaying = sample.playing === voice.id;
@@ -77,10 +89,10 @@ export function VoiceDialog() {
               <button
                 className="sample-button"
                 type="button"
-                aria-label={`Hear ${voice.name}`}
+                aria-label={`${isPlaying ? 'Stop' : 'Hear'} ${voice.name}`}
                 onClick={() => (isPlaying ? sample.stop() : sample.play(voice))}
               >
-                {isPlaying ? 'Stop' : 'Hear it'}
+                <PlayerIcon name={isPlaying ? 'stop' : 'play'} />
               </button>
             </div>
           );
@@ -89,9 +101,6 @@ export function VoiceDialog() {
       <p className="status-note" role="status">
         {problem}
       </p>
-      <button className="button-main" type="button" onClick={closeDialog}>
-        Done
-      </button>
     </Dialog>
   );
 }

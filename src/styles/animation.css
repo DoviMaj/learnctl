@@ -17,6 +17,9 @@
   height: 376px;
   background: var(--sheet);
 }
+.stage.is-one-row {
+  height: 210px;
+}
 .stage svg {
   position: absolute;
   inset: 0;
@@ -143,6 +146,7 @@
     opacity 0.3s;
 }
 .caption {
+  max-width: 36em;
   min-height: 5em;
   padding: 12px 16px 0;
   border-top: 1px solid var(--line);
@@ -155,10 +159,71 @@
   gap: 8px;
   padding: 4px 14px 14px;
 }
+.player-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.player-icon.is-filled path {
+  fill: currentColor;
+}
+/* Signs on a narrow screen, words on a wide one */
 .player-controls .button-side {
-  min-height: 44px;
-  padding: 0 13px;
-  font-size: 16px;
+  flex: none;
+  width: 46px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+.player-controls b {
+  display: none;
+}
+@media (min-width: 1100px) {
+  /* Things as large as their box allows */
+  .lesson-how .stage .icon-tile {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+  }
+  .lesson-how .stage .icon-tile svg {
+    width: 40px;
+    height: 40px;
+  }
+  .lesson-how .node {
+    transform: translate(-50%, -38px);
+    width: min(32%, 220px);
+  }
+  .lesson-how .node b {
+    font-size: 18px;
+  }
+  .lesson-how .node span,
+  .lesson-how .packet {
+    font-size: 16px;
+  }
+  .lesson-how .stage:not(.is-one-row, .scene, .model) {
+    height: 420px;
+  }
+  .lesson-how .stage.is-one-row {
+    height: 260px;
+  }
+  .lesson-how .caption {
+    font-size: 19px;
+  }
+  .player-controls .button-side {
+    width: auto;
+    padding: 0 13px;
+    font-size: 16px;
+  }
+  .player-controls b {
+    display: inline;
+  }
+  .player-controls .player-icon {
+    display: none;
+  }
 }
 .player-controls span {
   margin-left: auto;

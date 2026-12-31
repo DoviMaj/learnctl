@@ -6,18 +6,44 @@
   gap: 12px;
   min-height: 56px;
   padding: calc(6px + env(safe-area-inset-top)) var(--gap) 4px;
-}
-.screen-bar {
   position: sticky;
   top: 0;
   z-index: 5;
   background: var(--sky);
 }
+/* On the page of a path: the logo, until the big title is behind the bar. Then the title stands there, small. */
+.bar-start {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+.bar-start > * {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s;
+}
+.bar-title {
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.path-header:not(.is-title-gone) .bar-title,
+.path-header.is-title-gone .logo {
+  opacity: 0;
+}
+.path-header.is-title-gone .part-count {
+  display: none;
+}
+/* The line, once something is behind the bar. It takes no room. */
+.path-header.is-title-under-bar,
+.path-header.is-title-gone {
+  box-shadow: 0 2px var(--line);
+}
 .logo {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-right: auto;
   font-size: 20px;
   font-weight: 700;
 }
@@ -34,7 +60,6 @@
 }
 #menu,
 .leave-button,
-.theme-button,
 .header-tools button {
   display: inline-flex;
   align-items: center;
@@ -51,7 +76,7 @@
   stroke-linecap: round;
 }
 .header-tools,
-.theme-button,
+.screen-bar > .theme-switch,
 .on-wide {
   display: none;
 }
@@ -169,7 +194,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 0 20px;
 }
-.tools button {
+.tools > button,
+.tool-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -188,13 +214,17 @@
   font-size: 15px;
   color: var(--soft);
 }
-.status-note:empty,
-.tools .keys-link {
+.status-note:empty {
   display: none;
 }
 .screen-bar + .status-note {
   padding: 0 var(--gap) 8px;
   text-align: right;
+}
+@media (max-width: 374px) {
+  .part-count {
+    display: none;
+  }
 }
 @media (max-width: 400px) {
   .path-header .logo {
@@ -202,12 +232,19 @@
   }
 }
 @media (min-width: 1100px) {
+  /* It comes and goes, and must not push the lesson down */
+  .screen-bar + .status-note {
+    margin-bottom: -30px;
+  }
   .path-header,
   .screen-bar {
     gap: 30px;
-    padding-block: 24px 6px;
+    padding-block: 18px 12px;
   }
   .logo {
+    font-size: 22px;
+  }
+  .bar-title {
     font-size: 22px;
   }
   .logo svg {
@@ -218,11 +255,10 @@
     display: flex;
     gap: 30px;
   }
-  .theme-button {
-    display: inline-flex;
+  .screen-bar > .theme-switch {
+    display: inline-grid;
   }
   #menu,
-  .theme-button,
   .header-tools button {
     font-size: 17px;
     font-weight: 600;
@@ -238,7 +274,7 @@
     margin-right: 14px;
   }
   #menu-panel {
-    inset: 84px 48px auto auto;
+    inset: 84px var(--gap) auto auto;
     width: 460px;
     max-height: calc(100vh - 110px);
     padding: 26px 28px 28px;
@@ -252,10 +288,5 @@
   }
   .menu-open #menu-panel {
     opacity: 1;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .tools .keys-link {
-    display: flex;
   }
 }

@@ -1,0 +1,187 @@
+// Nothing breaks on any screen of any size, also in a narrow window with a mouse: a preview of a phone has one.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import type { Browser, Page } from 'playwright-core';
+import { createServer, type ViteDevServer } from 'vite';
+import { launchBrowser, openPage } from './setup.ts';
+import { visitEverything } from './walk.ts';
+
+const PORT = Number(process.env.TEST_PORT ?? 5187);
+const ADDRESS = `http://localhost:${PORT}/`;
+const WIDTHS = [320, 360, 393, 430];
+
+let server: ViteDevServer;
+let browser: Browser;
+
+before(async () => {
+  server = await createServer({ server: { port: PORT, strictPort: true, hmr: false, watch: null }, logLevel: 'error' });
+  await server.listen();
+  browser = await launchBrowser();
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+async function openAt(width: number, { height = 852, isTouched = false } = {}) {
+  const options = {
+    viewport: { width, height },
+    reducedMotion: 'reduce',
+    hasTouch: isTouched,
+    isMobile: isTouched,
+  } as const;
+  const { page } = await openPage(browser, ADDRESS, options);
+  await page.addScriptTag({ type: 'module', url: '/test/browser/in-page.ts' });
+  await page.waitForFunction(() => window.inside?.isReady());
+  const hasMouse = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+  assert.equal(hasMouse, !isTouched);
+  return page;
+}
+
+const DEVICES = [
+  ...WIDTHS.map((width) => ({ name: `${width} px with a mouse`, width })),
+  { name: 'a small phone', width: 320, height: 568, isTouched: true },
+  { name: 'a phone', width: 393, isTouched: true },
+  { name: 'a phone on its side', width: 852, height: 393, isTouched: true },
+  { name: 'a large tablet', width: 1180, height: 820, isTouched: true },
+  { name: 'a small tablet', width: 768, height: 1024, isTouched: true },
+  { name: 'a tablet on its side', width: 1024, height: 768, isTouched: true },
+  { name: 'a laptop', width: 1280, height: 800 },
+  { name: 'a computer', width: 1440, height: 900 },
+  { name: 'a large screen', width: 1920, height: 1080 },
+  { name: 'a very large screen', width: 2560, height: 1440 },
+];
+for (const { name, width, ...options } of DEVICES) {
+  test(`nothing is broken on any screen: ${name}`, async () => {
+    const page = await openAt(width, options);
+    const problems: string[] = [];
+    await visitEverything(page, async (screen) => {
+      const found = await page.evaluate(() => [...window.inside.brokenLayout(), ...window.inside.hiddenFocus()]);
+      problems.push(...found.map((problem) => `${screen}: ${problem}`));
+    });
+    await page.context().close();
+    assert.deepEqual(problems, []);
+  });
+}
+
+const isOneRow = (page: Page) =>
+  page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('.action-bar button')].map((button) =>
+      button.getBoundingClientRect(),
+    );
+    const middles = buttons.filter(({ width }) => width > 0).map(({ top, height }) => top + height / 2);
+    return Math.max(...middles) - Math.min(...middles) < 10;
+  });
+
+test('the buttons of a lesson stand in one row, and very large text stays inside them', async () => {
+  for (const width of WIDTHS) {
+    const page = await openAt(width);
+    for (let screen = 0; screen < 4; screen++) {
+      await page.evaluate((place) => window.inside.showLesson(0, place), screen);
+      assert.ok(await isOneRow(page), `page ${screen + 1} at ${width} px`);
+    }
+    await page.evaluate(() => window.inside.showLesson(0, 1));
+    await page.keyboard.press('Space');
+    await page.getByRole('button', { name: 'Pause' }).waitFor();
+    assert.ok(await isOneRow(page));
+    await page.evaluate(() => window.inside.enlargeText(1.35));
+    assert.deepEqual(await page.evaluate(() => window.inside.brokenLayout()), []);
+    await page.context().close();
+  }
+});
+
+test('the voice is one button with a sign that says if it is on', async () => {
+  const page = await openAt(393);
+  await page.evaluate(() => window.inside.showLesson(0, 0));
+  const voice = page.getByRole('switch', { name: 'Read aloud' });
+  const { width, height } = (await voice.boundingBox()) ?? { width: 0, height: 0 };
+  assert.ok(width >= 44 && height >= 44);
+  assert.equal(await voice.textContent(), '');
+  const colour = () => voice.locator('.voice-sign').evaluate((sign) => getComputedStyle(sign).backgroundColor);
+  const colourWhenOff = await colour();
+  await voice.click();
+  assert.equal(await voice.getAttribute('aria-checked'), 'true');
+  assert.notEqual(await colour(), colourWhenOff);
+  await page.context().close();
+});
+
+test('every diagram lines up at every width', async () => {
+  const crooked: string[] = [];
+  for (const width of [...WIDTHS, 768, 1100, 1440]) {
+    const page = await openAt(width);
+    const found = await page.evaluate(async () => {
+      const problems: string[] = [];
+      for (const { id, name } of window.inside.content.LEVELS.flatMap((level) => level.lessons)) {
+        window.inside.showDiagram(id);
+        await new Promise((resolve) => setTimeout(resolve));
+        problems.push(...window.inside.crookedDiagram().map((problem) => `${name}: ${problem}`));
+      }
+      return problems;
+    });
+    crooked.push(...found.map((problem) => `${width} px, ${problem}`));
+    await page.context().close();
+  }
+  assert.deepEqual(crooked, []);
+});
+
+test('the bar of a path stays at the top, with its title once the big one is gone, and Menu opens', async () => {
+  for (const width of [320, 393, 1440]) {
+    const page = await openAt(width, { height: 720 });
+    // This path has no overview, so its page is long at every width
+    await page.evaluate(() => window.inside.session.choosePath(1));
+    const bar = page.locator('.path-header');
+    const smallTitle = page.locator('.bar-title');
+    const opacity = () => smallTitle.evaluate((title) => getComputedStyle(title).opacity);
+    assert.equal(await opacity(), '0');
+    const { height } = (await bar.boundingBox()) ?? {};
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.locator('.is-title-gone').waitFor();
+    const box = await bar.boundingBox();
+    assert.equal(box?.y, 0);
+    assert.equal(box?.height, height);
+    assert.equal(await opacity(), '1');
+    assert.equal(await smallTitle.textContent(), await page.locator('h1').textContent());
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    await page.locator('#menu').click();
+    await page.locator('.menu-open').waitFor();
+    await page.context().close();
+  }
+});
+
+/** Whole levels that are learned, and lessons of the next one that are read. */
+const PROGRESS = [
+  [0, 0],
+  [0, 2],
+  [1, 1],
+  [3, 3],
+  [5, 4],
+  [6, 5],
+  [9, 0],
+];
+test('nothing in the town hides behind something else, however much is learned', async () => {
+  const hidden: string[] = [];
+  const phone = await openAt(393);
+  const computer = await openAt(1440);
+  for (const [levels, lessons] of PROGRESS) {
+    const look = async (page: Page, name: string) => {
+      const found = await page.evaluate(() => window.inside.hiddenThings());
+      hidden.push(...found.map((problem) => `${levels} levels and ${lessons} lessons, ${name}: ${problem}`));
+    };
+    for (const page of [phone, computer]) {
+      await page.evaluate(
+        ([levelCount, lessonCount]) => window.inside.learn(levelCount, lessonCount),
+        [levels, lessons],
+      );
+    }
+    await look(computer, 'overview');
+    const rows = phone.locator('.level-row');
+    for (let place = 0; place < (await rows.count()); place++) {
+      if ((await rows.nth(place).getAttribute('aria-expanded')) !== 'true') await rows.nth(place).click();
+      await phone.evaluate(() => scrollTo(0, 0));
+      await look(phone, `level ${place + 1}`);
+    }
+  }
+  await phone.context().close();
+  await computer.context().close();
+  assert.deepEqual(hidden, []);
+});

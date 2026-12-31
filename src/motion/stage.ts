@@ -56,7 +56,8 @@ const NOTHING: ReadonlySet<string> = new Set();
  */
 export function pictureAt(animation: Animation, frame: number, isSettled: boolean, landed = NOTHING): Picture {
   const settled = isSettled ? frame : frame - 1;
-  const done = animation.frames.slice(0, settled + 1);
+  const tellsAgainFrom = animation.frames.findLastIndex(({ startsOver }, index) => startsOver && index <= frame);
+  const done = animation.frames.slice(Math.max(0, tellsAgainFrom), settled + 1);
   const names = Object.keys(animation.model?.rows ?? {});
   const rows = names.map((name) => [name, rowAfter(animation, name, landed.has(name) ? frame : settled)]);
   return {

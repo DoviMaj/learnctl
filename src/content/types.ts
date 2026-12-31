@@ -160,6 +160,8 @@ export interface AnimationFrame {
   moves: AnimationMove[];
   /** What stands under a node once the moves are done. It stays until a later frame changes it. */
   states: Record<string, NodeState>;
+  /** The story is told again in another way: when this frame starts, nothing stands under the nodes any more. */
+  startsOver?: boolean;
   /** By the name of the row. Shown once the moves are done, like states. */
   rows?: Record<string, RowChange>;
   /** Nodes and rows that come in when this frame starts. Until then they can't be seen. */

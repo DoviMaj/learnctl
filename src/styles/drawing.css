@@ -97,6 +97,11 @@ path.is-seamless {
   stroke: var(--mark);
   stroke-width: 4;
 }
+.is-chosen {
+  --left: light-dark(#ffe28a, #a37c1f);
+  --right: light-dark(#f2cb55, #7d5e14);
+  --edge: var(--mark);
+}
 .ground.is-later {
   --top: light-dark(#e5eef4, #192b3a);
   --left: light-dark(#d2e0e9, #142432);

@@ -44,8 +44,6 @@ export interface World {
   overview?: Overview;
   /** One level alone, for phones and for paths without an overview. */
   LevelPicture: (props: { levels: LevelProgress[]; open: number }) => ReactNode;
-  /** What a lesson adds to the world. It gets its colour once the lesson is read. */
-  LessonPicture?: (props: { level: CourseLevel; place: number; isRead: boolean }) => ReactNode;
   /** By the name of the animation. The others are drawn flat. */
   scenes: Record<string, Scene>;
 }

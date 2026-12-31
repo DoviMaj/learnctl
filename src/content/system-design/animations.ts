@@ -412,8 +412,8 @@ export const animations: AnimationSet = {
       {
         caption: 'WebSocket: the line is open both ways. Good for chat.',
         moves: [
-          { from: 'browser', to: 'your-server', label: 'hi', isLost: true },
-          { from: 'your-server', to: 'browser', label: 'hello', isLost: true },
+          { from: 'browser', to: 'your-server', label: 'hi' },
+          { from: 'your-server', to: 'browser', label: 'hello' },
         ],
         states: { browser: { text: 'chatting' } },
       },
@@ -1264,32 +1264,38 @@ export const animations: AnimationSet = {
   'separate-queues': {
     nodes: {
       api: { label: 'API', x: 17, y: 50 },
-      'one-queue': { label: 'One queue', x: 50, y: 50 },
+      queue: { label: 'Queue', x: 50, y: 22 },
+      'email-queue': { label: 'Email queue', x: 50, y: 78 },
       workers: { label: 'Workers', x: 83, y: 50 },
     },
     frames: [
       {
         caption: 'Texts and emails share one queue.',
-        moves: [{ from: 'api', to: 'one-queue', label: 'text, email' }],
-        states: { 'one-queue': { text: 'text, email' } },
+        moves: [{ from: 'api', to: 'queue', label: 'text, email' }],
+        states: { queue: { text: 'text, email' } },
       },
       {
         caption: 'The text provider is slow, and the workers get stuck on texts.',
-        moves: [{ from: 'one-queue', to: 'workers', label: 'text' }],
+        moves: [{ from: 'queue', to: 'workers', label: 'text' }],
         states: { workers: { text: 'stuck on texts', tone: 'bad' } },
       },
       {
         caption: 'Emails wait behind them, even though the email provider is fine.',
         moves: [],
-        states: { 'one-queue': { text: 'emails waiting', tone: 'bad' } },
+        states: { queue: { text: 'emails waiting', tone: 'bad' } },
       },
       {
         caption: 'With a queue for each, emails have their own workers and go out on time.',
         moves: [
-          { from: 'api', to: 'one-queue', label: 'email' },
-          { from: 'one-queue', to: 'workers', label: 'email' },
+          { from: 'api', to: 'email-queue', label: 'email' },
+          { from: 'email-queue', to: 'workers', label: 'email' },
         ],
-        states: { 'one-queue': { text: '2 queues' }, workers: { text: 'emails on time', tone: 'good' } },
+        appear: ['email-queue'],
+        states: {
+          queue: { text: 'only texts' },
+          'email-queue': { text: 'only emails' },
+          workers: { text: 'emails on time', tone: 'good' },
+        },
       },
     ],
   },

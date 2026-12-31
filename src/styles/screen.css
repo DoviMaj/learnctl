@@ -5,6 +5,12 @@
   margin: auto;
   padding: 0 18px 40px;
 }
+/* No longer lines than the eye can follow */
+.screen :is(p, li, dd),
+.lesson-text :is(p, .text),
+.steps li {
+  max-width: 34em;
+}
 .kicker {
   margin-top: 14px;
   font-size: 14px;
@@ -30,6 +36,7 @@
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   gap: 10px;
+  align-items: baseline;
   padding: 14px 0;
   border-top: 1px solid var(--line);
   font-size: 17px;
@@ -37,6 +44,14 @@
 .quiz-lessons b {
   font-weight: 600;
   color: var(--ink);
+}
+
+.screen > h3 {
+  margin-top: 24px;
+  font-size: 19px;
+}
+.screen > h3 + .text {
+  margin-top: 4px;
 }
 
 /* The buttons at the bottom stay there on a page with little text */
@@ -52,6 +67,10 @@
   margin-block: 0;
 }
 .link-button {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;

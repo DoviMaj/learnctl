@@ -69,7 +69,11 @@ export function SceneStage({ animation, scene, frame, isSettled, root }: SceneSt
       <svg viewBox={viewBoxOf(view)} aria-hidden="true">
         <Ground />
         {shownNodes.map(([name, { Drawing, tone }]) => (
-          <g key={name} className={classes('scene-node is-on', tone, focus.has(name) ? 'is-now' : 'is-back')}>
+          <g
+            key={name}
+            data-thing={name}
+            className={classes('scene-node is-on', tone, focus.has(name) ? 'is-now' : 'is-back')}
+          >
             <Drawing />
           </g>
         ))}

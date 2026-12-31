@@ -69,17 +69,18 @@ http://localhost:5181, with a database in memory. It needs the two WorkOS values
 
 React, TypeScript and Vite. The only other library in the page is zustand, for state.
 
-|                   |                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| `src/content/`    | The lessons, questions, animations and projects. Plain data, one folder for each path.         |
-| `src/quiz/`       | How questions are chosen, answered and counted. No screens in here.                            |
-| `src/progress/`   | What is remembered, and how the progress of two devices is put together.                       |
-| `src/voice/`      | Reads the screen aloud and leads the animations.                                               |
-| `src/worlds/`     | How each path looks: its pictures, and the stages of its animations.                           |
-| `src/drawing/`    | The shapes that all pictures are made of, and their angle.                                     |
-| `src/components/` | The screens. `src/styles/` is how they look: `base.css` has the colours, `icons.ts` the icons. |
-| `server/`         | Sign-in and saved progress. `api/index.ts` connects it to Vercel.                              |
-| `tools/`          | Records the voices, and runs the app with sign-in on your computer.                            |
+|                   |                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------- |
+| `src/content/`    | The lessons, questions, animations and projects. Plain data, one folder for each path.          |
+| `src/quiz/`       | How questions are chosen, answered and counted. No screens in here.                             |
+| `src/progress/`   | What is remembered, and how the progress of two devices is put together.                        |
+| `src/voice/`      | Reads the screen aloud and leads the animations.                                                |
+| `src/worlds/`     | How each path looks: its pictures, and the stages of its animations.                            |
+| `src/drawing/`    | The shapes that all pictures are made of, and their angle.                                      |
+| `src/diagram/`    | The rows of small things under “How it works”. `meanings.ts` says which label gets which thing. |
+| `src/components/` | The screens. `src/styles/` is how they look: `base.css` has the colours, `icons.ts` the icons.  |
+| `server/`         | Sign-in and saved progress. `api/index.ts` connects it to Vercel.                               |
+| `tools/`          | Records the voices, and runs the app with sign-in on your computer.                             |
 
 When two devices changed something at the same time, the page puts both together, so nothing you did is lost.
 
@@ -103,6 +104,7 @@ piece stands where: the comments in `src/motion/pieces.ts` and `src/content/type
 
 - **A lesson or a level:** write it like the others in `src/content/<path>/`, and name a new level in that folder's
   `path.ts`. Ids are never changed or used again, because people's progress points to them.
+- **A diagram with a new label:** if `src/diagram/meanings.ts` has no rule for the label, add one. `npm test` names it.
 - **A path:** make a folder with its own `path.ts` and add it at the end of `PATHS` in `src/content/index.ts`.
 - **A world for a path:** make it like `src/worlds/town/town.tsx` and name it in `src/worlds/index.ts`. A path without one
   gets the quiet world, and an animation without a scene is drawn flat.

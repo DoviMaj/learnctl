@@ -25,6 +25,8 @@ export type BuildingName =
   | 'yard'
   | 'house';
 
+// Things that belong together stand side by side on the screen, so that none hides another: the left one at the front.
+
 function Browser({ x, y, z }: Spot) {
   const front = y + 1.35;
   return (
@@ -48,9 +50,9 @@ const Numbers = ({ x, y, z }: Spot) => (
 
 const Stores = ({ x, y, z }: Spot) => (
   <>
-    <Drum x={x + 0.7} y={y + 0.8} z={z} radius={0.62} height={1.7} />
+    <Drum x={x + 0.6} y={y + 1.65} z={z} radius={0.62} height={1.7} />
     {[0, 0.5, 1].map((level) => (
-      <Box key={level} x={x + 1.4} y={y + 0.9} z={z + level} width={1.1} depth={1.1} height={0.4} />
+      <Box key={level} x={x + 1.3} y={y + 0.1} z={z + level} width={1.1} depth={1.1} height={0.4} />
     ))}
   </>
 );
@@ -120,8 +122,8 @@ const Loop = ({ x, y, z }: Spot) => (
 
 const Replica = ({ x, y, z }: Spot) => (
   <>
-    <Drum x={x + 0.7} y={y + 0.6} z={z} radius={0.58} height={1.9} />
-    <Drum x={x + 1.7} y={y + 1.5} z={z} radius={0.58} height={1.9} />
+    <Drum x={x + 1.8} y={y + 0.6} z={z} radius={0.58} height={1.9} />
+    <Drum x={x + 0.6} y={y + 1.7} z={z} radius={0.58} height={1.9} />
   </>
 );
 
@@ -151,8 +153,8 @@ const Gate = ({ x, y, z }: Spot) => (
 
 const Pair = ({ x, y, z }: Spot) => (
   <>
-    <Box x={x} y={y + 0.3} z={z} width={1} depth={1.6} height={1.4} />
-    <Box x={x + 1.3} y={y + 0.3} z={z} width={1} depth={1.6} height={2.2} />
+    <Box x={x + 1.3} y={y} z={z} width={1.1} depth={1.1} height={2.2} />
+    <Box x={x} y={y + 1.2} z={z} width={1.1} depth={1.1} height={1.4} />
   </>
 );
 
@@ -255,7 +257,7 @@ interface BuildingProps extends Spot {
 export function Building({ name, tone, isOutline, ...spot }: BuildingProps) {
   const Drawing = DRAWINGS[name];
   return (
-    <g className={isOutline ? 'is-outline' : tone && `is-on ${tone}`}>
+    <g className={isOutline ? 'is-outline' : tone && `is-on ${tone}`} data-thing={name}>
       <Drawing {...spot} />
     </g>
   );

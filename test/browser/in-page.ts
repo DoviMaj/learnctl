@@ -2,6 +2,9 @@
 import * as content from '../../src/content/index.ts';
 import type { OpenQuestion } from '../../src/quiz/question.ts';
 import type { QuizKind } from '../../src/quiz/quiz.ts';
+import { useAccount } from '../../src/progress/account.ts';
+import { replaceProgress } from '../../src/progress/progress.ts';
+import { EMPTY_PROGRESS } from '../../src/progress/types.ts';
 import { useSession } from '../../src/session.ts';
 import * as session from '../../src/session.ts';
 import { linesOnScreen } from '../../src/voice/lines.ts';
@@ -9,13 +12,12 @@ import { currentLine, useReader } from '../../src/voice/reader.ts';
 import { isPlayingRecording } from '../../src/voice/recording-player.ts';
 import { clipOf, useVoices } from '../../src/voice/voices.ts';
 import { sceneOf } from '../../src/worlds/index.ts';
+import { doCover, layout } from './layout.ts';
 
 const wasDrawn = () => new Promise((resolve) => setTimeout(resolve));
 
-/** By more than a pixel in both directions. */
-const doCover = (first: DOMRect, second: DOMRect) =>
-  Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
-  Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1;
+/** Less than a pixel apart. */
+const near = (first: number, second: number) => Math.abs(first - second) < 1;
 
 const inside = {
   content,
@@ -97,6 +99,11 @@ const inside = {
     content.LEVELS.flatMap((level) => level.lessons)
       .filter(({ animation }) => animation && sceneOf(content.animationByName(animation)))
       .map(({ id }) => id),
+  /** With the question "what happens next?". */
+  lessonsWithQuestion: () =>
+    content.LEVELS.flatMap((level) => level.lessons)
+      .filter(({ whatNext }) => whatNext)
+      .map(({ id }) => id),
   /** Names in a scene that cover each other or stick out of the screen, at any moment of this time. */
   async watchScene(durationMs: number) {
     const found = new Set<string>();
@@ -114,6 +121,77 @@ const inside = {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
     return [...found];
+  },
+
+  ...layout,
+  /** As with larger text in the settings of the device. */
+  enlargeText(factor: number) {
+    const elements = [...document.querySelectorAll<HTMLElement>('#app *')];
+    const sizes = elements.map((element) => parseFloat(getComputedStyle(element).fontSize) * factor);
+    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index]}px`));
+  },
+
+  /** As after reading, passing quizzes and building: whole levels of the first path, then some lessons of the next one. */
+  learn(levelCount: number, lessonCount: number) {
+    const levels = content.levelsOfPath(0);
+    const learned = levels.slice(0, levelCount);
+    const lessons = [
+      ...learned.flatMap((level) => level.lessons),
+      ...(levels[levelCount]?.lessons ?? []).slice(0, lessonCount),
+    ];
+    replaceProgress({
+      ...EMPTY_PROGRESS,
+      readLessons: Object.fromEntries(lessons.map(({ id }) => [id, 1])),
+      levelScores: Object.fromEntries(learned.map(({ id }) => [id, { best: 9, times: 1 }])),
+      projects: Object.fromEntries(learned.map(({ id }) => [id, { isDone: true, changedAt: 1 }])),
+    });
+    session.openStart();
+  },
+
+  /** Every animation, also those that only explain an answer. */
+  animationNames: () => content.PATHS.flatMap(({ animations }) => Object.keys(animations)),
+  showAnimation(name: string) {
+    const lesson = content.lessonById(0);
+    lesson.animation = name;
+    inside.showLesson(0, 1);
+  },
+
+  signIn: (email: string) => useAccount.setState({ email }),
+  warn: (message: string) => useAccount.setState({ message, isWarning: message !== '' }),
+  tellReader: (note: string) => useReader.setState({ note }),
+
+  /** The page with the diagram, also for a lesson that shows its animation there. */
+  showDiagram(id: number) {
+    const lesson = content.lessonById(id);
+    lesson.animation = undefined;
+    inside.showLesson(id, 1);
+  },
+  /** Parts of the diagram that are cut off, cover each other or don't line up. */
+  crookedDiagram() {
+    const isWide = innerWidth >= 700;
+    const rows = [...document.querySelectorAll('.diagram ol')];
+    if (rows.length === 0) return ['there is no diagram'];
+    return rows.flatMap((row) => {
+      const parts = [...row.querySelectorAll('.part')].map((part) => ({
+        name: part.textContent,
+        piece: part.querySelector('.part-piece')?.getBoundingClientRect() ?? new DOMRect(),
+        label: part.querySelector('.part-label') ?? part,
+      }));
+      const [first] = parts;
+      const boxes = parts.flatMap(({ piece, label }) => [piece, label.getBoundingClientRect()]);
+      return parts
+        .filter(({ piece, label }) => {
+          const words = label.getBoundingClientRect();
+          const isCut = label.scrollWidth > label.clientWidth + 1 && getComputedStyle(label).display !== 'inline';
+          const isOutside = words.left < 0 || words.right > innerWidth || piece.right > innerWidth;
+          const isInLine = isWide
+            ? near(piece.top, first.piece.top)
+            : near(piece.left, first.piece.left) && near(words.left, first.label.getBoundingClientRect().left);
+          const isCovered = boxes.some((box) => box !== piece && doCover(box, words) && !near(box.top, words.top));
+          return isCut || isOutside || !isInLine || isCovered;
+        })
+        .map(({ name }) => `${name} is crooked, cut off or covered`);
+    });
   },
 
   showLesson: (lesson: number, screen: number) =>

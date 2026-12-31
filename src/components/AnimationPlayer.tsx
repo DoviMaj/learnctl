@@ -3,6 +3,7 @@ import type { Animation, AnimationMove, AskingLesson } from '../content/types.ts
 import { carry, clearCargo } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
+import { scheduleMoves, type ScheduledMove } from '../motion/schedule.ts';
 import { readPlace } from '../motion/stage.ts';
 import { SKIPPED, spokenGuess } from '../quiz/guess.ts';
 import { answerGuess, useSession, whatNextKey } from '../session.ts';
@@ -12,6 +13,7 @@ import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
 import { sceneOf } from '../worlds/index.ts';
 import { InBottomBar } from './bottom-bar.tsx';
 import { ModelStage } from './model/ModelStage.tsx';
+import { PlayerIcon } from './PlayerIcon.tsx';
 import { clearRoads, drive, wayOf } from './scene/drive.ts';
 import { isGoneAfter, SceneStage } from './scene/SceneStage.tsx';
 import { Sentences } from './Sentences.tsx';
@@ -21,8 +23,6 @@ import { Transcript } from './Transcript.tsx';
 import { WhatNextAnswer, WhatNextQuestion } from './WhatNext.tsx';
 
 const MOVE_MS = 1100;
-/** The next move starts after the one before it, if it leaves from where that one arrived. */
-const NEXT_MOVE_MS = 1150;
 /** A road is longer than a line. Two vans in a row still arrive within three seconds. */
 const DRIVE_MS = 1400;
 const MIN_REST_MS = 2400;
@@ -50,22 +50,8 @@ function enter(frame: number, mode: 'playing' | 'stepped', stop: Stop | undefine
   return isAsked ? { frame: frame - 1, mode: 'asking', goesOnAs: mode } : { frame, mode };
 }
 
-/** When each move of a frame starts, and when the last one has arrived. */
-function schedule(animation: Animation, frame: number) {
-  const { frames } = animation;
-  const moveMs = sceneOf(animation) ? DRIVE_MS : MOVE_MS;
-  const nextMoveMs = moveMs + NEXT_MOVE_MS - MOVE_MS;
-  let start = 0;
-  let arrivedAt: string | null = null;
-  let end = 0;
-  const moves = frames[frame].moves.map((move) => {
-    if (arrivedAt === move.from) start += nextMoveMs;
-    arrivedAt = move.to;
-    end = start + moveMs;
-    return { move, start, moveMs };
-  });
-  return { moves, end };
-}
+const scheduleOf = (animation: Animation, frame: number) =>
+  scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
 
 const APPEAR = [
   { opacity: 0, transform: 'translateY(7px)' },
@@ -134,7 +120,7 @@ function narrationFor(
 
 const nameOf = (place: string) => readPlace(place).name;
 /** Rows whose last delivery of this frame has come in by a certain time. */
-function rowsReachedBy(moves: ReturnType<typeof schedule>['moves'], time: number) {
+function rowsReachedBy(moves: ScheduledMove[], time: number) {
   const isComplete = (name: string) =>
     moves.every(({ move, start, moveMs }) => nameOf(move.to) !== name || start + moveMs <= time);
   return new Set(moves.map(({ move }) => nameOf(move.to)).filter(isComplete));
@@ -178,7 +164,7 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
       const arrivalMs = Object.keys(animation.nodes).length * 70 + 350;
       later(() => setStep({ frame: 0, mode: 'playing' }), arrivalMs);
     } else if (mode === 'playing' || mode === 'stepped' || mode === 'narrated') {
-      const { moves, end } = schedule(animation, frame);
+      const { moves, end } = scheduleOf(animation, frame);
       const isStill = hasReducedMotion();
       const send = (move: AnimationMove, index: number) => {
         const way = scene && wayOf(scene, move.from, move.to);
@@ -252,6 +238,7 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
   };
   // Nobody knows how long the voice takes for a frame, so the line then shows how many are done
   const lineLength = mode === 'finished' ? 1 : isLedByVoice ? frame / animation.frames.length : undefined;
+  const playLabel = isRunning ? 'Pause' : isAtEnd ? 'Play again' : 'Play';
   return (
     <div
       className={classes('animation', model && 'is-model', scene && 'is-scene')}
@@ -310,10 +297,18 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
             onClick={() => moveTo(frame - 1)}
             {...shortcut(',')}
           >
-            Back
+            <PlayerIcon name="back" />
+            <b>Back</b>
           </button>
-          <button type="button" className="button-side" onClick={togglePlay} {...shortcut('Space')}>
-            {isRunning ? 'Pause' : isAtEnd ? 'Play again' : 'Play'}
+          <button
+            type="button"
+            className="button-side"
+            aria-label={playLabel}
+            onClick={togglePlay}
+            {...shortcut('Space')}
+          >
+            <PlayerIcon name={isRunning ? 'pause' : isAtEnd ? 'again' : 'play'} />
+            <b>{playLabel}</b>
           </button>
           <button
             type="button"
@@ -323,7 +318,8 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
             onClick={() => moveTo(frame + 1)}
             {...shortcut('.')}
           >
-            Step
+            <PlayerIcon name="step" />
+            <b>Step</b>
           </button>
           <span>{`${frame + 1} of ${animation.frames.length}`}</span>
         </div>

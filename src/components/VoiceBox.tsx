@@ -1,6 +1,7 @@
 // The buttons for reading aloud: on or off, whose voice, and how fast.
+import { useKeyHints } from '../key-hints.ts';
 import { useProgress } from '../progress/progress.ts';
-import { shortcut } from '../shortcuts.ts';
+import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { openDialog } from '../ui.ts';
 import { hasDeviceVoice } from '../voice/device-player.ts';
 import { RATES, setReadingRate, toggleReading, useReader } from '../voice/reader.ts';
@@ -11,6 +12,7 @@ const CROSS = 'M15.5 9.2l5.6 5.6M21.1 9.2l-5.6 5.6';
 
 function VoiceSwitch() {
   const isReading = useReader((reader) => reader.isReading);
+  const key = useKeyHints() ? ' (L)' : '';
   return (
     <button
       type="button"
@@ -18,25 +20,28 @@ function VoiceSwitch() {
       role="switch"
       aria-checked={isReading}
       aria-label="Read aloud"
+      title={`Read aloud${key}`}
       onClick={toggleReading}
-      {...shortcut('L')}
+      {...silentShortcut('L')}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path className="speaker" d="M3 9.5v5h3.8L11.5 19V5L6.8 9.5z" />
-        <path d={isReading ? WAVES : CROSS} />
-      </svg>
-      {isReading ? 'Voice on' : 'Voice off'}
+      <span className="voice-sign">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path className="speaker" d="M3 9.5v5h3.8L11.5 19V5L6.8 9.5z" />
+          <path d={isReading ? WAVES : CROSS} />
+        </svg>
+      </span>
     </button>
   );
 }
 
-function SpeedSelect() {
+export function SpeedSelect() {
   const rate = useProgress((progress) => progress.readingRate);
+  const hasKeyHints = useKeyHints();
   return (
     <select
       className="speed-select"
       aria-label="Reading speed"
-      title="Slower: −   Faster: +"
+      title={hasKeyHints ? 'Slower: −   Faster: +' : undefined}
       value={rate}
       onChange={({ target }) => {
         setReadingRate(Number(target.value));
@@ -53,6 +58,7 @@ function SpeedSelect() {
   );
 }
 
+/** Whose voice and how fast only matters while it reads. Both are also in the menu. */
 export function VoiceBox() {
   const { voices, current } = useVoices();
   const isReading = useReader((reader) => reader.isReading);
@@ -60,7 +66,7 @@ export function VoiceBox() {
   return (
     <div className="voice-box">
       <VoiceSwitch />
-      {current && voices.length > 1 && (
+      {isReading && current && voices.length > 1 && (
         <button
           type="button"
           className="voice-name"

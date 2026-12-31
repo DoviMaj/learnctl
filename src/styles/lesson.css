@@ -14,9 +14,12 @@
   font-size: 16px;
   color: var(--soft);
 }
-.lesson-picture .picture {
-  width: 100%;
-  height: 190px;
+/* Room for the names above the drawing */
+.lesson-picture {
+  padding: 12px 0 20px;
+}
+.lesson-page:not(:has(.lesson-picture)) {
+  padding-top: 14px;
 }
 .lesson-text {
   padding-bottom: 28px;
@@ -48,7 +51,7 @@
 }
 .lesson-how .stage.scene {
   position: sticky;
-  top: calc(56px + env(safe-area-inset-top));
+  top: var(--top-bar);
   z-index: 3;
   order: -1;
 }
@@ -96,7 +99,6 @@
   line-height: 1.32;
   color: var(--soft);
   cursor: pointer;
-  scroll-margin: 330px 0 24px;
 }
 .told[aria-current] {
   font-size: 22px;
@@ -113,61 +115,49 @@
   border-top: 2px solid var(--line);
   background: var(--sky);
 }
+/* One row. Only if the text is very large, or there are two buttons to go on, those take a second one. */
 .action-bar.is-lesson {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
 }
 .next-buttons {
   display: flex;
-  gap: 10px;
+  flex: 1 0 auto;
+  gap: 8px;
+  max-width: 100%;
 }
-.next-buttons .button-main {
-  flex: 1;
+.next-buttons > button {
+  flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 8px;
-}
-/* With the buttons of an animation there are two rows */
-.is-lesson:has(.player-controls) .voice-box {
-  grid-column: 1 / -1;
+  padding-inline: 12px;
 }
 .is-lesson .player-place:empty {
   display: none;
 }
 .is-lesson .player-controls {
-  display: flex;
   gap: 8px;
   padding: 0;
 }
-.is-lesson .player-controls span,
-.is-lesson .player-controls .button-side:is([aria-label='Previous step'], [aria-label='Next step']) {
-  font-size: 0;
+.is-lesson .player-controls > span {
+  display: none;
 }
 .is-lesson .player-controls .button-side {
-  gap: 0;
-  min-width: 48px;
-  min-height: 56px;
-  padding: 0 11px;
-  white-space: nowrap;
   border: 0;
   background: var(--sheet);
-  font-size: 17px;
 }
-.is-lesson .player-controls .button-side[aria-label$='step']::before {
-  content: '';
-  width: 13px;
-  height: 13px;
-  border: solid currentColor;
-  border-width: 0 0 3px 3px;
-  border-radius: 1px;
-  transform: translateX(2px) rotate(45deg);
+.is-lesson .next-buttons > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 12px;
+  min-height: 52px;
 }
-.is-lesson .player-controls .button-side[aria-label='Next step']::before {
-  transform: translateX(-2px) rotate(225deg);
-}
-.is-lesson .player-controls span {
-  display: none;
+@media (min-height: 621px) and (max-width: 1099px) {
+  /* The picture above the text stays, and the sentences go behind it */
+  .told {
+    scroll-margin-top: 262px;
+  }
 }
 @media (max-height: 620px) {
   .lesson-how .stage.scene {
@@ -176,11 +166,16 @@
 }
 @media (min-width: 700px) and (max-width: 1099px) {
   .lesson {
+    width: 100%;
     max-width: 760px;
-    margin: auto;
+    margin: 0 auto;
   }
 }
 @media (min-width: 1100px) {
+  .lesson {
+    display: grid;
+    align-content: center;
+  }
   .lesson-title h2 {
     font-size: 40px;
     line-height: 1.1;
@@ -193,15 +188,17 @@
     display: grid;
     grid-template: auto 1fr / minmax(0, 1fr) 600px;
     gap: 0 64px;
-    min-height: calc(100vh - 172px);
+    min-height: calc(var(--page-height) - 172px);
     padding: 16px var(--gap) 20px;
   }
   .lesson-page > * {
     padding: 0;
   }
   .lesson-page:not(:has(.lesson-picture)) {
-    grid-template-columns: 0 minmax(0, 720px);
-    justify-content: center;
+    /* Text alone stands in the middle, a little above it */
+    grid-template: auto auto / 0 minmax(0, 740px);
+    place-content: center;
+    padding-block: 16px 90px;
   }
   .lesson-title {
     grid-area: 1 / 1;
@@ -213,8 +210,15 @@
     grid-area: 2 / 1;
     align-self: center;
   }
-  .lesson-picture .picture {
-    height: min(520px, calc(100vh - 330px));
+  .lesson-picture .stage.scene {
+    width: 100%;
+    min-width: 0;
+  }
+  .lesson-picture :is(.scene-label, .van-name) {
+    font-size: 16px;
+  }
+  .lesson-picture .scene-label span {
+    font-size: 15px;
   }
   .lesson-text {
     grid-area: 1 / 2 / 3 / 3;
@@ -224,6 +228,9 @@
   .lesson-page:not(:has(.lesson-picture)) .lesson-text {
     grid-area: 2 / 2;
     align-self: start;
+  }
+  .lesson-page:not(:has(.lesson-picture)) .text {
+    font-size: 23px;
   }
   .lesson-text h3 {
     margin-top: 28px;
@@ -244,7 +251,7 @@
     display: grid;
     grid-template: auto 1fr auto / minmax(0, 1fr) 300px;
     gap: 0 48px;
-    min-height: calc(100vh - 172px);
+    min-height: calc(var(--page-height) - 172px);
     padding: 16px var(--gap) 12px;
   }
   .lesson-how .lesson-title {
@@ -257,6 +264,7 @@
     margin-inline: 0;
   }
   .steps-title {
+    align-self: start;
     grid-area: 1 / 2;
     order: 0;
     margin: 14px 0 0;
@@ -314,7 +322,6 @@
     border: 0;
   }
   .action-bar.is-lesson {
-    display: flex;
     gap: 26px;
   }
   .is-lesson .player-place {
@@ -325,22 +332,16 @@
   }
   .is-lesson .player-controls .button-side {
     gap: 9px;
-    min-width: 0;
-    min-height: 46px;
-    padding: 0;
+    width: auto;
+    height: 46px;
     background: none;
     font-size: 18px;
   }
-  .is-lesson .player-controls .button-side[aria-label$='step'] {
-    font-size: 18px;
-  }
-  .is-lesson .player-controls .button-side[aria-label$='step']::before {
-    display: none;
-  }
   .next-buttons {
+    flex: none;
     margin-left: auto;
   }
-  .next-buttons .button-main {
+  .is-lesson .next-buttons > button {
     padding-inline: 24px;
   }
 }

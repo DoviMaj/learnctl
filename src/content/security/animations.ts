@@ -86,6 +86,7 @@ export const animations: AnimationSet = {
       },
       {
         caption: 'With a parameter, the query and the text travel separately.',
+        startsOver: true,
         moves: [{ from: 'node', to: 'database', label: 'query + text' }],
         states: { database: { text: 'just text', tone: 'good' }, node: { text: 'parameters' } },
       },
@@ -184,6 +185,7 @@ export const animations: AnimationSet = {
       },
       {
         caption: 'Now the query also asks for the owner.',
+        startsOver: true,
         moves: [{ from: 'node', to: 'orders', label: '902 + owner 7' }],
         states: { orders: { text: '0 rows' }, node: { text: 'checks owner', tone: 'good' } },
       },
@@ -334,6 +336,7 @@ export const animations: AnimationSet = {
       },
       {
         caption: 'Now a safe server: at login, it makes a new random ID and throws the old one away.',
+        startsOver: true,
         moves: [
           { from: 'ana', to: 'your-server', label: 'login, ID 55' },
           { from: 'your-server', to: 'ana', label: 'ID 91' },
@@ -495,6 +498,7 @@ export const animations: AnimationSet = {
       },
       {
         caption: 'Now the app checks each file, gives it a random name and moves it to separate storage.',
+        startsOver: true,
         moves: [
           { from: 'attacker', to: 'your-app', label: 'logo.svg' },
           { from: 'your-app', to: 'file-storage', label: 'file 7f3a' },

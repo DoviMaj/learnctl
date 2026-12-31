@@ -72,7 +72,7 @@ test('reading goes on to the next screen, marks its line and stops with L', asyn
   await page.locator('h3', { hasText: 'How it works' }).waitFor();
   await readingAt(page, 1);
   await page.keyboard.press('+');
-  assert.equal(await page.locator('.speed-select').inputValue(), '1.1');
+  assert.equal(await page.locator('.speed-select').first().inputValue(), '1.1');
   await page.keyboard.press('l');
   assert.equal(await page.evaluate(() => window.inside.isReading()), false);
   assert.equal(await page.locator('[data-reading]').count(), 0);
@@ -89,14 +89,22 @@ test('a voice that does not load leaves the old one and says so', async () => {
   assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[0].id);
 });
 
-test('Hear it plays a sample without choosing the voice', async () => {
+test('one sample plays at a time, stops by itself or with its button, and chooses no voice', async () => {
   const { page } = await openApp();
   await page.keyboard.press('c');
-  const button = page.getByRole('button', { name: `Hear ${VOICES[1].name}` });
-  await button.click();
-  assert.equal(await button.textContent(), 'Stop');
-  await button.click();
-  assert.equal(await button.textContent(), 'Hear it');
+  const button = (action: 'Hear' | 'Stop', voice: number) =>
+    page.getByRole('button', { name: `${action} ${VOICES[voice].name}` });
+  await button('Hear', 1).click();
+  await button('Stop', 1).waitFor();
+  await button('Hear', 2).click();
+  await button('Stop', 2).waitFor();
+  await button('Hear', 1).waitFor();
+  await button('Stop', 2).click();
+  await button('Hear', 2).waitFor();
+  await button('Hear', 1).click();
+  await button('Stop', 1).waitFor();
+  // The stand-in recording ends after five seconds
+  await button('Hear', 1).waitFor({ timeout: 10_000 });
   assert.equal(await page.evaluate(() => window.inside.voice()), VOICES[0].id);
 });
 
@@ -231,21 +239,44 @@ test('the voice leads the animation, and skips the steps that the captions say',
   assert.deepEqual(problems, []);
 });
 
-test('nothing in an animation covers something else on a small phone', async () => {
+test('night mode follows the device until someone chooses, and the choice stays', async () => {
+  const { page } = await openApp({ colorScheme: 'dark' });
+  const sky = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const night = page.locator('.path-header').getByRole('switch', { name: 'Night mode' });
+  assert.equal(await night.getAttribute('aria-checked'), 'true');
+  const skyAtNight = await sky();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.locator('.path-header [aria-label="Night mode"][aria-checked=false]').waitFor();
+  const skyByDay = await sky();
+  assert.notEqual(skyByDay, skyAtNight);
+
+  await night.click();
+  assert.equal(await night.getAttribute('aria-checked'), 'true');
+  assert.equal(await sky(), skyAtNight);
+  await page.reload();
+  assert.equal(await night.getAttribute('aria-checked'), 'true');
+  assert.equal(await sky(), skyAtNight);
+  await page.keyboard.press('d');
+  assert.equal(await night.getAttribute('aria-checked'), 'false');
+});
+
+test('nothing in an animation covers something else on a small phone, at any step', async () => {
   const { page } = await openApp({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
-  const animated = await page.evaluate(() =>
-    window.inside.content.LEVELS.flatMap((level) => level.lessons)
-      .filter(({ animation }) => animation)
-      .map(({ id, name }) => ({ id, name })),
-  );
+  await page.clock.install();
+  const next = page.getByRole('button', { name: 'Next step' });
   const crowded: string[] = [];
-  for (const { id, name } of animated) {
-    await page.evaluate((lesson) => window.inside.showLesson(lesson, 1), id);
-    const step = page.getByRole('button', { name: 'Next step' });
-    while (await step.isEnabled()) await step.press('.');
-    // The results of a frame appear a moment after it
-    await page.waitForTimeout(180);
-    crowded.push(...(await page.evaluate(() => window.inside.crowdedNodes())).map((problem) => `${name}: ${problem}`));
+  for (const name of await page.evaluate(() => window.inside.animationNames())) {
+    await page.evaluate(() => window.inside.session.openStart());
+    await page.evaluate((animation) => window.inside.showAnimation(animation), name);
+    if ((await page.locator('.stage.model').count()) > 0) continue;
+    for (let step = 1; ; step++) {
+      // The results of a step appear a moment after it
+      await page.clock.runFor(200);
+      const problems = await page.evaluate(() => [...window.inside.crowdedNodes(), ...window.inside.hiddenThings()]);
+      crowded.push(...problems.map((problem) => `${name}, step ${step}: ${problem}`));
+      if (await next.isDisabled()) break;
+      await next.press('.');
+    }
   }
   assert.deepEqual(crowded, []);
 });

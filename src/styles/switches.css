@@ -1,0 +1,83 @@
+/* Two small switches that look like a pair: day or night, and reading aloud. More can be tapped than can be seen. */
+.theme-switch,
+.voice-switch {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.theme-track,
+.voice-sign {
+  height: 34px;
+  border: 2px solid var(--soft);
+  border-radius: 10px;
+}
+.theme-switch svg,
+.voice-switch svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 27px 27px;
+  place-items: center;
+  color: var(--soft);
+}
+.theme-track svg {
+  position: relative;
+  width: 19px;
+  height: 19px;
+  transition: color 0.2s;
+}
+/* The knob */
+.theme-track::before {
+  content: '';
+  position: absolute;
+  inset: 0 27px 0 0;
+  border-radius: 7px;
+  background: var(--ink);
+  transition: transform 0.2s ease-out;
+}
+[aria-checked='true'] > .theme-track::before {
+  transform: translateX(27px);
+}
+[aria-checked='false'] > .theme-track svg:first-child,
+[aria-checked='true'] > .theme-track svg:last-child {
+  color: var(--sky);
+}
+
+.voice-sign {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.voice-switch[aria-checked='true'] .voice-sign {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sky);
+}
+.voice-switch svg {
+  width: 22px;
+  height: 22px;
+}
+.voice-switch .speaker {
+  fill: currentColor;
+}
+/* At the bottom of a phone it stands beside large buttons */
+@media (max-width: 1099px) {
+  .action-bar .voice-sign {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  .action-bar .voice-switch svg {
+    width: 26px;
+    height: 26px;
+  }
+}

@@ -1,11 +1,9 @@
 // System design: a town that grows. Each lesson that is read gives a building its colour.
 import { toScreen, viewBoxOf, type View } from '../../drawing/projection.ts';
-import { Box } from '../../drawing/shapes.tsx';
 import type { LevelProgress, Overview, World } from '../world.ts';
-import { Building, BUILDING_HEIGHTS } from './buildings.tsx';
-import { buildingLeft, buildingOf, LAND, LevelStrip, toneOf } from './level.tsx';
+import { BUILDING_HEIGHTS } from './buildings.tsx';
+import { buildingLeft, buildingOf, LAND, LevelStrip } from './level.tsx';
 import { scenes } from './scenes.tsx';
-import { Tree } from './street.tsx';
 
 /** How far the next level lies behind this one, and how much higher. */
 const PITCH = 4.7;
@@ -44,7 +42,17 @@ const overview: Overview = {
         {/* The last level is at the back */}
         {levels.toReversed().map((progress) => {
           const place = levels.indexOf(progress);
-          return <LevelStrip key={place} progress={progress} place={place} {...stripAt(place)} hasOutlines />;
+          return (
+            <LevelStrip
+              key={place}
+              progress={progress}
+              place={place}
+              {...stripAt(place)}
+              hasOutlines
+              // The sign over the level in front would cover them
+              hasTrees={current < 0 || place !== current + 1}
+            />
+          );
         })}
         {current >= 0 && <NextSign progress={levels[current]} place={current} />}
       </>
@@ -53,29 +61,13 @@ const overview: Overview = {
 };
 
 const LEVEL_VIEW: View = [-3.8, -3.9, 21.5, 17];
-const LESSON_VIEW: View = [-5.4, -3.6, 10.8, 10.2];
-const PLOT = { width: 5.4, depth: 5, height: 0.6 };
 
 export const town: World = {
   overview,
   LevelPicture: ({ levels, open }) => (
     <svg className="picture" viewBox={viewBoxOf(LEVEL_VIEW)} aria-hidden="true">
-      <LevelStrip progress={levels[open]} place={open} y={0} z={0} hasOutlines={false} />
+      <LevelStrip progress={levels[open]} place={open} y={0} z={0} hasOutlines={false} hasTrees />
     </svg>
   ),
-  LessonPicture({ level, place, isRead }) {
-    const levelPlace = level.number - 1;
-    const tone = isRead ? toneOf(levelPlace, place) : undefined;
-    return (
-      <svg className="picture" viewBox={viewBoxOf(LESSON_VIEW)} aria-hidden="true">
-        <g className="ground">
-          <Box x={0} y={0} z={-PLOT.height} {...PLOT} />
-        </g>
-        <Tree x={0.8} y={0.9} size={1.1} />
-        <Building name={buildingOf(levelPlace, place)} x={1.5} y={1.4} z={0} tone={tone} />
-        <Tree x={0.9} y={4.2} size={0.9} />
-      </svg>
-    );
-  },
   scenes,
 };

@@ -6,7 +6,7 @@ import { setReadingRate, useReader } from './voice/reader.ts';
 
 const HINTS: Record<string, string> = { Enter: '↵', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc' };
 
-/** The first key is shown on the button, on computers with a mouse (styles/shortcuts.css). */
+/** The first key is shown on the button, where keys are shown at all (key-hints.ts). */
 export const shortcut = (...keys: string[]) => ({
   'data-keys': keys.join(' '),
   'data-hint': HINTS[keys[0]] ?? keys[0],

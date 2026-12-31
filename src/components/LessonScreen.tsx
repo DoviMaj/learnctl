@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
 import type { Guess, Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
-import { isRead, unreadLessons } from '../progress/status.ts';
+import { unreadLessons } from '../progress/status.ts';
 import {
   LAST_LESSON_SCREEN,
   answerGuess,
@@ -19,13 +19,14 @@ import {
 } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
-import { worldOfPath } from '../worlds/index.ts';
+import { sceneOf } from '../worlds/index.ts';
 import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { PlayerPlace } from './bottom-bar.tsx';
 import { Diagram } from './Diagram.tsx';
 import { GuessAnswer, GuessOptions } from './Guess.tsx';
 import { Part } from './Part.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
+import { SceneStage } from './scene/SceneStage.tsx';
 import { classes } from './style.ts';
 import { VoiceBox } from './VoiceBox.tsx';
 
@@ -41,15 +42,15 @@ function Place({ lesson, hasName }: { lesson: Lesson; hasName?: boolean }) {
   );
 }
 
+/** The first step of the lesson's own scene, standing still. A lesson without a scene has no picture. */
 function LessonPicture({ lesson }: { lesson: Lesson }) {
-  const level = levelOfLesson(lesson.id);
-  const isLessonRead = useProgress((progress) => isRead(progress, lesson));
-  const { LessonPicture: Picture } = worldOfPath(level.path);
-  if (!Picture) return null;
-  const place = level.lessons.findIndex(({ id }) => id === lesson.id);
+  const root = useRef<HTMLDivElement>(null);
+  const animation = lesson.animation ? animationByName(lesson.animation) : undefined;
+  const scene = animation && sceneOf(animation);
+  if (!scene) return null;
   return (
-    <div className="lesson-picture">
-      <Picture level={level} place={place} isRead={isLessonRead} />
+    <div className="lesson-picture" aria-hidden="true">
+      <SceneStage animation={animation} scene={scene} frame={0} isSettled root={root} />
     </div>
   );
 }
@@ -61,7 +62,7 @@ interface PageProps {
   hasName?: boolean;
   children: ReactNode;
 }
-/** A page with a picture on one side and text on the other. On a phone the text comes below. */
+/** A page of text. If the lesson has a picture, that stands beside it, or above it on a phone. */
 const Page = ({ lesson, title, hasName, children }: PageProps) => (
   <div className="lesson-page">
     <LessonPicture lesson={lesson} />

@@ -115,7 +115,7 @@ export function Tree({ x, y, z = 0, size = 1 }: { x: number; y: number; z?: numb
   const { left, top } = toScreen([x, y, z]);
   const radius = 0.42 * size * UNIT;
   return (
-    <g>
+    <g className="tree" data-thing="tree">
       <Disc className="tree-shade" x={x} y={y} z={z} radius={0.32 * size} />
       <path className="trunk" d={`M${left} ${top}V${top - 0.6 * size * UNIT}`} />
       <circle className="leaves" cx={left} cy={top - 0.95 * size * UNIT} r={radius} />

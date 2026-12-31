@@ -27,21 +27,27 @@ export function AccountDialog() {
   };
 
   return (
-    <Dialog id="account" title="Your account">
+    <Dialog
+      id="account"
+      title="Your account"
+      actions={
+        <>
+          {' '}
+          <button className="button-main" type="button" disabled={isBusy} onClick={closeDialog}>
+            Done
+          </button>
+          <button className="button-side" type="button" disabled={isBusy} onClick={() => run(signOut)}>
+            Sign out
+          </button>
+          <button className="button-side" type="button" disabled={isBusy} onClick={askOrDelete}>
+            {isSure ? 'Yes, delete it' : 'Delete account'}
+          </button>
+        </>
+      }
+    >
       <p className="account-text">
         You’re signed in as <b>{email}</b>. Your progress is the same on every device where you sign in.
       </p>
-      <div className="account-buttons">
-        <button className="button-main" type="button" disabled={isBusy} onClick={closeDialog}>
-          Done
-        </button>
-        <button className="button-side" type="button" disabled={isBusy} onClick={() => run(signOut)}>
-          Sign out
-        </button>
-        <button className="button-side" type="button" disabled={isBusy} onClick={askOrDelete}>
-          {isSure ? 'Yes, delete it' : 'Delete account'}
-        </button>
-      </div>
       <p className="status-note" role="status">
         {note}
       </p>

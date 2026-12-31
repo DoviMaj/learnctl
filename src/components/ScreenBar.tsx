@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { openStart } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
-import { ThemeButton } from './ThemeButton.tsx';
+import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { VoiceBox, VoiceNote } from './VoiceBox.tsx';
 
 interface Track {
@@ -48,7 +48,7 @@ export function ScreenBar({ track, children, hasVoice = true }: ScreenBarProps) 
         {track?.note && <span className="run-note">{track.note}</span>}
         {children}
         {hasVoice && <VoiceBox />}
-        <ThemeButton />
+        <ThemeSwitch />
       </header>
       <VoiceNote />
     </>

@@ -4,33 +4,6 @@
   align-items: center;
   gap: 14px;
 }
-.voice-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 14px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.voice-switch[aria-checked='true'] {
-  background: var(--ink);
-  color: var(--sky);
-}
-.voice-switch svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.voice-switch .speaker {
-  fill: currentColor;
-  stroke-linejoin: round;
-}
 .voice-name {
   display: inline-flex;
   align-items: center;
@@ -64,17 +37,12 @@
   background: var(--sheet);
   color: var(--ink);
 }
+/* On a phone these two are in the menu. Next to the buttons of an animation there is no room for the speed either. */
 @media (max-width: 1099px) {
-  .screen-bar .voice-name,
-  .screen-bar .speed-select {
+  .voice-name,
+  .screen-bar .speed-select,
+  .is-lesson:has(.player-controls) .speed-select {
     display: none;
-  }
-}
-@media (max-width: 480px) {
-  .screen-bar .voice-switch {
-    gap: 0;
-    padding: 0 9px;
-    font-size: 0;
   }
 }
 [data-reading] {

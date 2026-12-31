@@ -19,6 +19,7 @@
   background: var(--sheet);
   text-align: left;
   font-weight: 600;
+  overflow-wrap: anywhere;
   transition:
     border-color 0.12s,
     background 0.12s;
@@ -27,16 +28,13 @@
 .word:hover:not(:disabled) {
   border-color: var(--ink);
 }
+/* The number of an answer. shortcuts.css makes it look like a key where keys are shown */
 .option kbd {
   display: grid;
   place-items: center;
   width: 26px;
   height: 28px;
-  border: 1px solid;
-  border-bottom-width: 3px;
-  border-radius: 5px;
-  font: 600 14px/1 var(--font);
-  opacity: 0.82;
+  font: 600 17px/1 var(--font);
 }
 .is-selected {
   border-color: var(--focus) !important;
@@ -75,7 +73,7 @@
 .blank {
   display: inline-block;
   min-width: 92px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 12px;
   border: 1px dashed var(--line);
   border-radius: 8px;
@@ -90,13 +88,15 @@
   margin-top: 24px;
 }
 .word {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
   min-height: 46px;
   padding: 9px 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--sheet);
   font-weight: 600;
-  text-align: left;
 }
 .word.is-used {
   visibility: hidden;
@@ -150,7 +150,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  max-width: 720px;
+  /* As wide as the text of .screen */
+  max-width: 684px;
   margin: auto;
 }
 .action-bar .button-main {
@@ -163,11 +164,9 @@
 }
 @media (max-width: 560px) {
   .action-bar .button-main {
-    flex: 1;
+    flex: 1 1 auto;
   }
-}
-@media (max-width: 560px), (hover: none) {
-  .action-bar .key-note {
-    display: none;
+  .action-bar:not(.is-lesson) button {
+    padding-inline: 14px;
   }
 }

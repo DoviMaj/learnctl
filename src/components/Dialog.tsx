@@ -6,10 +6,12 @@ interface DialogProps {
   title: string;
   onClosed?: () => void;
   children: ReactNode;
+  /** The buttons at the end. They stay in sight when the rest is too long and scrolls. */
+  actions: ReactNode;
 }
 
 /** Shown while it is on the page. The browser keeps the focus inside and gives it back afterwards. */
-export function Dialog({ id, title, onClosed, children }: DialogProps) {
+export function Dialog({ id, title, onClosed, children, actions }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const whenClosed = useRef(onClosed);
   useEffect(() => {
@@ -37,7 +39,8 @@ export function Dialog({ id, title, onClosed, children }: DialogProps) {
       }}
     >
       <h2 id={`${id}-title`}>{title}</h2>
-      {children}
+      <div className="dialog-content">{children}</div>
+      <div className="dialog-actions">{actions}</div>
     </dialog>
   );
 }

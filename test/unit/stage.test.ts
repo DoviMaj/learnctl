@@ -64,3 +64,17 @@ test('a box comes in when its frame starts, and goes when the moves are done', (
   assert.deepEqual([isLateHidden(0, true), isLateHidden(1, false), isLateHidden(1, true)], [true, false, false]);
   assert.deepEqual([isLateHidden(2, false), isLateHidden(2, true)], [false, true]);
 });
+
+test('a story that starts over shows nothing of the one before it', () => {
+  const again: Animation = {
+    nodes: animation.nodes,
+    frames: [
+      { caption: 'Unsafe', moves: [], states: { hash: { text: 'has it all', tone: 'bad' } } },
+      { caption: 'Now safe', moves: [], states: { late: { text: 'checks' } }, startsOver: true },
+      { caption: 'Nothing found', moves: [], states: { hash: { text: 'gets nothing' } } },
+    ],
+  };
+  assert.deepEqual(pictureAt(again, 1, false).states, {});
+  assert.deepEqual(pictureAt(again, 1, true).states, { late: { text: 'checks' } });
+  assert.deepEqual(Object.keys(pictureAt(again, 2, true).states), ['late', 'hash']);
+});

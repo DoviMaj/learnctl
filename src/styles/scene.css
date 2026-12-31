@@ -93,7 +93,7 @@
 }
 @media (min-width: 1100px) {
   .stage.scene {
-    width: min(100%, (100vh - 420px) * 2.094);
+    width: min(100%, (var(--page-height) - 420px) * 2.094);
     min-width: 640px;
   }
   .scene-label,

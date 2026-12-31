@@ -1,5 +1,5 @@
 // The page of a path: its picture, its levels, and the one thing to do next.
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { bigQuizLength, hoursText, pathSummary, quizTitle } from '../content/course-text.ts';
 import {
   bigQuizById,
@@ -26,8 +26,12 @@ import type { LevelProgress, Overview } from '../worlds/world.ts';
 import { Logo } from './Logo.tsx';
 import { MenuButton } from './Menu.tsx';
 import { classes } from './style.ts';
-import { ThemeButton } from './ThemeButton.tsx';
+import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { useIsWide } from './useIsWide.ts';
+import { useTitlePlace } from './useTitlePlace.ts';
+
+/** When every row is closed. */
+const NO_LEVEL = -1;
 
 function nameOfQuiz({ about }: Quiz) {
   if (about.kind === 'level') return `the level ${levelById(about.id).number} quiz`;
@@ -170,6 +174,14 @@ interface LevelsProps {
 function LevelList({ levels, next, open, onOpen }: LevelsProps) {
   const progress = useProgress();
   const finalQuiz = bigQuizById(levels[0].level.bigQuiz);
+  const opened = useRef<HTMLButtonElement>(null);
+  const lastOpen = useRef(open);
+  // The level that closes above it can pull the row behind the bar
+  useEffect(() => {
+    if (open === lastOpen.current) return;
+    lastOpen.current = open;
+    opened.current?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
   return (
     <div className="level-list path-levels">
       {levels.map(({ level, isRead: lessons }, place) => {
@@ -179,10 +191,11 @@ function LevelList({ levels, next, open, onOpen }: LevelsProps) {
           <section key={level.id}>
             <h2>
               <button
+                ref={isOpen ? opened : undefined}
                 type="button"
                 className="level-row"
                 aria-expanded={isOpen}
-                onClick={() => onOpen(isOpen ? -1 : place)}
+                onClick={() => onOpen(isOpen ? NO_LEVEL : place)}
               >
                 <b className="level-number">{level.number}</b>
                 <span>
@@ -231,11 +244,25 @@ function LevelNames({ overview, levels, open, onOpen }: Omit<LevelsProps, 'next'
   });
 }
 
-function PathHeader({ readCount, count }: { readCount: number; count: number }) {
+interface PathHeaderProps {
+  name: string;
+  title: RefObject<HTMLElement | null>;
+  readCount: number;
+  count: number;
+}
+/** Stays at the top. The name of the path stands in it as soon as the big title is behind it. */
+function PathHeader({ name, title, readCount, count }: PathHeaderProps) {
+  const bar = useRef<HTMLElement>(null);
+  const titlePlace = useTitlePlace(title, bar);
   const missedCount = useProgress((progress) => missedInPath(progress).length);
   return (
-    <header className="path-header">
-      <Logo />
+    <header ref={bar} className={`path-header is-title-${titlePlace}`}>
+      <span className="bar-start">
+        <Logo />
+        <span className="bar-title" aria-hidden="true">
+          {name}
+        </span>
+      </span>
       <span className="part-count">{`${readCount} of ${count} parts on`}</span>
       <span className="header-tools">
         {missedCount > 0 && (
@@ -246,7 +273,7 @@ function PathHeader({ readCount, count }: { readCount: number; count: number }) 
         <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
           Mixed test
         </button>
-        <ThemeButton />
+        <ThemeSwitch />
       </span>
       <MenuButton />
     </header>
@@ -264,6 +291,7 @@ function AccountWarning() {
 }
 
 export function PathPage() {
+  const title = useRef<HTMLHeadingElement>(null);
   const progress = useProgress();
   const waitingQuiz = useSession((session) => session.waitingQuiz);
   const path = PATHS[progress.path];
@@ -290,9 +318,9 @@ export function PathPage() {
   );
   return (
     <div className={classes('path-page', overview && 'has-overview')}>
-      <PathHeader readCount={readCount} count={lessons.length} />
+      <PathHeader name={path.name} title={title} readCount={readCount} count={lessons.length} />
       <div className="path-title">
-        <h1>{path.name}</h1>
+        <h1 ref={title}>{path.name}</h1>
         <p>
           {next
             ? pathSummary(progress.path)

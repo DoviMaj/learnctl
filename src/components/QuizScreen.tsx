@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { OpenQuestion } from '../quiz/question.ts';
 import type { Quiz } from '../quiz/quiz.ts';
 import { openLessonOfQuiz } from '../session.ts';
+import { useKeyHints } from '../key-hints.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { Explanation } from './Explanation.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
@@ -21,6 +22,7 @@ interface FrameProps {
 
 /** What every screen of a quiz has: the progress on top and the buttons below. */
 export function QuizFrame({ quiz, className, keyNote, mainLabel, isMainDisabled, onMain, children }: FrameProps) {
+  const hasKeyHints = useKeyHints();
   const track = {
     label: 'Quiz progress',
     value: quiz.rightCount,
@@ -36,7 +38,7 @@ export function QuizFrame({ quiz, className, keyNote, mainLabel, isMainDisabled,
           <button className="button-side" type="button" onClick={openLessonOfQuiz} {...shortcut('ArrowLeft')}>
             {quiz.position < 0 ? 'Back' : 'Lesson'}
           </button>
-          <span className="key-note">{keyNote}</span>
+          {hasKeyHints && <span className="key-note">{keyNote}</span>}
           <button
             className="button-main"
             type="button"

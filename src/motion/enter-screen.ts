@@ -52,9 +52,8 @@ export function enterScreen(app: HTMLElement, sideways: 1 | -1 | 0) {
   items.forEach((item, index) =>
     animate(item, [invisible('translateY(10px)'), VISIBLE], 420, 110 + Math.min(index, 8) * 45),
   );
-  app.querySelectorAll('.diagram > *').forEach((item, index) => {
-    const from = item.tagName === 'SPAN' ? 'scale(.6)' : 'translateX(-8px)';
-    animate(item, [invisible(from), VISIBLE], 480, 120 + index * 75);
+  app.querySelectorAll('.part').forEach((part, index) => {
+    animate(part, [invisible('translateY(8px)'), VISIBLE], 480, 120 + index * 75);
   });
   app.querySelectorAll<HTMLElement>('.meter i').forEach((bar, index) => {
     animate(bar, [{ width: '0%' }, { width: bar.style.width }], 750, 200 + index * 60);

@@ -2,16 +2,19 @@
 // the page all the time, so that its keys work while it's closed.
 import { useEffect, useRef } from 'react';
 import { lessonsOfPath, PATHS } from '../content/index.ts';
+import { useKeyHints } from '../key-hints.ts';
 import { useAccount } from '../progress/account.ts';
 import { updateProgress, useProgress } from '../progress/progress.ts';
 import { daysInARow, isRead, missedInPath, quizCount } from '../progress/status.ts';
 import { choosePath, startQuiz, useSession } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
-import { switchTheme } from '../theme.ts';
 import { openDialog, setMenuOpen, useUi } from '../ui.ts';
+import { canListen } from '../voice/reader.ts';
 import { playTone } from '../voice/tone.ts';
 import { useVoices } from '../voice/voices.ts';
 import { AccountButton } from './AccountButton.tsx';
+import { ThemeSwitch } from './ThemeSwitch.tsx';
+import { SpeedSelect } from './VoiceBox.tsx';
 
 function PathPicker() {
   const progress = useProgress();
@@ -61,10 +64,10 @@ function toggleSound() {
 }
 
 function Tools() {
+  const hasKeyHints = useKeyHints();
   const progress = useProgress();
   const voice = useVoices((voices) => voices.current);
   const missedCount = missedInPath(progress).length;
-  const isInProject = useSession((session) => session.view === 'project');
   return (
     <div className="tools">
       {missedCount > 0 && (
@@ -75,9 +78,10 @@ function Tools() {
       <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
         Mixed test
       </button>
-      <button type="button" onClick={switchTheme} {...(isInProject ? {} : shortcut('D'))}>
+      <div className="tool-row">
         Day or night
-      </button>
+        <ThemeSwitch />
+      </div>
       <button type="button" aria-pressed={progress.isSoundOn} onClick={toggleSound} {...shortcut('T')}>
         Sound: {progress.isSoundOn ? 'on' : 'off'}
       </button>
@@ -86,9 +90,17 @@ function Tools() {
           Voice: {voice.name}
         </button>
       )}
-      <button type="button" className="keys-link" onClick={() => openDialog('shortcuts')} {...shortcut('?')}>
-        Keyboard shortcuts
-      </button>
+      {canListen() && (
+        <div className="tool-row">
+          Reading speed
+          <SpeedSelect />
+        </div>
+      )}
+      {hasKeyHints && (
+        <button type="button" onClick={() => openDialog('shortcuts')} {...shortcut('?')}>
+          Keyboard shortcuts
+        </button>
+      )}
       <AccountButton className="account-link" />
     </div>
   );

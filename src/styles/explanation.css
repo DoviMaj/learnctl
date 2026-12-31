@@ -80,51 +80,16 @@
   margin-block: 9px;
   padding-left: 4px;
 }
+.screen .steps,
+.short-answer ol {
+  list-style: decimal;
+}
+.short-answer ul {
+  list-style: disc;
+}
 .steps li::marker {
   font-weight: 600;
   color: var(--ink);
-}
-.diagram {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 16px 10px;
-  margin-top: 20px;
-  padding: 26px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--sheet);
-}
-.diagram span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  width: 128px;
-  text-align: center;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.diagram .is-focus {
-  font-weight: 600;
-}
-.diagram .is-focus .icon-tile {
-  box-shadow:
-    0 0 0 3px var(--sheet),
-    0 0 0 5px var(--c);
-}
-.diagram i {
-  margin-top: 13px;
-  font-style: normal;
-  color: var(--soft);
-}
-.diagram hr {
-  flex-basis: 100%;
-  height: 0;
-  margin: 2px 0;
-  border: 0;
 }
 .lesson-links {
   display: flex;
@@ -186,6 +151,7 @@
   margin-top: 12px;
 }
 .deeper {
+  margin-top: 20px;
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
