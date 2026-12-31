@@ -82,6 +82,28 @@ const InShort = ({ lesson }: { lesson: Lesson }) => (
 const LessonAnimation = ({ animation }: { animation: Animation }) =>
   isStory(animation) ? <StoryPlayer animation={animation} /> : <AnimationPlayer animation={animation} />;
 
+const Steps = ({ lesson: { steps, stepsInAnimation } }: { lesson: Lesson }) => (
+  <ol className="steps">
+    {steps.map((step, index) => (
+      <li key={step} ref={stepsInAnimation?.includes(index) ? speaksWithoutNarration(step) : speaks(step)}>
+        {step}
+      </li>
+    ))}
+  </ol>
+);
+
+const DETAILS = 'In more detail';
+/** What follows an animation. The voice only says its heading if it reads something below it. */
+function Details({ lesson }: { lesson: Lesson }) {
+  const isAllSaid = lesson.steps.every((_, index) => lesson.stepsInAnimation?.includes(index));
+  return (
+    <div className="lesson-details">
+      <h3 ref={isAllSaid ? speaksWithoutNarration(DETAILS) : speaks(DETAILS)}>{DETAILS}</h3>
+      <Steps lesson={lesson} />
+    </div>
+  );
+}
+
 const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   <div className="lesson-how">
     <div className="lesson-title">
@@ -92,17 +114,16 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
       How it works
     </h3>
     {lesson.animation ? (
-      <LessonAnimation animation={animationByName(lesson.animation)} />
+      <>
+        <LessonAnimation animation={animationByName(lesson.animation)} />
+        <Details lesson={lesson} />
+      </>
     ) : (
-      <Diagram text={lesson.diagram} />
+      <>
+        <Diagram text={lesson.diagram} />
+        <Steps lesson={lesson} />
+      </>
     )}
-    <ol className="steps">
-      {lesson.steps.map((step, index) => (
-        <li key={step} ref={lesson.stepsInAnimation?.includes(index) ? speaksWithoutNarration(step) : speaks(step)}>
-          {step}
-        </li>
-      ))}
-    </ol>
   </div>
 );
 

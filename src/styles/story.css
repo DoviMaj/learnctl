@@ -2,7 +2,7 @@
 .lesson-how:has(.is-story) {
   --stage-top: var(--top-bar);
   /* Where a sentence stays while its step happens: right under the scene */
-  --sentence-top: calc(var(--stage-top) + var(--stage-height, 0px) + 16px);
+  --sentence-top: calc(var(--stage-top) + var(--stage-height, 0px) + 28px);
 }
 .lesson-how > .animation.is-story {
   display: contents;
@@ -32,20 +32,58 @@
   padding-top: 0;
   border: 0;
 }
-.lesson-how:has(.is-story) .steps {
-  padding-top: 14px;
-  border-top: 2px solid var(--line);
+/* What follows an animation. It isn't the end of its story, so it stands apart from it */
+.lesson-details {
+  order: 2;
+  margin-inline: var(--gap);
+  padding-top: 40px;
+  scroll-margin-top: calc(var(--sentence-top, 90px) - 40px);
+}
+.lesson-details h3 {
+  font-size: 19px;
+}
+.lesson-how .lesson-details .steps {
+  margin-inline: 0;
+  padding: 4px 0 24px;
+}
+.lesson-how .lesson-details .steps li {
+  font-size: 18px;
+  color: var(--ink);
 }
 /* So that the page can scroll until the last step is done */
-.lesson-how:has(.is-scrolled) .steps {
-  min-height: calc(100lvh - var(--sentence-top) - 130px);
+.lesson-how:has(.is-scrolled) .lesson-details {
+  min-height: calc(100lvh - var(--sentence-top) - var(--last-height, 0px) - var(--bar-height, 0px));
+}
+/* What passes under the scene fades. It isn't cut off. */
+.lesson-how .is-scrolled .stage::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 26px;
+  background: linear-gradient(var(--sky) 15%, transparent);
+  pointer-events: none;
 }
 .story {
   margin-top: 8px;
 }
-.is-scrolled .story li {
-  min-height: var(--distance);
-  padding-bottom: 28px;
+/* As long as all steps. Then what follows stands right under the last sentence. */
+.is-scrolled .story {
+  height: calc(var(--length) + var(--last-height, 0px));
+}
+.story-view {
+  position: relative;
+  scroll-margin-top: var(--sentence-top);
+}
+.is-scrolled .story-view {
+  position: sticky;
+  top: var(--sentence-top);
+  height: 0;
+}
+.story ol {
+  position: relative;
+}
+.story li {
+  padding-bottom: 14px;
 }
 .story .told {
   display: block;
@@ -56,18 +94,138 @@
   text-align: left;
   text-wrap: pretty;
   transition: color 0.25s;
-  scroll-margin-top: var(--sentence-top);
 }
 .story .told[aria-current] {
   font-size: 21px;
   font-weight: 700;
 }
-.is-scrolled .story .told {
-  position: sticky;
+.is-tight .story .told {
+  padding-right: 52px;
 }
-.story .told {
-  top: var(--sentence-top);
+
+/* One mark for each step, in the free space beside the text */
+.story-marks {
+  position: absolute;
+  top: 12px;
+  left: calc(-0.5 * var(--gap) - 3px);
+  display: grid;
+  gap: 7px;
 }
+.is-story:not(.is-scrolled) .story-marks {
+  display: none;
+}
+.story-marks::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 2px;
+  width: 2px;
+  background: var(--line);
+}
+.story-marks i {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--soft);
+  border-radius: 3px;
+  background: var(--sky);
+  transition:
+    height 0.25s,
+    background-color 0.25s;
+}
+.story-marks .is-done {
+  background: var(--soft);
+}
+.story-marks .is-now {
+  height: 20px;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* More follows: it stands at the lower edge of the sentences, which fade behind it */
+.story-cue {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 var(--bar-height, 0px);
+  display: flex;
+  justify-content: center;
+  min-height: 88px;
+  padding: 34px var(--gap) 10px;
+  background: linear-gradient(transparent, var(--sky) 55%);
+  pointer-events: none;
+}
+.story-cue.is-about-details:not(:has(button)) {
+  visibility: hidden;
+}
+.story-cue button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+.story-cue svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: go-on 1.5s ease-in-out 0.8s 2;
+}
+@keyframes go-on {
+  50% {
+    transform: translateY(5px);
+  }
+}
+.story-cue.is-quiet button {
+  padding: 0;
+}
+.story-cue:is(.is-quiet, .is-about-details) button {
+  border-color: transparent;
+  color: var(--soft);
+}
+.story-cue:is(.is-quiet, .is-about-details) svg {
+  animation: none;
+}
+/* The button keeps its name, but only the arrow shows */
+.story-cue.is-quiet span,
+.is-tight .story-cue span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.is-tight .story-cue {
+  justify-content: flex-end;
+  background: none;
+}
+.is-tight .story-cue button {
+  padding: 0;
+}
+.with-mouse {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .with-mouse {
+    display: inline;
+  }
+  .with-touch {
+    display: none;
+  }
+}
+
 @media (max-height: 740px) and (max-width: 1099px) {
   /* Three rows of things and a sentence under them, on a small phone */
   .lesson-how .is-story .stage:not(.scene, .is-one-row, .is-two-rows) {
@@ -91,7 +249,7 @@
   .lesson-how:has(.is-story) {
     /* In the middle between the two bars */
     --stage-top: max(var(--top-bar) + 12px, (100vh - 98px + var(--top-bar) - var(--stage-height, 0px)) / 2);
-    --sentence-top: calc(var(--stage-top) + 6px);
+    --sentence-top: calc(var(--stage-top) + 14px);
     grid-template: auto auto 1fr / minmax(0, 1fr) 350px;
   }
   .lesson-how:has(.is-story) .steps-title {
@@ -118,13 +276,48 @@
   .lesson-how .is-story .stage:not(.scene).is-two-rows {
     height: 420px;
   }
+  .lesson-how .is-scrolled .stage::after {
+    content: none;
+  }
+  #app:has(.is-scrolled) .screen-bar::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 36px;
+    background: linear-gradient(var(--sky) 10%, transparent);
+    pointer-events: none;
+  }
+  .story-marks {
+    left: -27px;
+  }
+  .story li {
+    padding-bottom: 20px;
+  }
+  .story-cue {
+    right: var(--gap);
+    left: auto;
+    justify-content: flex-start;
+    width: 350px;
+    padding: 34px 0 10px;
+  }
   .lesson-how .is-story .story {
     grid-area: 2 / 2;
     margin-top: 18px;
   }
-  .lesson-how:has(.is-story) .steps {
+  .lesson-details {
     grid-area: 3 / 2;
     margin: 0;
+    padding-top: 52px;
+  }
+  .lesson-details h3 {
+    font-size: 20px;
+  }
+  .lesson-how .lesson-details .steps {
+    margin: 0;
+    padding: 0;
+  }
+  .lesson-how .lesson-details .steps li {
+    font-size: 21px;
   }
   .story .told,
   .story .told[aria-current] {

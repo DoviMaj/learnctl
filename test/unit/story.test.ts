@@ -6,6 +6,7 @@ import {
   followScroll,
   marksOf,
   paceOf,
+  passedAt,
   placeAtScroll,
   scrollAtPlace,
   stopOf,
@@ -64,6 +65,22 @@ test('results show from the moment all has arrived, and then the picture holds s
   assert.equal(clockAt(PACES, stop - 0.02).ms, clockAt(PACES, stop + 0.02).ms);
 });
 
+test('a sentence hardly moves while its step does, then makes way, and the last one stays', () => {
+  const passed = [0, arrivalOf(PACES, 0), 0.999].map((place) => passedAt(PACES, place));
+  assert.equal(passed[0], 0);
+  assert.ok(passed[1] < 0.25);
+  assert.ok(passed[2] > 0.98);
+  assert.equal(passedAt(PACES, 2.9), 0);
+});
+
+test('the keyboard on a sentence takes page and story there', () => {
+  const { story, pass, scroll } = tell();
+  story.reach(2);
+  pass(300);
+  assert.equal(story.step, 2);
+  assert.ok(scroll() >= 700 && scroll() < 720);
+});
+
 test('a fast flick leaves the scene close behind, in both directions', () => {
   assert.ok(3000 - followScroll(0, 3000, TICK_MS) <= 80);
   assert.ok(followScroll(3000, 0, TICK_MS) <= 80);
@@ -103,6 +120,9 @@ test('scrolling with the scrollbar ends Play too', () => {
 
 test('Step shows the next step and waits, and Back returns to the one before', () => {
   const { story, pass, scroll } = tell();
+  story.next();
+  pass(4000);
+  assert.ok(Math.abs(story.place - stopOf(PACES, 0)) < 0.01, 'the first step comes first');
   story.next();
   pass(4000);
   assert.equal(story.lead, 'hand');
@@ -157,7 +177,7 @@ test('without motion there is nothing in between, and without room the page stay
   assert.equal(still.story.place, stopOf(PACES, 1));
   assert.equal(still.scroll() >= 400, true);
   const narrow = tell({ hasRoom: false });
-  narrow.story.next();
+  narrow.story.show(1);
   narrow.pass(3000);
   assert.equal(narrow.story.step, 1);
   assert.equal(narrow.scroll(), 0);

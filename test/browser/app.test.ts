@@ -227,6 +227,48 @@ test('in a lesson, scrolling moves the animation forwards and backwards, and Ste
   }
 });
 
+test('a story says that more follows, shows how far it is, and what follows it has its own heading', async () => {
+  for (const viewport of [
+    { width: 393, height: 852 },
+    { width: 1280, height: 800 },
+  ]) {
+    const { page, problems } = await openApp({
+      viewport,
+      hasTouch: viewport.width < 1100,
+      isMobile: viewport.width < 1100,
+    });
+    await page.evaluate(() => window.inside.showLesson(4, 1));
+    const words = viewport.width < 1100 ? 'Swipe up to go on' : 'Scroll to go on';
+    const cue = page.getByRole('button', { name: words });
+    await cue.waitFor();
+    const sentences = page.locator('.told');
+    const count = await sentences.count();
+    assert.equal(await page.locator('.story-marks i').count(), count);
+    // The next sentence is there without scrolling, above the cue
+    const [next, button] = [await sentences.nth(1).boundingBox(), await cue.boundingBox()];
+    assert.ok(next && button && next.y < button.y);
+
+    await cue.click();
+    await page.locator('.story-cue.is-quiet').waitFor();
+    assert.ok((await page.evaluate(() => scrollY)) > 0);
+    // Who stops in the middle is told again
+    await page.locator('.story-cue:not(.is-quiet)').waitFor({ timeout: 12_000 });
+    await cue.click();
+    await page.locator('.told[aria-current]', { hasText: (await sentences.nth(1).textContent()) ?? '' }).waitFor();
+
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await cue.waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.story-marks .is-done').count(), count - 1);
+    await page.getByRole('heading', { name: 'In more detail' }).waitFor();
+    assert.deepEqual(problems, []);
+    await page.context().close();
+  }
+  const { page } = await openApp();
+  await page.evaluate(() => window.inside.showDiagram(4));
+  await page.getByRole('heading', { name: 'How it works' }).waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'In more detail' }).count(), 0);
+});
+
 test('an animation in a quiz plays, waits and steps', async () => {
   const { page, problems } = await openApp();
   const captions = await page.evaluate(() => {
@@ -266,8 +308,13 @@ test('the voice leads the animation, and skips the steps that the captions say',
   const spoken = await page.evaluate(() => [true, false].map((isNarrated) => window.inside.spokenLines(isNarrated)));
   const [withAnimation, alone] = spoken.map((lines) => lines.map(({ text }) => text));
   const notInCaptions = steps.filter((_, index) => !lesson.stepsInAnimation?.includes(index));
-  assert.deepEqual(withAnimation, ['How it works', ...captions, ...notInCaptions]);
-  assert.deepEqual(alone, ['How it works', ...steps]);
+  assert.deepEqual(withAnimation, [
+    'How it works',
+    ...captions,
+    ...(notInCaptions.length > 0 ? ['In more detail'] : []),
+    ...notInCaptions,
+  ]);
+  assert.deepEqual(alone, ['How it works', 'In more detail', ...steps]);
 
   await page.keyboard.press('l');
   const [{ frame: firstFrame }] = spoken[0].filter(({ frame }) => frame !== undefined);

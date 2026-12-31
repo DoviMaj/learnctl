@@ -27,6 +27,9 @@ const HANDS_OFF_MS = 2000;
 /** By more than rounding: something else scrolled, such as the scrollbar or the focus. */
 const OWN_SCROLL_PX = 3;
 
+/** Far enough into a step that rounding doesn't lead to the one before it. */
+const JUST_INSIDE = 0.01;
+
 export class Story {
   place: StoryPlace = 0;
   lead: Lead = 'hand';
@@ -91,12 +94,24 @@ export class Story {
     this.go('step', stopOf(this.paces, step));
   }
   next() {
-    this.show(Math.min(this.lastStep, this.wantedStep + 1));
+    const hasSeenStep = this.lead === 'step' || this.isStill || this.place >= arrivalOf(this.paces, this.step);
+    // Whoever just came hasn't seen this step yet, so it comes first
+    if (hasSeenStep) this.show(Math.min(this.lastStep, this.wantedStep + 1));
+    else this.go('step', stopOf(this.paces, this.step));
   }
   /** What moved goes back the way it came. */
   back() {
     this.go('step', stopOf(this.paces, Math.max(0, this.wantedStep - 1)));
     this.backSpeed = speedBack(this.place - this.goal);
+  }
+
+  /** The keyboard is on the sentence of a step: the page goes there at once. */
+  reach(step: number) {
+    const marks = this.page.marks();
+    if (!marks || step === this.step) return;
+    this.place = step + JUST_INSIDE;
+    this.go('hand', this.place);
+    this.page.scrollTo(scrollAtPlace(marks, this.place));
   }
 
   /** The page has another shape now. It scrolls to where the story is, unless that's over and something else is read. */

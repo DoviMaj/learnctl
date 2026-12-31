@@ -9,6 +9,9 @@ const MAX_MOVING_PX = 460;
 /** After everything has arrived: the picture holds still while the next sentence comes near. */
 const REST_PX = 110;
 
+/** The sentences stand close together and pass more slowly than the page. While a step moves, its sentence hardly does. */
+const PASSED_WHILE_MOVING = 0.18;
+
 /** Play without a voice: calmly reading a sentence, and time to look up from it. */
 const READING_MS_PER_LETTER = 65;
 const LOOKING_MS = 900;
@@ -80,6 +83,16 @@ export function clockAt(paces: StepPace[], place: StoryPlace) {
   return { step, isArrived: true, ms: movesMs + faded * FADING_MS + left * LEAVING_MS };
 }
 
+/** How far the sentence of the present step has made way for the next one, from 0 to 1. The last one stays. */
+export function passedAt(paces: StepPace[], place: StoryPlace) {
+  const step = stepAt(place);
+  if (step === paces.length - 1) return 0;
+  const { movingShare } = paces[step];
+  const share = place - step;
+  if (share < movingShare) return (share / movingShare) * PASSED_WHILE_MOVING;
+  return PASSED_WHILE_MOVING + ((share - movingShare) / (1 - movingShare)) * (1 - PASSED_WHILE_MOVING);
+}
+
 /** How the story goes on by itself: calmly with Play, faster if someone asks for one step. In steps per millisecond. */
 export function speedOf(paces: StepPace[], place: StoryPlace, isPlaying: boolean) {
   const { movesMs, movingShare, playMs } = paces[stepAt(place)];
@@ -91,7 +104,7 @@ export const speedBack = (steps: number) => steps / BACK_MS;
 const MIN_STEP_PX = 60;
 /**
  * The scroll positions where the steps start, and last the one where the story ends.
- * edges: the tops of the sentences on the page, and the bottom of the last one. pin: how high on the screen a sentence
+ * edges: where the stretches of the steps start on the page, and where the last one ends. pin: how high on the screen a sentence
  * stays while it's told. lastScroll: the page doesn't scroll further.
  */
 export function marksOf(edges: number[], pin: number, lastScroll: number) {

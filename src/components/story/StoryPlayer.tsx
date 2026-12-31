@@ -16,6 +16,7 @@ import { PlayerControls } from '../PlayerControls.tsx';
 import { SceneStage } from '../scene/SceneStage.tsx';
 import { Stage } from '../Stage.tsx';
 import { classes } from '../style.ts';
+import { StoryCue } from './StoryCue.tsx';
 import { StorySentences } from './StorySentences.tsx';
 import { useStoryPage } from './useStoryPage.ts';
 import { unwind, windStep } from './wind.ts';
@@ -141,12 +142,12 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
   const { frames } = animation;
   const stage = useRef<HTMLDivElement>(null);
   const sentences = useRef<HTMLOListElement>(null);
-  const { page, isRoomy, size } = useStoryPage(stage, sentences);
   const [isStill] = useState(hasReducedMotion);
   const paces = useMemo(
     () => frames.map(({ caption }, frame) => paceOf(caption.length, scheduleOf(animation, frame).end)),
     [animation, frames],
   );
+  const { page, room, size, passSentences } = useStoryPage(stage, sentences, paces);
   const story = useMemo(() => new Story(paces, page, isStill), [paces, page, isStill]);
   const [view, setView] = useState<View>({ frame: 0, isArrived: isStill, landed: 0, lead: 'hand', isOver: false });
   const windTo = useRef<(ms: number) => void>(() => {});
@@ -172,9 +173,10 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
         }),
       );
       windTo.current(clock.ms);
+      passSentences(story.place);
       return goesOn;
     },
-    [animation, story, paces, isStill],
+    [animation, story, paces, isStill, passSentences],
   );
   const wake = useTicking(tick);
   const touch = useCallback(() => {
@@ -195,6 +197,8 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
       unwind(element);
     };
   }, [animation, frame, isStill, paces, size, story]);
+  // Also before anything has moved, and after every render, because then the text may have another size
+  useLayoutEffect(() => passSentences(story.place));
 
   // A phone that was turned, or another window size
   const widthBefore = useRef(0);
@@ -223,6 +227,12 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
     else story.next();
     wake();
   };
+  const reach = (step: number) => {
+    if (isReading()) return;
+    story.reach(step);
+    tick(0);
+    wake();
+  };
   const isRunning = lead === 'play' || lead === 'voice';
   const togglePlay = () => {
     if (isRunning) {
@@ -243,7 +253,7 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
   const stageProps = { animation, frame, isSettled: isArrived, root: stage };
   return (
     <div
-      className={classes('animation is-story', isRoomy && 'is-scrolled')}
+      className={classes('animation is-story', room !== 'none' && 'is-scrolled', room === 'tight' && 'is-tight')}
       role="group"
       aria-label="Step-by-step animation"
       ref={narrates(narration)}
@@ -260,7 +270,9 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
         announced={view.announced}
         root={sentences}
         onShow={show}
+        onReach={reach}
       />
+      {room !== 'none' && <StoryCue isRunning={isRunning} isOver={view.isOver} onGoOn={goOn} />}
       <PlayerControls
         frame={frame}
         count={frames.length}

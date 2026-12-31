@@ -28,7 +28,8 @@ function shownElements() {
   });
 }
 
-const BARS = '.screen-bar, .path-header, .action-bar, .path-action, .path-picture, .dialog-content, .dialog-actions';
+const BARS =
+  '.screen-bar, .path-header, .action-bar, .path-action, .path-picture, .dialog-content, .dialog-actions, .story-cue';
 const barOf = (element: Element) => element.closest(BARS);
 const openLayer = () =>
   document.querySelector('dialog[open], .menu-open #menu-panel') ?? document.querySelector('#app');
