@@ -21,7 +21,8 @@ export const level: Level = {
         'Use it for views, likes, clicks, sensor data and reports. If only the newest value matters, such as a courier’s position, keep it in Redis and replace it each time.',
       avoidWhen: 'Don’t use it for money or stock, where each change must count right away.',
       cost: 'The numbers are a few seconds behind. And if a worker crashes just after saving, it may add the same events again, so the total can be slightly too high.',
-      interviewLine: 'I’d collect events in a queue, save them in batches and store daily totals for the charts.',
+      remember:
+        'Collect events in a queue and save them in groups. Let charts read daily totals, not every single event.',
       animation: 'batching-and-prepared-totals',
       stepsInAnimation: [1, 2],
       questions: [
@@ -108,7 +109,8 @@ export const level: Level = {
       useWhen: 'Plan both for every database with important data.',
       avoidWhen: 'Don’t count a replica as a backup. A mistake is copied to it in less than a second.',
       cost: 'Losing less data means copying it more often. Getting back online faster means keeping spare machines running. Both cost money. The short names are RPO, for how much data you can lose, and RTO, for how long you can be down.',
-      interviewLine: 'A replica covers a broken machine, and backups cover deleted data. I’d test restoring them.',
+      remember:
+        'A replica can’t bring back deleted data, so keep backups too. Restore one now and then to know that it works.',
       animation: 'failover-and-backups',
       questions: [
         {
@@ -118,11 +120,11 @@ export const level: Level = {
             'If one part stops and the whole system goes down, that part is a single point of ___. Which word is missing?',
           accepted: ['failure', 'single point of failure'],
           setup: 'For example, you have ten Node servers but only one database with no copy.',
-          why: 'A single point of failure. Look for it in every design, and say how you’d remove it.',
+          why: 'A single point of failure. Look for it in every design, and plan what takes over.',
           deeper: [
             'Go through your design and point at each part: **what happens if this one stops?** If the answer is “everything stops”, you’ve found one.',
             'Common ones: a single database, a single Redis, one load balancer, one region, or one payment provider.',
-            'The usual fix is to have **two** and to switch automatically. It costs more, so you choose where it’s worth it. In an interview, naming it yourself is a plus: “the database is a single point of failure here, so I’d add a replica that can take over.”',
+            'The usual fix is to have **two** and to switch automatically. It costs more, so you choose where it’s worth it. Write down each one with its fix: “the database is a single point of failure here, so we add a replica that can take over.”',
           ],
         },
         {
@@ -150,7 +152,7 @@ export const level: Level = {
           deeper: [
             'The O in both means “objective”, a goal. **RPO** looks back: if we save a copy every hour, we could lose up to an hour of data. **RTO** looks forward: how long until we work again?',
             'Smaller numbers cost more. Zero data loss needs a second copy that confirms every change, and that makes each save slower.',
-            'So ask about the business: a bank needs almost zero for both. For an internal tool, losing an hour may be fine. Asking this question is a sign of seniority.',
+            'So ask about the business: a bank needs almost zero for both. For an internal tool, losing an hour may be fine. The answer tells you how much money it’s worth.',
           ],
         },
         {
@@ -208,11 +210,12 @@ export const level: Level = {
         'Open a trace to find the slow step.',
         'Read the logs of that step to find the cause.',
       ],
-      useWhen: 'Mention it at the end of every design: “here’s how I’d know that it works”.',
+      useWhen: 'Plan it with every design. Ask your team: “how will we know that it works?”',
       avoidWhen:
         'Don’t rely on the average. If 94 requests take 0.1 seconds and 6 take 10 seconds, the average is only 0.7 seconds. The p95 is 10 seconds, and it shows the problem.',
       cost: 'Storing every log line and trace gets expensive. So keep all errors, but only a small part of the normal requests, for example 1 in 100.',
-      interviewLine: 'I’d watch errors and p95, trace a slow request to find the step, and alert on failed checkouts.',
+      remember:
+        'Alert on what users feel, such as failed checkouts. Watch errors and p95, and open a trace to find the slow step.',
       animation: 'logs-metrics-and-traces',
       stepsInAnimation: [3, 4],
       questions: [
@@ -269,7 +272,8 @@ export const level: Level = {
         'Split when a part must scale differently, such as video processing, or when several teams block each other.',
       avoidWhen: 'Don’t start a new product with ten services.',
       cost: 'A call inside one app almost never fails. A call over the network can. You also lose the single transaction, and to find a bug you may have to look through several services.',
-      interviewLine: 'I’d start with a modular monolith and split a service out only when there’s a clear reason.',
+      remember:
+        'Start with one app that has clear parts inside. Split off a service only when you can name the problem it solves.',
       questions: [
         {
           id: '12-13',
@@ -296,16 +300,16 @@ export const level: Level = {
           deeper: [
             'Two kinds of reasons are good. **Technical:** one part needs something different, such as machines with strong processors for video, or it must keep running when the rest fails.',
             '**Teams:** many people work on the same code, and each release has to wait for the others.',
-            '“It’s more modern” isn’t a reason, and lots of files can be organized inside one app. In an interview, name the problem first and then the split: “video processing blocks everything else, so I’d move it out.”',
+            '“It’s more modern” isn’t a reason, and lots of files can be organized inside one app. Name the problem first and then the split: “video processing blocks everything else, so we move it out.”',
           ],
         },
       ],
     },
     {
       id: 29,
-      name: 'Answering a design question',
+      name: 'Six steps for a new design',
       summary:
-        'Follow the same six steps every time. The interviewer wants to hear how you think, not a perfect answer.',
+        'Take the same six steps each time you design something. Then your team can follow how you think and help you early.',
       example:
         'An architect doesn’t start with the roof. They ask who will live there, how many people, and what matters most to them.',
       diagram: 'ask > estimate > API and data > simple design* > scale > failures',
@@ -317,17 +321,17 @@ export const level: Level = {
         'Scale the part that breaks first, and say what it costs.',
         'Say what happens when something fails, and sum up.',
       ],
-      useWhen: 'Use it for every design question, even small ones.',
+      useWhen:
+        'Use it when you design something with your team, and when you explain a design to others. For something small, take the same steps more quickly.',
       avoidWhen:
-        'Don’t begin with tools. If you say “I’d use Kafka” before you know the problem, the interviewer can’t see why.',
+        'Don’t begin with tools. If you say “let’s use Kafka” before you know the problem, nobody can tell if it’s a good idea.',
       cost: 'It takes a few minutes at the start, but it keeps you from solving the wrong problem.',
-      interviewLine:
-        'Before I design anything, can I ask who uses it, how much traffic there is, and what must never go wrong?',
+      remember: 'Before you design anything, ask who uses it, how much traffic it gets and what must never go wrong.',
       questions: [
         {
           id: '12-15',
           type: 'order',
-          question: 'You get a system design question. Put the steps in order.',
+          question: 'You design a new system with your team. Put the steps in order.',
           steps: [
             'Ask who uses it and what matters',
             'Estimate the traffic',
@@ -336,26 +340,26 @@ export const level: Level = {
             'Scale the part that breaks first',
             'Say what happens when things fail',
           ],
-          setup: 'You have 30 minutes and a big question, such as “design a ticket shop”.',
-          why: 'The same order every time. It keeps you calm and is easy for the interviewer to follow.',
+          setup: 'The task is big: a ticket shop. You meet to make the first plan.',
+          why: 'The same order every time. You forget less, and your team can follow you easily.',
           deeper: [
             'Each step prepares the next. The questions tell you what matters. The estimate tells you if the difficulty is volume or correctness. The API and tables give you something concrete.',
             'Then comes the **simple design**. Many people skip it and start with ten boxes. Don’t: it’s easier to improve something small and working.',
-            'After that, find what breaks first and fix only that. Finish with failures and a short summary. If you feel lost in the interview, ask yourself: “which step am I on?”',
+            'After that, find what breaks first and fix only that. Finish with failures and a short summary. If the discussion jumps around, ask: “which step are we on?”',
           ],
         },
         {
           id: '12-16',
           type: 'choice',
-          question: 'The interviewer says: “Design a chat app.” What do you do first?',
+          question: 'Your team lead says: “Please design a chat app.” What do you do first?',
           right: 'Ask who uses it and what matters most',
           wrong: ['Choose the database and the queue', 'List all the services you’d build'],
-          setup: 'The question is short on purpose. The interviewer wants to see how you deal with that.',
+          setup: 'That’s the whole task, and the team wants to start next week.',
           why: 'A chat for 50 coworkers and one for 50 million people are different systems.',
           deeper: [
             'Good first questions are: who uses it? How many people at the same time? One-to-one or groups? Must messages never be lost? Is it on phones too?',
-            'Ask three or four, not fifteen. If the interviewer says “you decide”, say your assumption out loud: “then I’ll assume one million users and groups of up to 100.”',
-            'After this, every choice has a reason. “I save each message first, **because** you said they must never be lost.” That’s what makes an answer sound senior.',
+            'Ask three or four, not fifteen. If nobody knows the answer yet, write down what you assume: “one million users, and groups of up to 100.” Then others can correct it.',
+            'After this, every choice has a reason. “We save each message first, **because** none may ever be lost.” Then your team can check the reason, not only the choice.',
           ],
         },
       ],

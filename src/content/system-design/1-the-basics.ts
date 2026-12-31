@@ -18,10 +18,10 @@ export const level: Level = {
         'Node asks the database for the data.',
         'The answer goes back, and React shows it.',
       ],
-      useWhen: 'Start every design with this. Say it out loud, and then ask what breaks first when more people come.',
+      useWhen: 'Start every design with this. Then ask what breaks first when more people come.',
       avoidWhen: 'Don’t start with ten services and a queue. Add a part only when you can name the problem it solves.',
       cost: 'Each extra part, such as a cache or a queue, adds a little waiting time and one more thing that can break.',
-      interviewLine: 'Let me start simple: React, a Node API and Postgres. Then I’ll scale the part that breaks first.',
+      remember: 'Start with a browser, an API and one database. Add a part only when something breaks.',
       animation: 'how-a-request-travels',
       stepsInAnimation: [0, 1, 2],
       questions: [
@@ -74,12 +74,12 @@ export const level: Level = {
         'Per day? 1 million a day is about 12 per second.',
         'Per hour? Divide by 3,600. If each person sends something every 10 seconds, divide the number of people by 10.',
         'Multiply by 5 to 10 for the busiest moment.',
-        'Say what it means for your design.',
+        'Write down what it means for your design.',
       ],
       useWhen: 'Use it at the start of a design, before you choose any tools.',
       avoidWhen: 'Don’t spend five minutes on exact math. Round everything.',
       cost: 'It’s only a guess. Before you launch, you confirm it with a load test, which means sending fake traffic to see what the system can handle.',
-      interviewLine: 'That’s about 140 per second, maybe 1,000 at peak, so one database can handle it.',
+      remember: 'Work out the requests per second before you choose any tools. One database can often handle 1,000.',
       questions: [
         {
           id: '0-7',
@@ -94,7 +94,7 @@ export const level: Level = {
             '12 million is 12 times that, so about 140. Traffic isn’t even during the day, so plan for a peak of 5 to 10 times: roughly 700 to 1,400 per second.',
             'One Redis server can do roughly **100,000 simple reads or writes per second**, so 1,400 is only about 1% of that. The exact number depends on the machine and on how large the values are.',
             'It gets into trouble in three cases: you go far above 100,000 per second, the data no longer fits in its memory, or a few slow commands or very large values make everyone else wait. Then you add copies for reading, or split the keys over several Redis servers (Redis Cluster).',
-            'Say your estimate out loud, and then say what it means: “that’s fine for one Redis and a few Node servers.”',
+            'Write your estimate down, with what it means: “1,400 per second is fine for one Redis and a few Node servers.”',
           ],
         },
         {
@@ -132,8 +132,8 @@ export const level: Level = {
       useWhen: 'Choose SQL for money, orders, stock and anything with many connections. It’s a good default.',
       avoidWhen: 'Avoid NoSQL if you’ll need many different searches and reports later.',
       cost: 'SQL is harder to spread over many machines when it gets huge. With NoSQL, you must know early how you’ll read the data, because new kinds of searches are hard to add later.',
-      interviewLine:
-        'I’d use Postgres for orders because the data is connected and needs strict rules and transactions, and a document store for data I always read by ID.',
+      remember:
+        'Use SQL for connected data that needs strict rules and transactions. Use a document store for data you always read by ID.',
       questions: [
         {
           id: '12-2',
@@ -150,7 +150,7 @@ export const level: Level = {
             '**Orders and payments** are connected to customers, products and refunds, and they must be right. SQL is built for that: JOINs connect the tables, and the database itself enforces the rules, such as “every order needs a real customer”.',
             '**NoSQL can have transactions too.** MongoDB, for example, supports them across several documents. They cost some speed, so there you usually keep related data in one document, where each save is already all or nothing.',
             'A **chat’s history** is always read the same way: “the messages of chat 55, newest first”. A document store does that quickly and spreads easily over many machines.',
-            '**Redis** holds a copy for speed. If you lose it, you build it again from Postgres. When you name a store in an interview, always add the reason: “because…”.',
+            '**Redis** holds a copy for speed. If you lose it, you build it again from Postgres. Whenever you choose a store, write down the reason: “because…”.',
           ],
         },
         {
@@ -187,7 +187,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t use it for the final check of price or stock at checkout. An old copy could sell something you no longer have.',
       cost: 'The copy can be out of date. If you cache a product for one minute, some people see the old name for up to a minute after you change it. Decide what’s acceptable for each kind of data.',
-      interviewLine: 'I’d cache product data for a minute, but check price and stock in the database at checkout.',
+      remember: 'Cache product data for a minute, but check price and stock in the database at checkout.',
       animation: 'cache',
       questions: [
         {
@@ -234,7 +234,7 @@ export const level: Level = {
           deeper: [
             'The **source of truth** is the place you trust when two places disagree. Everything else is a copy that you can delete and build again.',
             'This helps you decide things quickly. If Redis says one thing and Postgres another, Postgres is right. If someone changes a link, you save it in Postgres first and then remove the copy in Redis.',
-            'In an interview, say which store is your source of truth. It shows you’ve thought about what happens when they don’t match.',
+            'Decide which store is your source of truth, and tell your team. Then everyone knows what to do when two places don’t match.',
           ],
         },
         {
@@ -294,7 +294,7 @@ export const level: Level = {
       avoidWhen:
         'Never put personal pages, such as a cart or an account page, in a shared copy. The next visitor could see someone else’s page. And don’t use it for anything that must be right this second, such as the last check that a seat is free.',
       cost: 'When you replace an image, the CDN can keep showing the old copy until it expires, maybe for hours. The safest fix is a new name, such as logo-v2.png, because no copy of that name exists yet. You can also tell the CDN to delete its copy, called a purge, but copies in people’s browsers stay.',
-      interviewLine: 'Images and public pages go on a CDN, so they’re close to the user and my servers do less.',
+      remember: 'Put images and public pages on a CDN. They load faster, and your own servers do less.',
       animation: 'cdn',
       stepsInAnimation: [0, 1, 2],
       questions: [
@@ -323,7 +323,7 @@ export const level: Level = {
           deeper: [
             'Distance costs time. A trip from Europe to the US and back takes about 100 milliseconds, and a page makes many of them.',
             'A **CDN** has servers all over the world that keep copies of your images and scripts. A user in Madrid gets them from Madrid.',
-            'It takes an afternoon to set up, and it often fixes most of the problem. A second main database would be months of work. In interviews, start with the simplest thing that helps, and then say what you’d do **next** if it isn’t enough.',
+            'It takes an afternoon to set up, and it often fixes most of the problem. A second main database would be months of work. Start with the simplest thing that helps, and know what you’d do **next** if it isn’t enough.',
           ],
         },
       ],

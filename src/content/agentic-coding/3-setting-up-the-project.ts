@@ -23,8 +23,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t describe the whole project in it. The agent can read the folders and the code itself, and a description gets old when the code changes.',
       cost: 'The agent reads every line with every task, so each one costs a little. And the longer the file is, the easier it is to miss the line that matters.',
-      interviewLine:
-        'I only write down what the code can’t show: commands, traps and decisions. Each line has to earn its place.',
+      remember: 'Write down commands, traps and decisions. Take a line out when the agent does it right without it.',
       animation: 'what-the-agent-cant-see',
       questions: [
         {
@@ -108,8 +107,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t use one for a rule that always counts: that belongs in the rules file. And don’t rely on one for a step that must never be skipped: that needs a check or a limit.',
       cost: 'You have to keep it up to date. And a skill from somebody else is text that your agent follows, often with programs that it runs. So read all of it before you install it.',
-      interviewLine:
-        'I keep a skill only if the same task goes better with it than without it, each time in a new chat.',
+      remember: 'Try the same task in two new chats, with the skill and without it. Keep it only if it helps.',
       animation: 'skills',
       questions: [
         {
@@ -196,8 +194,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t put a check into it that’s sometimes red for no reason. Then everybody learns to ignore red, and the agent repairs what isn’t broken.',
       cost: 'It takes a few hours to set up, and somebody has to keep it quick. It finds only what it looks for, so you still have to read the change.',
-      interviewLine:
-        'I give the agent one quick command that can say no. Then it repairs its mistakes before they reach me.',
+      remember:
+        'A check helps only if it can fail and says what’s wrong. Keep it quick, and let the agent run it after each step.',
       animation: 'one-command-that-checks-everything',
       questions: [
         {
@@ -280,8 +278,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t make so many limits that you say yes a hundred times a day. Then you stop reading. Better close a few big doors for good.',
       cost: 'Setting it up takes time, and sometimes a limit stops useful work. Then open just the one thing that’s needed, not everything.',
-      interviewLine:
-        'Whatever must never happen, I don’t leave to a sentence. I take the access away, and then I test it.',
+      remember:
+        'If something must never happen, a sentence isn’t enough. Take the access away, and test that it’s really gone.',
       animation: 'limits-that-hold',
       questions: [
         {
@@ -366,8 +364,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t let an agent rewrite a whole old file in one go. If something breaks, you won’t know which of the 300 lines it was.',
       cost: 'You write tests before you see any progress, and some of them hold on to old mistakes. That’s fine: change those later, on purpose.',
-      interviewLine:
-        'In old code, I first record what it does today. Then every difference is a decision, and not an accident.',
+      remember: 'Write tests for what old code does today. Then every difference is a decision, and not an accident.',
       animation: 'changing-old-code',
       questions: [
         {

@@ -22,8 +22,8 @@ export const level: Level = {
       avoidWhen:
         'If all your documents fit easily in the context window, try sending them all first. Then you need no search.',
       cost: 'Reranking adds waiting time and a cost to every question. It’s too slow for all your documents, so it only sees the first results.',
-      interviewLine:
-        'I’d use hybrid search, rerank the top 50, send the best five, and measure how often the right part is among them.',
+      remember:
+        'Search by words and by meaning, rerank the results, and send the best few. Measure how often the right part is among them.',
       animation: 'better-search-for-rag',
       stepsInAnimation: [3],
       questions: [
@@ -110,8 +110,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t wait until the window is full. Models can miss details in a very long text, most of all in the middle.',
       cost: 'A summary always loses something. If it leaves out the goal, a decision or its reason, or an open point, the model can repeat old mistakes.',
-      interviewLine:
-        'I’d clear old tool results, compact early, and keep the goal, the decisions and the open points in notes.',
+      remember: 'Clear old tool results and compact early. Keep the goal, the decisions and the open points in notes.',
       animation: 'long-chats-and-agents',
       stepsInAnimation: [1, 3],
       questions: [
@@ -192,8 +191,8 @@ export const level: Level = {
         'Use it when several AI apps need the same system. You build one server, and every app that speaks MCP can use it.',
       avoidWhen: 'If one app needs one simple function, a normal tool in your own code is less work.',
       cost: 'You must trust the people who made the server, because it sees what you send it. And many servers mean many tool descriptions, which fill the context window.',
-      interviewLine:
-        'I’d use MCP to share tools between AI apps, connect only servers I trust, give them few rights, and ask before risky actions.',
+      remember:
+        'Use MCP to share tools between AI apps. Connect only servers you trust, give them few rights, and confirm risky actions.',
       animation: 'mcp-one-plug',
       stepsInAnimation: [1, 3],
       questions: [
@@ -276,8 +275,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t rely only on the thumbs up and down of your users. Many people never press them. And keep passwords, keys and personal data out of your logs.',
       cost: 'Scoring a sample costs money and time. And you must decide who can read the saved answers, and when you delete them.',
-      interviewLine:
-        'I’d track cost, errors and time to the first word for each prompt version, and score a daily sample for quality.',
+      remember:
+        'Track cost, errors and time to the first word for each prompt version, and score a small sample every day.',
       questions: [
         {
           id: '16-32',
@@ -355,8 +354,7 @@ export const level: Level = {
       useWhen: 'Do it for every change of the model, the prompt or the effort, even for one sentence.',
       avoidWhen: 'Don’t change the model and the prompt at the same time. If the results change, you won’t know why.',
       cost: 'For a while, you run two versions. And you can’t stay on an old model forever: providers switch old ones off, sometimes with only weeks of notice. After that, calls to it fail.',
-      interviewLine:
-        'I’d fix the model version, run the eval, release to 5% first, and keep a switch to go back in seconds.',
+      remember: 'Use a fixed model version, run your test cases, start with 5% of users, and keep a switch to go back.',
       animation: 'releasing-a-new-model',
       questions: [
         {

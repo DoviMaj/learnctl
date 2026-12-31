@@ -25,7 +25,7 @@ const MISMATCH_SHOWN_MS = 500;
 
 export interface LessonPlace {
   lesson: number;
-  /** 0 in short, 1 how it works, 2 when to use it, 3 say it in the interview. */
+  /** 0 in short, 1 how it works, 2 when to use it, 3 remember. */
   screen: number;
   /** Opened from a question of the waiting quiz. */
   isFromQuiz: boolean;

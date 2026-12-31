@@ -22,7 +22,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t take a test as proof if it was green from the start. It may be useful, but it doesn’t show that this change works.',
       cost: 'It takes one more run, and some bugs are hard to repeat. But without that run, nobody knows if the test can see the bug at all.',
-      interviewLine: 'I don’t trust a green test until I’ve seen it red, so I run it on the old code first.',
+      remember: 'Don’t trust a green test until you’ve seen it red. Run it on the old code first.',
       animation: 'proof-that-can-fail',
       questions: [
         {
@@ -113,8 +113,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t chase 100%. Some small changes make no difference to what the program does, so no test can notice them.',
       cost: 'The tests run again and again, so a tool can take long. Let it work only on the code that has changed. And somebody has to look at the survivors.',
-      interviewLine:
-        'Tests can run a line without checking its result. So I break the code on purpose and see if they notice.',
+      remember:
+        'A test can run a line without checking its result. Break the code on purpose, and see if a test notices.',
       animation: 'break-it-on-purpose',
       questions: [
         {
@@ -201,7 +201,7 @@ export const level: Level = {
       useWhen: 'Do it with every change before it goes into your main version, also when all tests are green.',
       avoidWhen: 'Don’t try to read 2,000 lines in one go. Ask for smaller changes, and read each one completely.',
       cost: 'It takes time, sometimes more than the agent needed to write the code. But when nobody understands the code, the next bug in it is hard to find.',
-      interviewLine: 'I read what I didn’t expect first, and I don’t accept code that I can’t explain.',
+      remember: 'Don’t accept code that you can’t explain. Ask until you can, or ask for something simpler.',
       animation: 'read-until-you-can-explain-it',
       questions: [
         {
@@ -284,8 +284,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t take “it installed without an error” as proof. An attacker can give a harmful package a name that models like to invent.',
       cost: 'It takes a few minutes for each new name. A harmful package can cost far more, because its code can do what you can do on your computer.',
-      interviewLine:
-        'Models sometimes invent package names, and attackers can take those names. So I look up every new package before I install it.',
+      remember: 'An invented package name can belong to an attacker. Look up every new package before you install it.',
       animation: 'code-that-doesnt-exist',
       questions: [
         {
@@ -371,8 +370,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t ask only “Are there any bugs?” Name a case: “What happens if the file is empty?” Then try it yourself.',
       cost: 'You can’t handle every case, and you don’t have to. A small program of your own may stop without internet. But it must never say “Saved” when nothing was saved.',
-      interviewLine:
-        'I test what the task didn’t mention: nothing there, twice, errors and other people’s data. An error must never look like success.',
+      remember:
+        'An error must never look like success. Try the cases that the task didn’t mention, and write a test for each failure.',
       animation: 'bugs-that-look-right',
       questions: [
         {

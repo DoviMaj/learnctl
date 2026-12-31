@@ -19,7 +19,7 @@ export const level: Level = {
       useWhen: 'Use it for work with language: summaries, answers, sorting messages, writing and reading code.',
       avoidWhen: 'Don’t use it for something a normal function does perfectly, such as adding up an invoice.',
       cost: 'Each answer costs money and takes seconds, and two answers to the same question can be different.',
-      interviewLine: 'An LLM predicts text. So I use it for language, and normal code for anything that must be exact.',
+      remember: 'Use an LLM for language, and normal code for anything that must be exact.',
       animation: 'what-an-llm-does',
       stepsInAnimation: [0, 1, 2, 3],
       questions: [
@@ -82,8 +82,7 @@ export const level: Level = {
       useWhen: 'Think of it for long chats, long documents, and whenever you estimate cost.',
       avoidWhen: 'Don’t put in everything just because it fits. Unneeded text costs money and can distract the model.',
       cost: 'You pay for the tokens you send and the tokens you get back. In a long chat, you send all earlier messages again with each new one, so every message costs more.',
-      interviewLine:
-        'I only send what the question needs, because I pay for each token and extra text distracts the model.',
+      remember: 'You pay for every token, and extra text distracts the model. Send only what the question needs.',
       questions: [
         {
           id: '14-3',
@@ -144,8 +143,8 @@ export const level: Level = {
       useWhen: 'If your model has it, use a low one to sort or extract data and a higher one for ideas and names.',
       avoidWhen: 'Don’t think that a low temperature makes answers true. It makes them more alike.',
       cost: 'If it’s high, you get more variety but also more nonsense. If it’s low, ten ideas may all sound the same.',
-      interviewLine:
-        'If the model lets me set it, I’d use a low temperature to extract data. Many new models don’t, so I rely on clear instructions, a fixed format and checks.',
+      remember:
+        'Use a low temperature to extract data, if the model lets you. If not, rely on clear instructions, a fixed format and checks.',
       questions: [
         {
           id: '14-6',
@@ -206,8 +205,8 @@ export const level: Level = {
       useWhen: 'Plan for it in every feature where people act on the answer.',
       avoidWhen: 'Don’t rely on “please don’t make mistakes”. It helps very little.',
       cost: 'Checking takes extra work: finding sources, showing links, and sometimes a person who reads the answer first.',
-      interviewLine:
-        'I give the model the source text, let it say “I don’t know”, and show the link so people can check.',
+      remember:
+        'Give the model the source text, allow it to say that it doesn’t know, and show the link so people can check.',
       questions: [
         {
           id: '14-9',
@@ -247,7 +246,7 @@ export const level: Level = {
           deeper: [
             'The tone comes from the text it learned from, which is mostly written with confidence.',
             'So decide by **risk**. For a birthday poem, nobody is harmed. For medicine, law or money, a person or a second check is needed.',
-            'In an interview, say what happens when the answer is wrong. That shows you’ve thought about real use.',
+            'So before you build, decide what happens when the answer is wrong. Who notices it, and who can correct it?',
           ],
         },
       ],
@@ -268,7 +267,7 @@ export const level: Level = {
         'Always start here. It’s the cheapest way to improve an answer. Rules for every chat go in the system prompt, which your app sends before the user’s message.',
       avoidWhen: 'Don’t write a page of rules for problems you haven’t seen yet.',
       cost: 'Long prompts cost more with every call, and one change can break something that worked before.',
-      interviewLine: 'I start with a clear prompt and an example, and I test each change on the same set of questions.',
+      remember: 'Start with a clear prompt and an example. Test each change on the same set of questions.',
       questions: [
         {
           id: '14-12',

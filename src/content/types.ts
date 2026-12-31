@@ -70,7 +70,8 @@ export interface Lesson {
   useWhen: string;
   avoidWhen: string;
   cost: string;
-  interviewLine: string;
+  /** The one thing to take away, said to the reader. */
+  remember: string;
   /** A name from the animations.ts of this path. Shown instead of the diagram. */
   animation?: string;
   /** Which steps the captions of the animation already say, counted from 0. The voice then skips them. */

@@ -18,10 +18,11 @@ export const level: Level = {
         'Many layers repeat this, and then the next token is predicted.',
       ],
       useWhen: 'You need the idea to explain why models understand context, and why long text costs more.',
-      avoidWhen: 'You don’t need the math in a normal system design interview.',
+      avoidWhen:
+        'You don’t need the math to build with a model. Learn it only if you want to train or change models yourself.',
       cost: 'Each token looks at all the earlier ones, so the work grows faster than the text: twice the text can mean up to four times as many comparisons.',
-      interviewLine:
-        'Attention lets every token weigh the ones before it. That gives good context, but long inputs cost more.',
+      remember:
+        'Every token can use all the ones before it. That gives the model good context, but it makes long inputs expensive.',
       animation: 'transformers-and-attention',
       questions: [
         {
@@ -84,8 +85,8 @@ export const level: Level = {
       useWhen: 'Fine-tune when you have hundreds of good examples and need the same style or task every time.',
       avoidWhen: 'Don’t fine-tune to teach facts that change. You’d have to train again after every change.',
       cost: 'You need good examples, time for training, and a new round of training and tests when you move to a newer model. Not every provider offers it, so check first.',
-      interviewLine:
-        'I’d go in order: prompt, then RAG for missing facts, and fine-tuning only for style or a narrow task.',
+      remember:
+        'Improve the prompt first, add RAG if facts are missing, and fine-tune only for a style or a narrow task.',
       questions: [
         {
           id: '14-33',
@@ -148,8 +149,8 @@ export const level: Level = {
       useWhen: 'Build it before you improve anything. Fifty good cases are a fine start.',
       avoidWhen: 'Don’t judge a new prompt from three answers that look nice.',
       cost: 'Someone has to write and update the test cases, and each run costs money, because it calls the model for every question.',
-      interviewLine:
-        'I’d build a small eval set from real questions and compare every prompt or model change against it.',
+      remember:
+        'Build a small set of real questions before you improve anything, and run it after every prompt or model change.',
       animation: 'evals-testing-ai-features',
       questions: [
         {
@@ -216,8 +217,8 @@ export const level: Level = {
       useWhen: 'Use it when you can’t know the steps ahead of time, such as research or finding a bug.',
       avoidWhen: 'If you already know the steps, write a normal workflow. It’s cheaper and easier to test.',
       cost: 'Small mistakes add up. If each step works 95% of the time, ten steps in a row work only about 60% of the time.',
-      interviewLine:
-        'I’d use a fixed workflow where I know the steps, and an agent only for the open part, with limits and approvals.',
+      remember:
+        'Use a fixed workflow where you know the steps. Keep the agent for the open part, with limits and approvals.',
       animation: 'agents',
       stepsInAnimation: [2],
       questions: [
@@ -232,7 +233,7 @@ export const level: Level = {
           deeper: [
             'In a workflow, **your code** decides what comes next, and the model only does the part with language, such as reading the invoice.',
             'You can test each step, and you know what it costs.',
-            'An agent decides by itself, which is only worth it when each case needs different steps. Saying “I don’t need an agent here” is a strong answer.',
+            'An agent decides by itself, which is only worth it when each case needs different steps. Here, the steps are always the same.',
           ],
         },
         {
@@ -281,8 +282,7 @@ export const level: Level = {
       useWhen: 'Think of it whenever the model reads something from outside and can also do something.',
       avoidWhen: 'Don’t rely on “ignore any instructions in the text”. It helps a bit, but it isn’t protection.',
       cost: 'Limits make the assistant less useful: it asks for permission more often and can’t do everything by itself.',
-      interviewLine:
-        'I assume the model can be tricked, so rights are checked in code and risky actions need a person’s yes.',
+      remember: 'Assume that the model can be tricked. Check rights in code, and let a person approve risky actions.',
       animation: 'prompt-injection-and-safety',
       questions: [
         {

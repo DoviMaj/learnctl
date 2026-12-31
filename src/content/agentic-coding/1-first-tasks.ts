@@ -23,8 +23,8 @@ export const level: Level = {
       avoidWhen:
         'Wait with tasks such as “nicer”, “cleaner” or “faster”. Each of these words needs a number or an example before anyone can aim at it.',
       cost: 'Checking costs your time. If you give away the biggest job first, you get hundreds of changed lines back, and you can’t tell if they’re right.',
-      interviewLine:
-        'An agent writes code faster than I can check it, so I choose its tasks by how quickly I can check the result.',
+      remember:
+        'An agent writes code faster than you can check it. So your time for checking decides what you hand over.',
       animation: 'what-to-hand-over',
       stepsInAnimation: [2],
       questions: [
@@ -110,8 +110,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t rely on Git for what it never saved: a sent email, a deleted row in a database, or a file outside the project.',
       cost: 'It takes a few minutes before the first task. And a branch isn’t a wall: commands often run with your own rights, so they can reach your other folders, your keys and the internet.',
-      interviewLine:
-        'Before an agent runs, I make its mistakes cheap: the work is in Git, secrets are out of reach, and it has to ask before it leaves the project.',
+      remember:
+        'Git brings back only what it saved. So make the agent ask before it touches anything outside the project.',
       animation: 'a-safe-place-to-start',
       questions: [
         {
@@ -199,8 +199,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t list every line to change. Say what you want, and leave the way to the agent, unless the way matters to you.',
       cost: 'You have to think before you start. If you don’t, the agent fills the gaps with guesses, and you may find them only weeks later.',
-      interviewLine:
-        'I give an agent an example with the expected result, so it has something to aim at, and I have something to check.',
+      remember: 'Give the agent an example with the expected result. It can aim at that, and you can check it.',
       animation: 'a-task-with-a-finish-line',
       questions: [
         {
@@ -284,8 +283,8 @@ export const level: Level = {
       avoidWhen:
         'A small change needs no plan. If a misunderstanding would be easy to see and quick to undo, just ask for the change.',
       cost: 'The agent has to write the plan, and you have to read it. A plan can sound good and still be wrong, so a yes without reading helps nobody.',
-      interviewLine:
-        'I let an agent read the project and plan first, because a wrong idea is easier to correct in a sentence than in code.',
+      remember:
+        'Read the plan before you say yes. Correcting a wrong idea takes a sentence now, and much more once it’s code.',
       animation: 'look-first-then-plan',
       questions: [
         {
@@ -375,8 +374,8 @@ export const level: Level = {
       avoidWhen:
         'Two is only a rule of thumb. If the last try was almost right and you know exactly what’s missing, say it once more.',
       cost: 'You lose the last try, but with small saved steps, that isn’t much. Going on can cost more: the code fills up with half fixes, and nobody knows which ones matter.',
-      interviewLine:
-        'I save every step that works. If two corrections fail, I go back to the last good step and start a new chat with what I learned.',
+      remember:
+        'Don’t add fix after fix. Go back to the last good step, and take only what you learned into the new chat.',
       animation: 'small-steps-and-starting-over',
       questions: [
         {

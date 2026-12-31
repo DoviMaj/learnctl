@@ -183,7 +183,7 @@
   margin-top: 12px;
   color: var(--mute);
 }
-.interview-line {
+.remember {
   margin-top: 28px;
   padding: 20px 22px;
   border-radius: 10px;
@@ -192,7 +192,7 @@
   font-size: 18px;
   line-height: 1.5;
 }
-.interview-line small {
+.remember small {
   display: block;
   margin-bottom: 5px;
   font-size: 14px;

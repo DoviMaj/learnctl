@@ -31,7 +31,7 @@ const FIXED = [
   'Use it',
   'Avoid it',
   'What it costs',
-  'Say it in the interview',
+  'Remember',
   'What you build',
   'What you need',
   'Time',
@@ -132,7 +132,7 @@ const lessonSentences = (lesson: Lesson) => [
   lesson.avoidWhen,
   lesson.cost,
   ...lesson.steps,
-  lesson.interviewLine,
+  lesson.remember,
   ...lesson.questions.flatMap(questionSentences),
   ...captionsOfLesson(lesson),
 ];

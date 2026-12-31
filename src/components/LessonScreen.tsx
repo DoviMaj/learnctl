@@ -83,7 +83,7 @@ function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
 
 const ABOUT_LEVEL_QUIZ = 'The quiz has 10 questions on the five lessons you just read. It takes about 5 minutes.';
 
-function SayIt({ lesson }: { lesson: Lesson }) {
+function TheEnd({ lesson }: { lesson: Lesson }) {
   const progress = useProgress();
   const level = levelOfLesson(lesson.id);
   const unread = unreadLessons(progress, level);
@@ -91,9 +91,10 @@ function SayIt({ lesson }: { lesson: Lesson }) {
   const ending = `You’ve reached the end of level ${level.number}`;
   return (
     <>
-      <Title text="Say it in the interview" />
-      <div className="interview-line" ref={speaks(lesson.interviewLine)}>
-        <small>{lesson.name}</small>“{lesson.interviewLine}”
+      <Title text="Remember" />
+      <div className="remember" ref={speaks(lesson.remember)}>
+        <small>{lesson.name}</small>
+        {lesson.remember}
       </div>
       {isEndOfLevel(level, lesson.id) ? (
         <>
@@ -115,7 +116,7 @@ function SayIt({ lesson }: { lesson: Lesson }) {
   );
 }
 
-const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, SayIt];
+const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, TheEnd];
 
 export function LessonScreen({ place }: { place: LessonPlace }) {
   const lesson = lessonById(place.lesson);

@@ -24,8 +24,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t remove a column in the same release as the code that stops using it. The old version still runs for a while, and it would break.',
       cost: 'Blue-green needs twice the machines for some time. With a canary, a few users still meet the bug. Old feature flags make the code confusing, so remove them when you’re done.',
-      interviewLine:
-        'I’d send 5% of the traffic to the new version, compare errors and p95, and go back automatically if they get worse.',
+      remember:
+        'Send 5% of the traffic to the new version, compare errors and p95, and go back automatically if they get worse.',
       animation: 'canary-release',
       questions: [
         {
@@ -113,8 +113,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t set the goal at 100%. You can’t reach it, every step closer costs more, and users hardly notice the difference.',
       cost: 'You need good measurements. And everyone has to agree, before anything breaks, that releases stop when the budget is gone.',
-      interviewLine:
-        'My goal is that 99.9% of checkouts work over 30 days. If the error budget is used up, we pause features and fix reliability.',
+      remember:
+        'Set a goal, such as 99.9% over 30 days. When the error budget is used up, pause features and fix reliability.',
       questions: [
         {
           id: '17-44',
@@ -197,8 +197,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t sort messages by each phone’s clock, because a phone’s clock can be wrong. And don’t count on a push notification to carry the message. It can come late or not at all.',
       cost: 'The server has to remember for each phone which message came last. And in a group of 500 people, one message means about 500 deliveries and 500 answers.',
-      interviewLine:
-        'The server saves first and numbers the messages in each chat. Each message has an ID from the phone, so a retry never shows up twice.',
+      remember:
+        'Save and number each message before you deliver it. An ID from the phone stops a retry from showing up twice.',
       animation: 'chat-delivery',
       stepsInAnimation: [4],
       questions: [
@@ -286,8 +286,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t write your own election. And don’t build it with only two servers: if one stops, the other has just one of two votes, and that’s not more than half.',
       cost: 'A change is safe only when more than half of the servers have saved it, and waiting for them takes time. During an election, nobody can save anything for a moment. Three servers survive the loss of one, and five survive the loss of two.',
-      interviewLine:
-        'I’d run three servers in three places. If one fails, the other two still have a majority and choose a new leader.',
+      remember:
+        'Run three servers in three places. If one fails, the other two still have a majority and choose a new leader.',
       animation: 'leader-election',
       stepsInAnimation: [0, 1],
       questions: [
@@ -371,8 +371,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t lock your rows while another company answers. That can take seconds, and everyone who needs those rows waits.',
       cost: 'Two-phase commit is only as fast as the slowest database. With a saga, others can see half-finished work for a moment. And a coordinator is one more part that can fail, so it has to save each step and continue after a restart.',
-      interviewLine:
-        'Across services I’d use a saga with a coordinator that saves every step, so after a crash it knows what to finish or undo.',
+      remember: 'Give a saga a coordinator that saves every step. After a crash, it knows what to finish or undo.',
       animation: 'two-phase-commit',
       stepsInAnimation: [2],
       questions: [
