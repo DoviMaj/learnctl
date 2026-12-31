@@ -38,6 +38,7 @@ const METAL = shades(
   '#262838',
 );
 const DARK_HAIR = shades('#4a4350', '#332d38', '#241f28', '#17131a');
+const RED_HAIR = shades('#c96f3a', '#a9521f', '#823b12', '#5f290a');
 const SHOES = shades(
   'light-dark(#5b5360, #8d8593)',
   'light-dark(#3d3742, #6b6471)',
@@ -327,8 +328,8 @@ export function Robot({ tone = 'violet', pose = 'standing', ...place }: FigurePr
 /** The middle of the hand in each pose. A sleeve goes there from the shoulder. */
 const HAND_AT: Record<Pose, (side: number) => Spot> = {
   standing: (side) => [side * 0.5, 0.05, 1.08],
-  waiting: (side) => (side > 0 ? [0.72, 0.2, 2.1] : [-0.5, 0.05, 1.08]),
-  problem: (side) => [side * 0.7, 0.1, 2.2],
+  waiting: (side) => (side > 0 ? [1, -0.12, 2.1] : [-0.5, 0.05, 1.08]),
+  problem: (side) => (side > 0 ? [1, -0.12, 2.2] : [-0.7, 0.1, 2.2]),
   working: (side) => [side * 0.34, 0.8, 1.2],
   'handing over': (side) => [side * 0.4, 0.8, 1.22],
 };
@@ -393,7 +394,7 @@ function Human({ look, pose = 'standing', ...place }: FigureProps & { look: Look
       {isMasked && <Plate color="#171b23" corners={onFace(-0.21, 0.14, 0.42, 0.15)} />}
       <Plate color={eyeColor} corners={onFace(-0.13, 0.17, 0.05, 0.085)} />
       <Plate color={eyeColor} corners={onFace(0.07, 0.17, 0.05, 0.085)} />
-      <g style={DARK_HAIR}>
+      <g style={isMasked ? RED_HAIR : DARK_HAIR}>
         <Solid
           low={flat([0, -0.14, headLow + 0.12], [0.44, 0.15])}
           high={flat([0, -0.14, headLow + 0.38], [0.43, 0.15])}
