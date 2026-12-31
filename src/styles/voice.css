@@ -9,7 +9,7 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--soft);
 }
@@ -26,7 +26,7 @@
   min-height: 44px;
   border: 0;
   background: none;
-  font: 600 16px var(--font);
+  font: 600 1rem var(--font);
   font-variant-numeric: tabular-nums;
   text-align: center;
   text-align-last: center;

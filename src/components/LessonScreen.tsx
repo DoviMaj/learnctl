@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
 import type { Animation, Lesson } from '../content/types.ts';
+import { LAST_LESSON_SCREEN } from '../lesson-screens.ts';
 import { useProgress } from '../progress/progress.ts';
 import { unreadLessons } from '../progress/status.ts';
 import {
-  LAST_LESSON_SCREEN,
   isEndOfLevel,
   lessonAfter,
   moveInLesson,
@@ -61,7 +61,7 @@ interface PageProps {
 }
 /** A page of text. If the lesson has a picture, that stands beside it, or above it on a phone. */
 const Page = ({ lesson, title, hasName, children }: PageProps) => (
-  <div className="lesson-page">
+  <div className={hasName ? 'lesson-page has-small-picture' : 'lesson-page'}>
     <LessonPicture lesson={lesson} />
     <div className="lesson-title">
       {title}

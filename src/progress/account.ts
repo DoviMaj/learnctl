@@ -69,6 +69,12 @@ function signedOut(message: string) {
 
 const tellSaved = () => tell(`Your progress is saved to your account, ${useAccount.getState().email}.`);
 
+/** Another person may be next, so the address of the open screen goes too: it would be marked as read for them. */
+function startAgain() {
+  history.replaceState(null, '', location.pathname);
+  location.reload();
+}
+
 /** Reads the account's progress and puts it together with this browser's. */
 async function pull() {
   const saved = await callApi<{ email: string; version: number; state: unknown }>('GET', 'progress');
@@ -115,7 +121,7 @@ async function saveFailed(code: string) {
   }
   if (code === 'other-account') {
     isConnected = false;
-    location.reload();
+    startAgain();
     return;
   }
   const wasPulled =
@@ -148,7 +154,7 @@ async function lookAgain() {
 /** True once, on the way back from a sign-in that didn't work. */
 function didSignInFail() {
   if (new URLSearchParams(location.search).get('sign-in') !== 'failed') return false;
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(history.state, '', location.pathname + location.hash);
   return true;
 }
 
@@ -163,7 +169,7 @@ export async function connectAccount() {
   addEventListener('storage', ({ key }) => {
     if (key !== ACCOUNT_KEY || (readSaved(ACCOUNT_KEY) ?? '') === (useAccount.getState().email ?? '')) return;
     isConnected = false;
-    location.reload();
+    startAgain();
   });
   const isFailedSignIn = didSignInFail();
   try {
@@ -193,7 +199,7 @@ export async function signOut() {
   forgetProgress();
   writeSaved(ACCOUNT_KEY, null);
   forgetSession();
-  location.reload();
+  startAgain();
 }
 
 export async function deleteAccount() {

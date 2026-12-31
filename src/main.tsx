@@ -20,6 +20,7 @@ import './styles/motion.css';
 import './styles/lesson.css';
 import './styles/story.css';
 import { App } from './App.tsx';
+import { connectHistory } from './history.ts';
 import { markKeyHints } from './key-hints.ts';
 import { connectAccount } from './progress/account.ts';
 import { listenForShortcuts } from './shortcuts.ts';
@@ -28,6 +29,9 @@ import { loadVoices } from './voice/voices.ts';
 
 showSavedTheme();
 markKeyHints();
+// First, because it reads from the address if a sign-in failed
+void connectAccount();
+connectHistory();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root');
@@ -39,4 +43,3 @@ createRoot(root).render(
 
 listenForShortcuts();
 void loadVoices();
-void connectAccount();

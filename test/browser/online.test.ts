@@ -192,7 +192,7 @@ test('a sign-in that fails or that another browser started signs nobody in', asy
   await page.context().addCookies([{ name: 'person', value: 'refused', domain: 'localhost', path: '/' }]);
   await openAccount(page);
   await page.locator('.account-warning', { hasText: 'Sign-in didn’t work' }).waitFor();
-  assert.equal(page.url(), `${ADDRESS}/`);
+  assert.equal(page.url(), `${ADDRESS}/#/system-design`);
   await page.goto(`${ADDRESS}/api/callback?code=mallory&state=made-up`);
   await page.locator('.account-warning', { hasText: 'Sign-in didn’t work' }).waitFor();
   assert.equal(await page.evaluate(() => fetch('/api/progress').then((response) => response.status)), 401);

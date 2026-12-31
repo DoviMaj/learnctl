@@ -14,7 +14,7 @@
   border: 2px solid transparent;
   border-bottom: 4px solid var(--line);
   border-radius: 12px;
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.3;
   background: var(--sheet);
   text-align: left;
@@ -34,7 +34,7 @@
   place-items: center;
   width: 26px;
   height: 28px;
-  font: 600 17px/1 var(--font);
+  font: 600 1.0625rem/1 var(--font);
 }
 .is-selected {
   border-color: var(--focus) !important;
@@ -59,7 +59,7 @@
 .pairs .option {
   grid-template-columns: minmax(0, 1fr);
   padding: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   overflow-wrap: break-word;
 }
 .is-matched {
@@ -67,7 +67,7 @@
 }
 .sentence {
   margin-top: 26px;
-  font-size: 19px;
+  font-size: 1.1875rem;
   line-height: 2.3;
 }
 .blank {
@@ -152,7 +152,7 @@
   border-radius: 10px;
   background: var(--sheet);
   color: inherit;
-  font: 400 18px var(--font);
+  font: 400 1.125rem var(--font);
 }
 .action-bar:not(.is-lesson) > div {
   display: flex;
@@ -168,7 +168,7 @@
   margin-left: auto;
 }
 .action-bar .key-note {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--soft);
 }
 /* Answers that don't fit fade behind the buttons under an arrow, until the page is scrolled to its end */

@@ -1,11 +1,12 @@
 import { PATHS, bigQuizById, levelById, questionById } from '../content/index.ts';
 import { useProgress } from '../progress/progress.ts';
-import { filledSentence } from '../quiz/question.ts';
+import { headingOf } from '../quiz/question.ts';
 import { afterQuiz, isPassed, rightFirstTime, weakLessons, type AfterQuiz, type Quiz } from '../quiz/quiz.ts';
 import { openLesson, openStart, startQuiz } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
 import { speaks } from '../voice/lines.ts';
 import { Deeper } from './Deeper.tsx';
+import { RightAnswer } from './Explanation.tsx';
 import { Meter } from './Meter.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 
@@ -69,10 +70,12 @@ function WhatToReview({ quiz }: { quiz: Quiz }) {
         <h3>What you missed</h3>
         {quiz.missed.map(questionById).map((question) => (
           <div key={question.id}>
-            <p>
-              <b>{question.type === 'fill' ? filledSentence(question.sentence) : question.question}</b>
-              {question.why}
-            </p>
+            <h4>{headingOf(question)}</h4>
+            <div className="short-answer">
+              <h5>Right answer</h5>
+              <RightAnswer question={question} />
+            </div>
+            <p>{question.why}</p>
             <Deeper paragraphs={question.deeper} />
           </div>
         ))}

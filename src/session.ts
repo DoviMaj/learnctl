@@ -10,6 +10,8 @@ import {
   projectOfLevel,
   type CourseLevel,
 } from './content/index.ts';
+import { addressOf, type Target } from './address.ts';
+import { LAST_LESSON_SCREEN } from './lesson-screens.ts';
 import { updateProgress, useProgress } from './progress/progress.ts';
 import { unreadLessons } from './progress/status.ts';
 import {
@@ -28,12 +30,12 @@ import { playTone } from './voice/tone.ts';
 const QUIZ_KEY = 'learnctl-quiz';
 const LESSON_KEY = 'learnctl-lesson';
 const PROJECT_KEY = 'learnctl-project';
-export const LAST_LESSON_SCREEN = 3;
+const RESULT_KEY = 'learnctl-result';
 const MISMATCH_SHOWN_MS = 500;
 
 export interface LessonPlace {
   lesson: number;
-  /** 0 in short, 1 how it works, 2 when to use it, 3 remember. */
+  /** 0 to LAST_LESSON_SCREEN. */
   screen: number;
   /** Opened from a question of the waiting quiz. */
   isFromQuiz: boolean;
@@ -102,13 +104,17 @@ function show(change: Partial<Session>) {
   const { view, place, project, quiz, waitingQuiz } = get();
   writeSaved(PROJECT_KEY, view === 'project' ? project : null);
   writeSaved(LESSON_KEY, view === 'lesson' ? place : null);
-  const running = view === 'quiz' ? quiz : null;
+  // The last result can be opened again by its address
+  if (view === 'result') writeSaved(RESULT_KEY, quiz);
+  // The introduction of a quiz doesn't take the place of one that has begun
+  const hasBegun = quiz !== null && (quiz.position >= 0 || !waitingQuiz);
+  const running = view === 'quiz' && hasBegun ? quiz : null;
   const kept = running ?? waitingQuiz;
   writeSaved(QUIZ_KEY, kept && { quiz: kept, isWaiting: !running });
 }
 
 export function forgetSession() {
-  for (const key of [LESSON_KEY, PROJECT_KEY, QUIZ_KEY]) writeSaved(key, null);
+  for (const key of [LESSON_KEY, PROJECT_KEY, QUIZ_KEY, RESULT_KEY]) writeSaved(key, null);
 }
 
 /** Changes to view, keeping a quiz that has begun. */
@@ -302,6 +308,66 @@ export function checkAnswer() {
   show({ quiz: after.quiz, question: { ...question, isAnswered: true, isRight } });
   // The last pair already made its sound
   if (question.question.type !== 'match' || !isRight) playTone(isRight);
+}
+
+/** Mistakes and mixed tests belong to the path that their questions are from. */
+const pathOfQuiz = (quiz: Quiz) =>
+  quiz.questions.length > 0 ? pathOfQuestion(quiz.questions[0]) : useProgress.getState().path;
+
+/** The open screen, as its address names it. */
+export function targetOf({ view, place, project, sample, quiz }: Session): Target & { path: number } {
+  const { path } = useProgress.getState();
+  if (view === 'lesson' && place) {
+    return { view, lesson: place.lesson, screen: place.screen, path: levelOfLesson(place.lesson).path };
+  }
+  if (view === 'project' && project !== null) return { view, level: project, path: levelById(project).path };
+  if (view === 'sample' && sample !== null) return { view, path, sample };
+  if ((view === 'quiz' || view === 'result') && quiz) return { view, about: quiz.about, path: pathOfQuiz(quiz) };
+  return { view: 'start', path };
+}
+
+/** Opens a quiz by its address: the one that waits, if it is that one. Another one keeps waiting. */
+function openQuizAt(target: Target & { view: 'quiz' }) {
+  const kept = leaveQuiz();
+  const { waitingQuiz } = kept;
+  const address = addressOf(target);
+  if (waitingQuiz && addressOf({ ...target, about: waitingQuiz.about, path: pathOfQuiz(waitingQuiz) }) === address) {
+    goOn(waitingQuiz, { ...kept, waitingQuiz: null });
+    return;
+  }
+  const quiz = newQuiz(target.about, useProgress.getState());
+  // Nothing to review, or a path without lessons
+  if (quiz.questions.length === 0) openStart();
+  else goOn(quiz, kept);
+}
+
+function openResultAt(target: Target & { view: 'result' }) {
+  const quiz = readQuiz(readSaved(RESULT_KEY));
+  const isIt = quiz && addressOf({ ...target, about: quiz.about, path: pathOfQuiz(quiz) }) === addressOf(target);
+  if (isIt) show({ ...leaveQuiz(), view: 'result', quiz });
+  else openStart();
+}
+
+/** Opens the screen of an address. trail: the addresses before it, which say if a lesson was opened from a quiz. */
+export function openTarget(target: Target, direction: 1 | -1, trail: string[]) {
+  if (target.view === 'lesson') {
+    const kept = leaveQuiz();
+    const { waitingQuiz } = kept;
+    const isFromQuiz =
+      waitingQuiz !== null &&
+      trail.includes(addressOf({ view: 'quiz', about: waitingQuiz.about, path: pathOfQuiz(waitingQuiz) }));
+    showLesson({ lesson: target.lesson, screen: target.screen, isFromQuiz }, { ...kept, direction });
+    return;
+  }
+  if (target.view === 'project') {
+    openProject(target.level);
+    return;
+  }
+  setPath(target.path);
+  if (target.view === 'sample') openSample(target.sample);
+  else if (target.view === 'quiz') openQuizAt({ ...target, view: 'quiz' });
+  else if (target.view === 'result') openResultAt({ ...target, view: 'result' });
+  else openStart();
 }
 
 /** Changes with every new screen, and only then. */

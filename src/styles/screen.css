@@ -13,18 +13,18 @@
 }
 .kicker {
   margin-top: 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink);
 }
 .screen h2 {
   margin-top: 8px;
-  font-size: clamp(25px, 4.2vw, 36px);
+  font-size: clamp(1.5625rem, 4.2vw, 2.25rem);
   line-height: 1.15;
 }
 .text {
   margin-top: 10px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--soft);
 }
 .quiz-lessons {
@@ -42,7 +42,7 @@
   min-height: 60px;
   padding: 7px 0;
   border-top: 1px solid var(--line);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .quiz-lessons b {
   font-weight: 600;
@@ -51,7 +51,7 @@
 
 .screen > h3 {
   margin-top: 24px;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 .screen > h3 + .text {
   margin-top: 4px;
