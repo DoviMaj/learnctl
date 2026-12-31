@@ -49,6 +49,33 @@ export function Standing({ path, thickness = 4.4, isFilled, mark }: StandingProp
   );
 }
 
+interface CutOutProps {
+  /** Its outline from the front, on a square of 24. The lower edge of the square is the ground. */
+  path: string;
+  /** How wide and high the square is. */
+  size: number;
+  depth: number;
+  /** Thin lines on the front. */
+  mark?: string;
+}
+const LAYER_DEPTH = 0.06;
+/** A solid piece with this outline, around 0, 0. For things that you know by their outline, such as a shoe. */
+export function CutOut({ path, size, depth, mark }: CutOutProps) {
+  const layers = Math.ceil(depth / LAYER_DEPTH);
+  const matrixOf = (y: number) => onSide(-size / 2, y, size, size);
+  return (
+    <>
+      <path className="sign is-filled is-border" d={path} strokeWidth={1.6} transform={matrixOf(-depth / 2)} />
+      {Array.from({ length: layers }, (_, layer) => (
+        <path key={layer} className="is-top" d={path} transform={matrixOf(-depth / 2 + (depth * layer) / layers)} />
+      ))}
+      <path className="sign is-filled is-border" d={path} strokeWidth={1.6} transform={matrixOf(depth / 2)} />
+      <path className="sign is-filled is-front" d={path} transform={matrixOf(depth / 2)} />
+      {mark && <path className="sign is-mark" d={mark} strokeWidth={1.7} transform={matrixOf(depth / 2)} />}
+    </>
+  );
+}
+
 interface DrawnProps {
   path: string;
   x: number;
