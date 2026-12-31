@@ -1,13 +1,13 @@
 // Every path, level and lesson in the order they are shown.
 // To add a path, make a folder like the others and name its path.ts at the end of PATHS: the chosen path is remembered
 // by its place. To add a level, name it in a section of its path.ts: its id, not its place, is what progress remembers.
-import { path as codingWithAgents } from './coding-with-agents/path.ts';
+import { path as agenticCoding } from './agentic-coding/path.ts';
 import { path as llms } from './llms/path.ts';
 import { path as security } from './security/path.ts';
 import { path as systemDesign } from './system-design/path.ts';
 import type { AnimationSet, Lesson, Level, Path, Project, Question, Section } from './types.ts';
 
-export const PATHS: Path[] = [systemDesign, security, llms, codingWithAgents];
+export const PATHS: Path[] = [systemDesign, security, llms, agenticCoding];
 
 export interface CourseLevel extends Level {
   /** The number people see: every path starts at 1. */

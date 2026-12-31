@@ -140,7 +140,7 @@ test('the texts about a quiz follow the number of lessons', () => {
   assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 4) }), /^20 questions, one for each lesson/);
   assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 2) }), /^20 questions, two for each lesson/);
   assert.equal(levelNumbers({ ...quiz, levels: LEVELS.slice(0, 3) }), 'Levels 1, 2 and 3');
-  const unfinished = PATHS.findIndex(({ name }) => name === 'Coding with agents');
+  const unfinished = PATHS.findIndex(({ name }) => name === 'Agentic coding');
   assert.match(
     pathSummary(unfinished),
     /One level so far, with five lessons and a quiz\. More levels are on the way\.$/,

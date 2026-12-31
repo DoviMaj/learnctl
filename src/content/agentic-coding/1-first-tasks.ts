@@ -31,7 +31,7 @@ export const level: Level = {
         'When you only want ideas, nothing has to be right. Let the agent try three designs, look at them, and throw the code away.',
       cost: 'It’s tempting to give away the biggest job first. Then you get hundreds of changed lines back, and you can’t tell if they’re right.',
       whyItMatters:
-        'An agent can write code faster than you can check it. So checking is the slow part, and you decide how slow when you choose the task.',
+        'An agent can write code faster than you can check it. So checking is the slow part, and you decide how slow when you choose the task. Agentic coding means that an agent plans and does the coding work towards your goal. Many say “vibe coding” when nobody really reviews that code, and “agentic engineering” when a person owns the design, the tests and the quality.',
       related: [92],
       animation: 'what-to-hand-over',
       whatNext: {
