@@ -43,10 +43,18 @@ export function SampleScreen({ place }: { place: number }) {
           <button
             className="button-main"
             type="button"
+            aria-label={isLast ? 'Back to the path' : undefined}
             onClick={() => (isLast ? openStart() : openSample(place + 1))}
             {...shortcut('Enter', 'ArrowRight')}
           >
-            {isLast ? 'Back to the path' : 'Next sample'}
+            {isLast ? (
+              <>
+                <span className="on-wide">Back to the path</span>
+                <span className="on-phone">Path</span>
+              </>
+            ) : (
+              'Next sample'
+            )}
           </button>
         </div>
       </div>
