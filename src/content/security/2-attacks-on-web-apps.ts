@@ -22,7 +22,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t try to remove dangerous characters yourself. You’ll miss one. Parameters don’t work for column names, so compare those with a fixed list of your own.',
       cost: 'Nothing. Parameters are as easy as joining strings, and often faster.',
-      interviewLine: 'All queries use parameters, and the app’s database user can’t delete tables.',
+      remember: 'Use parameters in every query, and give your app a database user that can’t delete tables.',
       animation: 'sql-injection',
       stepsInAnimation: [2, 3],
       questions: [
@@ -86,7 +86,7 @@ export const level: Level = {
       avoidWhen:
         'Avoid dangerouslySetInnerHTML with text from users. If you need HTML, clean it with a library. A link that a user typed is risky too, so allow only addresses that start with https.',
       cost: 'The second layer, a content security policy, takes some work. It blocks unknown scripts, and at first that includes some of your own.',
-      interviewLine: 'React escapes text for us, and a content security policy is the second layer.',
+      remember: 'Escape what users write, as React does by default. Add a content security policy as the second layer.',
       animation: 'cross-site-scripting',
       stepsInAnimation: [0, 3],
       questions: [
@@ -153,7 +153,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t copy any caller’s address into the CORS header when you use cookies. And don’t rely on CORS to stop requests: for some, the browser asks your server first, called a preflight, but a simple form is sent anyway.',
       cost: 'Very little work. But with the strictest SameSite setting, someone who opens your app from a link in an email looks logged out at first, because the cookie isn’t sent.',
-      interviewLine: 'The session cookie is SameSite, and requests that change data also need a CSRF token.',
+      remember: 'Set SameSite on the session cookie, and ask for a CSRF token on every request that changes data.',
       animation: 'csrf-and-cors',
       stepsInAnimation: [0, 1, 2],
       questions: [
@@ -219,7 +219,7 @@ export const level: Level = {
       useWhen: 'Check on the server, for every request that reads or changes something.',
       avoidWhen: 'Don’t depend on hidden buttons or on IDs that are hard to guess.',
       cost: 'You have to do it everywhere. One shared function and tests keep it from being forgotten.',
-      interviewLine: 'Every query includes the owner, so asking for someone else’s order returns 404.',
+      remember: 'Put the owner into every query. Then a request for someone else’s order finds nothing and gets a 404.',
       animation: 'broken-access-control',
       stepsInAnimation: [3],
       questions: [
@@ -289,7 +289,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t only search the text for “localhost”. There are many ways to write the same address. If users may enter any address, look up its real IP address, refuse internal ones, and check again when it redirects to another one.',
       cost: 'A list of allowed sites limits what users can do. For any address, you need a separate, closed-off service.',
-      interviewLine: 'Link previews run in a separate service that can’t reach our internal network.',
+      remember: 'Open addresses that users give you in a separate service, one that can’t reach your internal network.',
       animation: 'server-side-request-forgery',
       stepsInAnimation: [0, 1],
       questions: [

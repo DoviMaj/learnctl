@@ -25,8 +25,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t keep a connection while you wait for something else, such as a payment provider. Other requests need it.',
       cost: 'If the pool is too small, requests wait although the database has time. If it’s too large, the database gets slower, because in Postgres every connection is a separate process that needs memory.',
-      interviewLine:
-        '20 processes with 10 connections each is 200, and Postgres allows 100 by default, so I’d put a pooler in between.',
+      remember:
+        'Multiply your processes by their connections. 20 times 10 is 200, and Postgres allows 100 by default, so you need a shared pooler.',
       animation: 'connection-pooling',
       stepsInAnimation: [1, 2],
       questions: [
@@ -113,8 +113,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t make a search engine the only place for your data. Keep the original in your main database and copy each change to the search engine. Then you can always build it again.',
       cost: 'Each extra store is one more system to run and to keep up to date. A search engine is also a little behind. In Elasticsearch, a change usually shows up after about a second.',
-      interviewLine:
-        'Products stay in Postgres, and a worker copies each change to a search engine, because finding words is what it’s made for.',
+      remember: 'Keep products in your main database, and let a worker copy each change to a search engine.',
       questions: [
         {
           id: '17-24',
@@ -200,8 +199,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t keep a transaction open while you wait for a person or another service. Everyone who wants to change its rows waits too.',
       cost: 'With stricter levels, the database cancels more transactions, and your code must be ready to run them again.',
-      interviewLine:
-        'I lock both accounts in the order of their IDs, so two transfers can’t block each other, and I retry if the database cancels one.',
+      remember:
+        'Lock rows in the same order every time, for example by ID, and run the transaction again if the database cancels it.',
       animation: 'deadlock',
       stepsInAnimation: [5],
       questions: [
@@ -288,8 +287,7 @@ export const level: Level = {
         'Use it when several systems need the same events, or when you may want to read old events again, for example after you fixed a bug.',
       avoidWhen: 'Don’t use it just to send a few emails in the background. A simple queue is easier to run.',
       cost: 'It’s a big system to look after. After a crash, a reader can get the same event twice, so handling it again must do no harm. And if a group has more readers than partitions, the extra ones have nothing to do.',
-      interviewLine:
-        'I’d write “order paid” once, with the order ID as the key, and let email, search and reports read it, each at its own pace.',
+      remember: 'Write each event once, with a key such as the order ID. Email, search and reports can all read it.',
       animation: 'event-streams',
       questions: [
         {
@@ -371,8 +369,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t hash the key if you often read a range, such as “all orders from March”. Hashing spreads neighbors over all machines.',
       cost: 'One very popular key still lives on one machine, and no hash can change that. And if you change the shard key later, you have to move a lot of data.',
-      interviewLine:
-        'I’d shard by customer ID, because almost every query has it, and use consistent hashing, so a new machine moves only a small part of the data.',
+      remember:
+        'Choose a key that almost every query has, such as the customer ID. With consistent hashing, a new machine takes over only a small part.',
       animation: 'consistent-hashing',
       questions: [
         {

@@ -21,8 +21,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t catch an error and just go on. And don’t show the error itself: a database query or a file path helps an attacker.',
       cost: 'If your permission service is down, your real users are refused too. So only do it for checks that protect something. If the recommendations fail, show the page without them.',
-      interviewLine:
-        'Our security checks fail closed: an error means no, and the details go to the log, not to the user.',
+      remember: 'If a security check crashes, the answer is no. The details go in the log, not on the user’s screen.',
       animation: 'when-a-check-fails',
       questions: [
         {
@@ -88,7 +87,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t save a whole request as it comes in. Someone can add a field that isn’t in your form, such as the role admin. This is called mass assignment. And don’t rely on a hidden button, because people can send the request without it.',
       cost: 'You keep a list of fields for each action, and a new field doesn’t work until you add it. That’s a small price, because nothing opens by accident.',
-      interviewLine: 'Everything is refused unless a role allows it, and each update has its own list of fields.',
+      remember: 'Refuse everything that no role allows, and give each update its own list of fields.',
       animation: 'roles-and-single-fields',
       stepsInAnimation: [2],
       questions: [
@@ -167,8 +166,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t open HTML or SVG files from users on your own address. Both can contain scripts, which then run as part of your site. Offer them as a download instead.',
       cost: 'It’s one more place to run and pay for. And a virus scan takes a moment, so people wait before they see their file.',
-      interviewLine:
-        'We limit the type and size, give each file a random name, scan it, and serve it from a separate domain.',
+      remember: 'Limit the type and size, give each file a random name, scan it, and serve it from a separate domain.',
       animation: 'safe-file-uploads',
       questions: [
         {
@@ -238,8 +236,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t turn the text into an object and back before the check. If one space changes, the signature no longer fits. Check the text exactly as it arrived. And don’t rely on a secret address, because addresses end up in logs.',
       cost: 'It’s one more secret to keep safe. The sender may also send the same message twice, so save its ID and skip the second one.',
-      interviewLine:
-        'I check the signature on the raw text, refuse old messages, and save the ID so nothing counts twice.',
+      remember: 'Check the signature on the raw text, refuse old messages, and save the ID so nothing counts twice.',
       animation: 'verifying-webhooks',
       stepsInAnimation: [0],
       questions: [
@@ -324,8 +321,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t rely on a sentence in the prompt, such as “ignore orders in the text”. It helps a bit, but nobody knows a sure way to stop this. And don’t give the model tools or rights that its job doesn’t need.',
       cost: 'The assistant can do less by itself. And if you ask people to confirm too often, they click yes without reading.',
-      interviewLine:
-        'The model may ask for anything, but my code decides, with the user’s own rights, and logs every call.',
+      remember: 'The model may ask for anything. Your code decides, with the user’s own rights, and logs every call.',
       animation: 'prompt-injection-and-tools',
       stepsInAnimation: [0, 1],
       questions: [

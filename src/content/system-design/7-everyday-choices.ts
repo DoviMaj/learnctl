@@ -24,8 +24,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t rename or remove a field that others already use. Adding a new field is usually safe. If you must break something, offer a new version, such as /v2/orders, and keep the old one running for a while.',
       cost: 'A page that shows an order, its customer and its products may need three calls. And once other people use your API, you can’t change it freely.',
-      interviewLine:
-        'I’d have POST /orders to create an order and GET /orders/901 to read it, with long lists in pages and an idempotency key on the POST.',
+      remember:
+        'Put the thing in the address and the action in the method. Return long lists in pages, and give every POST an idempotency key.',
       questions: [
         {
           id: '17-0',
@@ -109,8 +109,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t use a 301 if you may change your mind. A browser that remembers it can keep going to the wrong place, and you can’t reach into that browser to fix it.',
       cost: 'Each redirect is one more trip to a server before the page loads. With a 302, your server also has to answer every click.',
-      interviewLine:
-        'For short links I’d answer with a 302, so every click comes through us and we can count it. The price is more traffic.',
+      remember:
+        'If you want to count every click on a short link, answer with a 302. The price is more traffic for your servers.',
       animation: 'redirects-301-and-302',
       stepsInAnimation: [0, 2, 3, 4],
       questions: [
@@ -125,7 +125,7 @@ export const level: Level = {
           deeper: [
             'With a **301**, the browser may keep the answer. The second click then goes straight to the long link, and your counter doesn’t move.',
             'With a **302**, each click comes to you first. You also stay free to change the long link later, for example to fix a typing mistake.',
-            'It isn’t free: your servers answer every click. For a very popular link you may care more about that than about exact counts. Say this trade-off out loud.',
+            'It isn’t free: your servers answer every click. For a very popular link you may care more about that than about exact counts. Decide which of the two you need, and write it down.',
           ],
           animation: 'redirects-301-and-302',
         },
@@ -192,8 +192,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t put everything on one huge machine if the system must always be up. When that machine stops, everything stops.',
       cost: 'Scaling up ends at the biggest machine you can get. Scaling out needs a load balancer, and logins and files have to live outside the servers. New servers also need some time to start, so they may come too late for a sudden jump.',
-      interviewLine:
-        'I’d scale the Node servers out behind a load balancer, and scale the database up first, because that’s the simplest step.',
+      remember: 'Add more API servers behind a load balancer, but give the database a bigger machine first.',
       animation: 'scaling-up-and-out',
       questions: [
         {
@@ -206,7 +205,7 @@ export const level: Level = {
           deeper: [
             'You’ll also hear **vertical** scaling for up and **horizontal** scaling for out. They mean the same.',
             'The opposite words exist too: scaling **down** means a smaller machine, and scaling **in** means fewer machines. That saves money at night.',
-            'In an interview, don’t stop at the word. Say which part you scale and why: “the API is stateless, so I scale it out.”',
+            '“We’ll scale it” isn’t a plan yet. Write down which part you scale and why: “the API is stateless, so we scale it out.”',
           ],
           animation: 'scaling-up-and-out',
         },
@@ -274,8 +273,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t promise 99.99% if every request needs a service that only offers 99.9%. You can’t be better than a part you can’t do without.',
       cost: 'Each extra nine costs more, because you need spare machines, automatic switching and someone who can react at night. Copies cost too: three copies of 1 terabyte fill 3 terabytes.',
-      interviewLine:
-        'A million orders a day at 1 kilobyte each is 1 gigabyte a day. That’s about 365 gigabytes a year, or about 1 terabyte with three copies.',
+      remember:
+        'Multiply items, size, days and copies. A million 1-kilobyte orders a day, in three copies, fill about 1 terabyte a year.',
       questions: [
         {
           id: '17-12',
@@ -333,7 +332,7 @@ export const level: Level = {
           deeper: [
             'If the payment service is down for 43 minutes in a month, your checkout is down for those 43 minutes too. 99.99% would allow you only 4.',
             'What helps? A **second payment service** that you can switch to. Or you accept the order now, tell the customer that the payment is still open, and charge the card later.',
-            'Asking “what do we depend on, and what does it promise?” is a good question in any interview about uptime.',
+            'So before you promise a number, ask: “what do we depend on, and what does it promise?”',
           ],
         },
       ],
@@ -359,7 +358,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t let a cache evict data that exists nowhere else, such as logins. Keep it in a separate store that never throws anything out by itself.',
       cost: 'If the cache is too small, it throws out things that are needed again a moment later, and the database gets those requests anyway. More memory costs money, so look at the hit rate before you pay.',
-      interviewLine: 'I’d limit the cache’s memory, evict with LRU and watch the hit rate to see if it’s big enough.',
+      remember: 'Set a memory limit, start with LRU, and watch the hit rate to see if the cache is big enough.',
       animation: 'cache-eviction',
       questions: [
         {

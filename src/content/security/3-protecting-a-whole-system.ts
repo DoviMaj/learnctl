@@ -20,8 +20,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t share one admin key between services, even for a quick test. If a key leaks, cancel it first. Then check the logs for misuse, clean up the code, and add a scan that blocks the next one.',
       cost: 'More accounts and rules to manage, and sometimes a bit of waiting for access.',
-      interviewLine:
-        'Each service has its own role with only the rights it needs, so one leaked key does limited damage.',
+      remember:
+        'Give each service its own role with only the rights it needs. Then one leaked key does limited damage.',
       questions: [
         {
           id: '13-30',
@@ -87,7 +87,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t add a package for something you can write in ten lines. Each package can run code on your machine, and it brings its own packages with it.',
       cost: 'Updating takes regular time, and a new version sometimes breaks your code. Waiting a year is worse, because then you have to fix everything at once.',
-      interviewLine: 'We lock versions, scan every build and keep the number of packages small.',
+      remember: 'Lock your versions, scan every build, and add as few packages as you can.',
       questions: [
         {
           id: '13-33',
@@ -149,7 +149,7 @@ export const level: Level = {
       useWhen: 'Use it when you have several services, remote staff or outside partners.',
       avoidWhen: 'Don’t spend months on this before the basics, such as access checks and updates, are done.',
       cost: 'Every service needs its own identity and rules, which someone has to set up and keep up to date. Each check also adds a tiny bit of time.',
-      interviewLine: 'I assume one layer will fail, so services check each other even inside the network.',
+      remember: 'Plan as if one layer will fail. Let services check each other, even inside your own network.',
       questions: [
         {
           id: '13-36',
@@ -180,7 +180,7 @@ export const level: Level = {
           deeper: [
             'This is called **defense in depth**. You assume that each layer will fail some day.',
             'Someone finds a way past the firewall, but the permission check stops them. Someone steals a backup, but it’s encrypted.',
-            'In an interview, name two or three layers for the most valuable thing, instead of a long list for everything.',
+            'Start with two or three layers for the most valuable thing, instead of a long list for everything.',
           ],
         },
         {
@@ -215,7 +215,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t write your own version. Use a well-known library that checks the ID token: the signature, who made it, who it’s for and when it expires. And don’t recognize people by their email, which can change. Use the token’s “sub”, an ID that stays the same.',
       cost: 'You depend on another company, and there are several steps that must be right.',
-      interviewLine: 'We use the authorization code flow with PKCE, and the tokens stay on the server.',
+      remember: 'Use the authorization code flow with PKCE, and keep the tokens on your server.',
       animation: 'oauth-and-sign-in-with-google',
       questions: [
         {
@@ -299,8 +299,8 @@ export const level: Level = {
       useWhen: 'Prepare it before you need it, and practice once or twice a year.',
       avoidWhen: 'Don’t log passwords, tokens or card numbers. Logs get stolen too.',
       cost: 'Logs cost money to store, and too many alerts make people ignore them.',
-      interviewLine:
-        'I’d log every sensitive action, alert on unusual exports, and have a written plan for the first hour.',
+      remember:
+        'Log sensitive actions, alert on unusual exports, and write the plan for the first hour before you need it.',
       questions: [
         {
           id: '13-42',

@@ -33,7 +33,7 @@ LOUDNESS = 0.08
 QUIET = 0.004
 EDGE_SAMPLES = SAMPLE_RATE // 25
 
-SAMPLE_TEXT = "Tell me how you’d design a link shortener. Start with the numbers, then the data, and say what you’d do first."
+SAMPLE_TEXT = "A cache keeps a copy of an answer in a fast place, so you don’t have to work it out again. If the data changes, the copy is old."
 
 # How to say what the model gets wrong: other words, or its sounds as [word](/sounds/) for American and British
 SAID = [
