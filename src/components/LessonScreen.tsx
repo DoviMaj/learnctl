@@ -37,15 +37,16 @@ function Place({ lesson, hasName }: { lesson: Lesson; hasName?: boolean }) {
   );
 }
 
-/** The first step of the lesson's own scene, standing still. A lesson without a scene has no picture. */
+/** A moment of the lesson's own scene, standing still: the one that raises the question. A lesson without a scene has no picture. */
 function LessonPicture({ lesson }: { lesson: Lesson }) {
   const root = useRef<HTMLDivElement>(null);
   const animation = lesson.animation ? animationByName(lesson.animation) : undefined;
   const scene = animation && sceneOf(animation);
   if (!scene) return null;
+  const still = scene.still ?? { frame: 0, isSettled: true };
   return (
     <div className="lesson-picture" aria-hidden="true">
-      <SceneStage animation={animation} scene={scene} frame={0} isSettled root={root} />
+      <SceneStage animation={animation} scene={scene} {...still} root={root} />
     </div>
   );
 }

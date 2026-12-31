@@ -179,6 +179,11 @@ export interface AnimationMove {
   isAfterLast?: boolean;
   /** In a model: only looks at one cell after another, along the front of their row. */
   isSearch?: boolean;
+  /**
+   * In a scene of the town: what the van brings. A question is a white van with a question mark, content has the colour
+   * that the content has everywhere. You see it, so the label isn't shown.
+   */
+  carries?: 'question' | 'content';
 }
 export interface RowChange {
   /** New values by the place of their cell. They stay. */

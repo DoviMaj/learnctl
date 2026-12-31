@@ -3,7 +3,7 @@ import type { Animation, AnimationMove } from '../content/types.ts';
 import { carry, clearCargo, timeMoves } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
-import { scheduleMoves } from '../motion/schedule.ts';
+import { goalsReached, scheduleMoves } from '../motion/schedule.ts';
 import { narrates, type Narration } from '../voice/lines.ts';
 import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
 import { sceneOf } from '../worlds/index.ts';
@@ -11,14 +11,13 @@ import { ModelStage } from './model/ModelStage.tsx';
 import { PlayerControls } from './PlayerControls.tsx';
 import { clearRoads, drive, wayOf } from './scene/drive.ts';
 import { isGoneAfter, SceneStage } from './scene/SceneStage.tsx';
+import { scheduleDrives } from './scene/timing.ts';
 import { Sentences } from './Sentences.tsx';
 import { Stage } from './Stage.tsx';
 import { classes } from './style.ts';
 import { Transcript } from './Transcript.tsx';
 
 const MOVE_MS = 1100;
-/** A road is longer than a line. Two vans in a row still arrive within three seconds. */
-const DRIVE_MS = 1400;
 const MIN_REST_MS = 2400;
 const REST_MS_PER_LETTER = 48;
 const STILL_FRAME_MS = 150;
@@ -61,8 +60,11 @@ function narrationFor(animation: Animation, setStep: Dispatch<SetStateAction<Ste
 }
 
 /** For everything but a model. */
-export const scheduleOf = (animation: Animation, frame: number) =>
-  scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
+export function scheduleOf(animation: Animation, frame: number) {
+  const scene = sceneOf(animation);
+  const { moves } = animation.frames[frame];
+  return scene ? scheduleDrives(scene, moves) : scheduleMoves(moves, MOVE_MS);
+}
 
 /** When each move starts and ends. In a model that depends on what moves and on the scene that was there before. */
 function timesOf(animation: Animation, frame: number, frameBefore: number) {
@@ -184,7 +186,14 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
           root={stage}
         />
       ) : scene ? (
-        <SceneStage animation={animation} scene={scene} frame={frame} isSettled={isSettled} root={stage} />
+        <SceneStage
+          animation={animation}
+          scene={scene}
+          frame={frame}
+          isSettled={isSettled}
+          landed={goalsReached(animation.frames[frame].moves, progress?.step === step ? progress.landed : 0)}
+          root={stage}
+        />
       ) : (
         <Stage animation={animation} frame={frame} isSettled={isSettled} root={stage} />
       )}

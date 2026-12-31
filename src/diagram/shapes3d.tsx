@@ -6,14 +6,16 @@ const LAYERS = 6;
 /** Signs are drawn on a square of 24 and stand this many units high. */
 const SIGN_HEIGHT = 2.7;
 
-/** Lays a square of 24 on something's left side, with its upper left corner at a point. */
-function onLeftSide(x: number, y: number, z: number, size: number) {
+type Side = 'left' | 'right';
+/** Lays a square of 24 on a side of something, with its upper left corner at a point. */
+function onSide(x: number, y: number, z: number, size: number, side: Side = 'left') {
   const { left, top } = toScreen([x, y, z]);
   const scale = (size * UNIT) / 24;
-  return `matrix(${0.866 * scale} ${0.5 * scale} 0 ${scale} ${left} ${top})`;
+  const slope = side === 'left' ? 0.5 : -0.5;
+  return `matrix(${0.866 * scale} ${slope * scale} 0 ${scale} ${left} ${top})`;
 }
 
-const matrixAt = (back: number) => onLeftSide(-0.05, 1.5 - back, SIGN_HEIGHT + 0.1, SIGN_HEIGHT);
+const matrixAt = (back: number) => onSide(-0.05, 1.5 - back, SIGN_HEIGHT + 0.1, SIGN_HEIGHT);
 
 interface StandingProps {
   /** Lines on a square of 24, seen from the front. */
@@ -47,14 +49,18 @@ export function Standing({ path, thickness = 4.4, isFilled, mark }: StandingProp
   );
 }
 
-/** Thin lines on something's left side. They are drawn on a square of 24 that is this wide and high. */
-export const DrawnOnSide = (props: { path: string; x: number; y: number; z: number; size: number }) => (
-  <path
-    className="sign is-mark"
-    d={props.path}
-    strokeWidth={2.6}
-    transform={onLeftSide(props.x, props.y, props.z + props.size, props.size)}
-  />
+interface DrawnProps {
+  path: string;
+  x: number;
+  y: number;
+  z: number;
+  size: number;
+  side?: Side;
+  thickness?: number;
+}
+/** Thin lines on a side of something, the left one if not said. They are drawn on a square of 24 of this size. */
+export const DrawnOnSide = ({ path, x, y, z, size, side, thickness = 2.6 }: DrawnProps) => (
+  <path className="sign is-mark" d={path} strokeWidth={thickness} transform={onSide(x, y, z + size, size, side)} />
 );
 
 interface Round {

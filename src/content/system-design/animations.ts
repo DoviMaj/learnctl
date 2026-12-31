@@ -37,6 +37,77 @@ export const animations: AnimationSet = {
       },
     ],
   },
+  'rough-numbers': {
+    nodes: {
+      day: { label: 'One day', x: 17, y: 50 },
+      database: { label: 'Database', x: 50, y: 50 },
+      second: { label: 'One second', x: 83, y: 50 },
+    },
+    frames: [
+      {
+        caption: 'Your app gets 1 million requests a day. Is that a lot?',
+        moves: [],
+        states: { day: { text: '1 million' }, second: { text: 'how many?' } },
+      },
+      {
+        caption: 'Cut the day into its 86,400 seconds. Each second gets only a thin slice.',
+        moves: [],
+        states: {},
+      },
+      {
+        caption: 'In that slice are about 12 requests.',
+        moves: [],
+        states: { second: { text: 'about 12' } },
+      },
+      {
+        caption: 'People don’t come evenly, so plan for a busy moment with 10 times as many.',
+        moves: [],
+        states: { second: { text: 'busy: 120' } },
+      },
+      {
+        caption: 'One database can often handle 1,000 per second. So one is enough, with lots of room.',
+        moves: [],
+        states: { database: { text: 'takes 1,000' } },
+        appear: ['database'],
+      },
+    ],
+  },
+  'sql-and-nosql': {
+    nodes: {
+      customers: { label: 'Customers', x: 17, y: 50 },
+      orders: { label: 'Orders', x: 50, y: 50 },
+      carts: { label: 'Carts', x: 83, y: 50 },
+    },
+    frames: [
+      {
+        caption:
+          'SQL keeps data in tables, where all rows have the same fields. A document store keeps folders, and each can hold something else.',
+        moves: [],
+        states: {},
+      },
+      {
+        caption: 'An order only has the ID of its customer. A JOIN finds that customer in the other table.',
+        moves: [],
+        states: {},
+      },
+      {
+        caption: 'Tables have rules. Ana is already a customer, so a second row with her email is refused.',
+        moves: [],
+        states: {},
+      },
+      {
+        caption: 'Ana’s cart is one folder with everything in it. You ask for it by its ID and get it all at once.',
+        moves: [],
+        states: {},
+      },
+      {
+        caption:
+          'Now a new question: who wants shoes? SQL can tell you. With folders, you may have to look into every one.',
+        moves: [],
+        states: {},
+      },
+    ],
+  },
   cache: {
     nodes: {
       shopper: { label: 'Shopper', x: 17, y: 50 },
@@ -47,72 +118,82 @@ export const animations: AnimationSet = {
     frames: [
       {
         caption: 'A shopper opens product 12.',
-        moves: [{ from: 'shopper', to: 'node', label: 'product 12' }],
-        states: { redis: { text: 'empty' }, postgres: { text: '0 queries' } },
+        moves: [{ from: 'shopper', to: 'node', label: 'product 12', carries: 'question' }],
+        states: { postgres: { text: '0 reads' } },
       },
       {
         caption: 'Node checks Redis first. There’s no copy yet.',
-        moves: [{ from: 'node', to: 'redis', label: 'have it?' }],
-        states: { redis: { text: 'empty', tone: 'bad' } },
+        moves: [
+          { from: 'node', to: 'redis', label: 'have it?', carries: 'question' },
+          { from: 'redis', to: 'node', label: 'no', carries: 'question' },
+        ],
+        states: {},
       },
       {
         caption: 'So Node reads the database.',
-        moves: [{ from: 'node', to: 'postgres', label: 'read' }],
-        states: { postgres: { text: '1 query' } },
+        moves: [
+          { from: 'node', to: 'postgres', label: 'read', carries: 'question' },
+          { from: 'postgres', to: 'node', label: 'product 12', carries: 'content' },
+        ],
+        states: { postgres: { text: '1 read' } },
       },
       {
         caption: 'It saves a copy in Redis for next time and sends the page.',
         moves: [
-          { from: 'node', to: 'redis', label: 'save copy' },
-          { from: 'node', to: 'shopper', label: 'page' },
+          { from: 'node', to: 'redis', label: 'copy', carries: 'content' },
+          { from: 'node', to: 'shopper', label: 'page', carries: 'content' },
         ],
-        states: { redis: { text: 'product 12', tone: 'good' } },
+        states: {},
       },
       {
         caption: 'Another shopper opens the same product.',
-        moves: [{ from: 'shopper', to: 'node', label: 'product 12' }],
+        moves: [{ from: 'shopper', to: 'node', label: 'product 12', carries: 'question' }],
         states: {},
       },
       {
         caption: 'Redis has it now, so the database does nothing.',
-        moves: [{ from: 'redis', to: 'node', label: 'copy' }],
-        states: { postgres: { text: 'still 1 query', tone: 'good' } },
+        moves: [
+          { from: 'node', to: 'redis', label: 'have it?', carries: 'question' },
+          { from: 'redis', to: 'node', label: 'copy', carries: 'content' },
+          { from: 'node', to: 'shopper', label: 'page', carries: 'content' },
+        ],
+        states: { postgres: { text: 'still 1', tone: 'good' } },
       },
     ],
   },
   cdn: {
     nodes: {
-      'ana-madrid': { label: 'Ana, Madrid', x: 17, y: 22 },
-      'ben-madrid': { label: 'Ben, Madrid', x: 17, y: 78 },
-      'cdn-in-madrid': { label: 'CDN in Madrid', x: 50, y: 50 },
-      'your-server-us': { label: 'Your server, US', x: 83, y: 50 },
+      'ana-madrid': { label: 'Ana', x: 17, y: 22 },
+      'ben-madrid': { label: 'Ben', x: 17, y: 78 },
+      'cdn-in-madrid': { label: 'CDN', x: 50, y: 50 },
+      'your-server-us': { label: 'Server', x: 83, y: 50 },
     },
     frames: [
       {
         caption: 'Ana opens a page. Her request goes to the nearest CDN server.',
-        moves: [{ from: 'ana-madrid', to: 'cdn-in-madrid', label: 'photo' }],
-        states: { 'cdn-in-madrid': { text: 'no copy yet' } },
+        moves: [{ from: 'ana-madrid', to: 'cdn-in-madrid', label: 'photo?', carries: 'question' }],
+        states: { 'your-server-us': { text: '0 trips' } },
       },
       {
         caption: 'It has no copy, so it asks your server far away. That’s slow, but only once.',
         moves: [
-          { from: 'cdn-in-madrid', to: 'your-server-us', label: 'photo' },
-          { from: 'your-server-us', to: 'cdn-in-madrid', label: 'photo' },
+          { from: 'cdn-in-madrid', to: 'your-server-us', label: 'photo?', carries: 'question' },
+          { from: 'your-server-us', to: 'cdn-in-madrid', label: 'photo', carries: 'content' },
         ],
-        states: { 'cdn-in-madrid': { text: 'keeps a copy', tone: 'good' }, 'your-server-us': { text: '1 request' } },
+        states: { 'your-server-us': { text: '1 trip' } },
       },
       {
         caption: 'Ana gets her photo.',
-        moves: [{ from: 'cdn-in-madrid', to: 'ana-madrid', label: 'photo' }],
-        states: { 'ana-madrid': { text: 'has it' } },
+        moves: [{ from: 'cdn-in-madrid', to: 'ana-madrid', label: 'photo', carries: 'content' }],
+        states: {},
       },
       {
         caption: 'Ben asks for the same photo. The copy is already in Madrid.',
         moves: [
-          { from: 'ben-madrid', to: 'cdn-in-madrid', label: 'photo' },
-          { from: 'cdn-in-madrid', to: 'ben-madrid', label: 'photo' },
+          { from: 'ben-madrid', to: 'cdn-in-madrid', label: 'photo?', carries: 'question' },
+          { from: 'cdn-in-madrid', to: 'ben-madrid', label: 'photo', carries: 'content' },
         ],
-        states: { 'ben-madrid': { text: 'has it, fast', tone: 'good' }, 'your-server-us': { text: 'still 1 request' } },
+        states: { 'your-server-us': { text: 'still 1', tone: 'good' } },
       },
     ],
   },
@@ -1114,7 +1195,7 @@ export const animations: AnimationSet = {
           { from: 'request-b', to: 'redis', label: 'get' },
           { from: 'request-c', to: 'redis', label: 'get' },
         ],
-        states: { redis: { text: 'old copy', tone: 'bad' }, postgres: { text: '0 queries' } },
+        states: { redis: { text: 'old copy', tone: 'bad' }, postgres: { text: '0 reads' } },
       },
       {
         caption: 'All three try to take the lock. Only the first one gets it.',
@@ -1136,7 +1217,7 @@ export const animations: AnimationSet = {
       {
         caption: 'Only request A reads the database.',
         moves: [{ from: 'request-a', to: 'postgres', label: 'read' }],
-        states: { postgres: { text: '1 query' } },
+        states: { postgres: { text: '1 read' } },
       },
       {
         caption: 'Request A saves the new copy and releases the lock. One query, not three.',

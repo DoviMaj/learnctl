@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { flushSync } from 'react-dom';
 import type { Animation } from '../../content/types.ts';
 import { hasReducedMotion } from '../../motion/motion.ts';
+import { goalsReached } from '../../motion/schedule.ts';
 import { clockAt, paceOf } from '../../motion/story-pace.ts';
 import { Story, type Lead } from '../../motion/story.ts';
 import { narrates, type Narration } from '../../voice/lines.ts';
@@ -122,12 +123,17 @@ function narrationFor({ frames }: Animation, story: Story, wake: () => void): Na
 interface View {
   frame: number;
   isArrived: boolean;
+  /** How many moves of the step have arrived. */
+  landed: number;
   lead: Lead;
   isOver: boolean;
   announced?: number;
 }
 const isSameView = (first: View, second: View) =>
   (Object.keys(second) as (keyof View)[]).every((name) => first[name] === second[name]);
+
+const landedAt = (animation: Animation, frame: number, ms: number) =>
+  scheduleOf(animation, frame).moves.filter(({ start, moveMs }) => start + moveMs <= ms).length;
 
 const isReading = () => useReader.getState().isReading;
 
@@ -142,7 +148,7 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
     [animation, frames],
   );
   const story = useMemo(() => new Story(paces, page, isStill), [paces, page, isStill]);
-  const [view, setView] = useState<View>({ frame: 0, isArrived: isStill, lead: 'hand', isOver: false });
+  const [view, setView] = useState<View>({ frame: 0, isArrived: isStill, landed: 0, lead: 'hand', isOver: false });
   const windTo = useRef<(ms: number) => void>(() => {});
   const { frame, isArrived, lead } = view;
 
@@ -157,6 +163,7 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
           const next: View = {
             frame: clock.step,
             isArrived: isStill || clock.isArrived,
+            landed: landedAt(animation, clock.step, clock.ms),
             lead: story.lead,
             isOver: story.isOver,
             announced: isAnnounced ? clock.step : shown.announced,
@@ -167,7 +174,7 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
       windTo.current(clock.ms);
       return goesOn;
     },
-    [story, paces, isStill],
+    [animation, story, paces, isStill],
   );
   const wake = useTicking(tick);
   const touch = useCallback(() => {
@@ -241,7 +248,11 @@ export function StoryPlayer({ animation }: { animation: Animation }) {
       aria-label="Step-by-step animation"
       ref={narrates(narration)}
     >
-      {scene ? <SceneStage {...stageProps} scene={scene} /> : <Stage {...stageProps} />}
+      {scene ? (
+        <SceneStage {...stageProps} scene={scene} landed={goalsReached(frames[frame].moves, view.landed)} />
+      ) : (
+        <Stage {...stageProps} />
+      )}
       <StorySentences
         animation={animation}
         paces={paces}

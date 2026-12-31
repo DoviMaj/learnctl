@@ -31,3 +31,9 @@ export function scheduleMoves(moves: AnimationMove[], moveMs: number) {
   });
   return { moves: scheduled, end: scheduled.length > 0 ? start + moveMs : 0 };
 }
+
+/** The places that already got everything on its way to them, after so many moves of the step have arrived. */
+export function goalsReached(moves: AnimationMove[], arrivedCount: number): ReadonlySet<string> {
+  const waiting = new Set<string>(moves.slice(arrivedCount).map(({ to }) => to));
+  return new Set(moves.slice(0, arrivedCount).flatMap(({ to }) => (waiting.has(to) ? [] : [to])));
+}

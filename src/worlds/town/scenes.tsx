@@ -1,51 +1,20 @@
 // The stages for the animations of system design, by the name of the animation. What is sent from one place to another
 // drives there as a van. Nodes stand side by side on the screen, and the roads run in front of them.
-import { hexagonAround, Box, Drum, OnLeftSide, Prism } from '../../drawing/shapes.tsx';
+import { Prism } from '../../drawing/shapes.tsx';
 import type { Point } from '../../drawing/projection.ts';
+import { Placed } from '../../things/Placed.tsx';
+import { Database, Laptop, Server, THING_TONES } from '../../things/things.tsx';
 import type { Scene } from '../world.ts';
+import { cache } from './basics/cache.tsx';
+import { cdn } from './basics/cdn.tsx';
+import { roughNumbers } from './basics/rough-numbers.tsx';
+import { sqlAndNosql } from './basics/sql-and-nosql.tsx';
 import { Road, Tree } from './street.tsx';
 
 interface Spot {
   x: number;
   y: number;
 }
-
-/** A computer that somebody sits at. */
-function Computer({ x, y }: Spot) {
-  const screen = y + 0.3;
-  return (
-    <>
-      <Box x={x - 2} y={y + 0.4} width={3.9} depth={1} height={0.3} />
-      <Box x={x - 1.8} y={y - 0.1} z={0.3} width={3.5} depth={0.4} height={2.5} />
-      <OnLeftSide className="is-pale" x={x - 1.6} y={screen} z={0.5} width={3.1} height={2.1} />
-      <OnLeftSide className="is-dark" x={x - 1.4} y={screen} z={1.85} width={2} height={0.45} />
-      <OnLeftSide className="is-left" x={x + 0.75} y={screen} z={1.85} width={0.5} height={0.45} />
-      <OnLeftSide className="is-dark" x={x - 1.4} y={screen} z={1.3} width={2.4} height={0.15} />
-      <OnLeftSide className="is-dark" x={x - 1.4} y={screen} z={0.9} width={1.6} height={0.15} />
-    </>
-  );
-}
-
-/** Three layers with a lamp each. */
-const Server = ({ x, y }: Spot) => (
-  <>
-    {[0, 0.9, 1.8].map((level) => (
-      <g key={level}>
-        <Prism outline={hexagonAround(x, y, 2)} z={level} height={0.8} />
-        <OnLeftSide className="is-dark" x={x - 0.7} y={y + 1.74} z={level + 0.3} width={0.9} height={0.2} />
-        <OnLeftSide className="lamp" x={x + 0.45} y={y + 1.74} z={level + 0.3} width={0.22} height={0.2} />
-      </g>
-    ))}
-  </>
-);
-
-const Database = ({ x, y }: Spot) => (
-  <>
-    {[0, 0.9, 1.8].map((level) => (
-      <Drum key={level} x={x} y={y} z={level} radius={1.9} height={0.8} />
-    ))}
-  </>
-);
 
 const LAND_HEIGHT = 0.9;
 /** Land with room for three nodes side by side. */
@@ -73,6 +42,9 @@ const MIDDLE_TO_RIGHT: Point[] = [
   [12.5, 6],
 ];
 
+/** The frame in which the browser gets its page. */
+const ANSWER_ARRIVES = 3;
+
 const howARequestTravels: Scene = {
   view: [-13.3, 0.1, 26.6, 12.7],
   Ground: () => (
@@ -99,13 +71,43 @@ const howARequestTravels: Scene = {
     </>
   ),
   nodes: {
-    postgres: { Drawing: () => <Database {...RIGHT} />, label: above(RIGHT), tone: 'teal' },
-    'node-api': { Drawing: () => <Server {...MIDDLE} />, label: above(MIDDLE), tone: 'gold' },
-    browser: { Drawing: () => <Computer {...LEFT} />, label: above(LEFT), tone: 'blue' },
+    postgres: {
+      Drawing: () => (
+        <Placed at={[RIGHT.x, RIGHT.y]}>
+          <Database />
+        </Placed>
+      ),
+      label: above(RIGHT),
+      tone: THING_TONES.database,
+    },
+    'node-api': {
+      Drawing: () => (
+        <Placed at={[MIDDLE.x, MIDDLE.y]}>
+          <Server />
+        </Placed>
+      ),
+      label: above(MIDDLE),
+      tone: THING_TONES.server,
+    },
+    browser: {
+      Drawing: ({ moment }) => (
+        <Placed at={[LEFT.x, LEFT.y]}>
+          <Laptop screen={moment.isDone(ANSWER_ARRIVES, 'browser') ? 'page' : 'empty'} />
+        </Placed>
+      ),
+      label: above(LEFT),
+      tone: THING_TONES.laptop,
+    },
   },
   routes: { 'browser>node-api': LEFT_TO_MIDDLE, 'node-api>postgres': MIDDLE_TO_RIGHT },
+  // Nothing is on its way yet, and the browser is empty
+  still: { frame: 0, isSettled: false },
 };
 
 export const scenes: Record<string, Scene> = {
   'how-a-request-travels': howARequestTravels,
+  'rough-numbers': roughNumbers,
+  'sql-and-nosql': sqlAndNosql,
+  cache,
+  cdn,
 };
