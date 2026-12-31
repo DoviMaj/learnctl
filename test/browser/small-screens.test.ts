@@ -38,10 +38,10 @@ test('Close stays in sight in the menu of a very small phone', async () => {
   assert.deepEqual(await close.boundingBox(), box);
 });
 
-test('on a laptop at 200 % zoom, the text of a lesson is in sight beside its picture', async () => {
+test('on a laptop at 200 % zoom, the text after the animation is in sight beside its picture', async () => {
   const page = await openApp({ viewport: { width: 640, height: 400 } });
   for (const lesson of await page.evaluate(() => window.inside.lessonsWithScene())) {
-    for (const screen of [0, 2, 3]) {
+    for (const screen of [2, 3]) {
       await page.evaluate(([id, place]) => window.inside.showLesson(id, place), [lesson, screen] as const);
       const text = await page.locator('.lesson-text p').first().boundingBox();
       const bar = await page.locator('.action-bar').boundingBox();

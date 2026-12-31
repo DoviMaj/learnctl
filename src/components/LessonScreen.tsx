@@ -53,7 +53,7 @@ interface PageProps {
 }
 /** A page of text. If the lesson has a picture, that stands beside it, or above it on a phone. */
 const Page = ({ lesson, title, hasName, children }: PageProps) => (
-  <div className="lesson-page">
+  <div className={hasName ? 'lesson-page has-small-picture' : 'lesson-page'}>
     <LessonPicture lesson={lesson} />
     <div className="lesson-title">
       {title}
