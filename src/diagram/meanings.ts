@@ -49,6 +49,20 @@ const RULES: [piece: PieceName, matches: RegExp][] = [
   ['lock', /^holds$/i],
   ['picture', /^record what it does/i],
   ['scales', /^what has changed\?$/i],
+  // A model on your own computer, and what its reasons are worth
+  ['scales', /^size$/i],
+  ['badge', /^license$/i],
+  ['person', /^publisher$/i],
+  ['signpost', /^address on your computer$/i],
+  ['server', /^local program$/i],
+  ['book', /^reading$/i],
+  ['chat', /^first word$/i],
+  ['pencil', /^(writing|change one thing)$/i],
+  ['globe', /^cloud model$/i],
+  ['door', /^open door$/i],
+  ['question', /^“why\?”$/i],
+  ['dice', /^likely reason$/i],
+  ['repeat', /^ask again$/i],
 
   // Attacks, and what stops them
   ['bug', /^(attacker|bad site|threats$|tries to leak)/i],

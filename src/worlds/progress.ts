@@ -1,5 +1,6 @@
 import { levelsOfPath, type CourseLevel } from '../content/index.ts';
 import { isRead, type NextStep } from '../progress/status.ts';
+import { hasPassedLevel } from '../quiz/quiz.ts';
 import type { Progress } from '../progress/types.ts';
 import type { LevelProgress } from './world.ts';
 
@@ -17,7 +18,8 @@ export function levelProgressOf(progress: Progress, next: NextStep): LevelProgre
   return levels.map((level, place) => {
     const readLessons = level.lessons.map((lesson) => isRead(progress, lesson));
     const nextPlace = next && 'lesson' in next ? level.lessons.findIndex((lesson) => lesson.id === next.lesson) : -1;
-    const stateBefore = readLessons.every(Boolean) ? 'learned' : readLessons.some(Boolean) ? 'begun' : 'later';
+    const isLearned = readLessons.every(Boolean) || hasPassedLevel(progress, level);
+    const stateBefore = isLearned ? 'learned' : readLessons.some(Boolean) ? 'begun' : 'later';
     return {
       level,
       state: place === current ? 'current' : stateBefore,

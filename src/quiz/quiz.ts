@@ -10,7 +10,7 @@ import {
   levelById,
   levelOfLesson,
 } from '../content/index.ts';
-import type { Lesson } from '../content/types.ts';
+import type { Lesson, Level } from '../content/types.ts';
 import { dayOf, isRead, missedInPath } from '../progress/status.ts';
 import type { Progress, QuizScore } from '../progress/types.ts';
 import { shuffle } from './shuffle.ts';
@@ -138,6 +138,12 @@ export function recordResult(quiz: Quiz, progress: Progress): Partial<Progress> 
     return { days, bigQuizScores: { ...progress.bigQuizScores, [about.id]: score } };
   }
   return { days };
+}
+
+/** Stays true when the level gets a new lesson later. */
+export function hasPassedLevel({ levelScores }: Progress, { id, lessons }: Level) {
+  const best = levelScores[id]?.best ?? 0;
+  return best >= lessons.length * QUESTIONS_PER_LESSON * PASS_SHARE;
 }
 
 export const isPassed = (quiz: Quiz) => rightFirstTime(quiz) >= quiz.count * PASS_SHARE;

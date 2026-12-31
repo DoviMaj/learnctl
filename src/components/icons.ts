@@ -45,6 +45,8 @@ interface Rule {
 }
 
 const RULES: Rule[] = [
+  { matches: /^weights in memory$/i, color: '#0369a1', icon: 'chip' },
+  { matches: /^other programs$/i, color: '#4f46e5', icon: 'browser' },
   { matches: /^(attacker|bad site|fake site)/i, color: '#b91c1c', icon: 'bug' },
   { matches: /^(LLM|model|embedding model|next word|old prompt|new prompt|“it”)$/i, color: '#7c3aed', icon: 'spark' },
   {
@@ -55,7 +57,7 @@ const RULES: Rule[] = [
   { matches: /firewall|stop rules|protection|rate limit/i, color: '#0f766e', icon: 'shield' },
   { matches: /^(question|100 test cases|goal|task)$/i, color: '#4f46e5', icon: 'list' },
   {
-    matches: /^(your text|email text|refund rules|shipping times|our history|answer|documents|pages)/i,
+    matches: /^(your text|email text|refund rules|shipping times|our history|answer|documents|pages|job letters)/i,
     color: '#a16207',
     icon: 'page',
   },
@@ -85,7 +87,7 @@ const RULES: Rule[] = [
   { matches: /dashboard|report/i, color: '#7c3aed', icon: 'chart' },
   { matches: /feeds/i, color: '#be185d', icon: 'heart' },
   { matches: /seat/i, color: '#c2410c', icon: 'seat' },
-  { matches: /backup|storage/i, color: '#475569', icon: 'folder' },
+  { matches: /backup|storage|^disk$/i, color: '#475569', icon: 'folder' },
   { matches: /stock|product|order/i, color: '#c2410c', icon: 'box' },
   { matches: /browser|^request/i, color: '#4f46e5', icon: 'browser' },
   { matches: /split/i, color: '#c2410c', icon: 'split' },
