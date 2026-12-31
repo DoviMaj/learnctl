@@ -103,10 +103,18 @@
 }
 .order-slots {
   display: grid;
-  gap: 8px;
-  margin: 24px 0 0;
+  gap: 6px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
+}
+.order-slots + .word-bank {
+  gap: 8px;
+  margin-top: 16px;
+}
+.order-slots + .word-bank .word {
+  min-height: 44px;
+  padding-block: 7px;
 }
 .order-slots li {
   display: grid;
@@ -128,8 +136,9 @@
   font-weight: 600;
   color: var(--ink);
 }
+/* Low until a step stands there, so that the steps to choose from are in sight too */
 .order-slots i {
-  height: 48px;
+  height: 26px;
   border: 1px dashed var(--line);
   border-radius: 8px;
   background: var(--sheet);
@@ -161,6 +170,31 @@
 .action-bar .key-note {
   font-size: 15px;
   color: var(--soft);
+}
+/* Answers that don't fit fade behind the buttons under an arrow, until the page is scrolled to its end */
+@supports (animation-timeline: scroll()) {
+  .screen:has(.options, .word-bank) + .action-bar::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 56px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9l5 6 5-6'/%3E%3C/svg%3E")
+        center bottom 6px / 20px no-repeat,
+      radial-gradient(circle 15px at 50% calc(100% - 16px), light-dark(#12283a, #3a5266) 97%, transparent),
+      linear-gradient(transparent, var(--sky) 90%);
+    opacity: 0;
+    pointer-events: none;
+    /* Moved by the scrolling itself, so it also stays with reduced motion */
+    animation: more-below 1ms linear both !important;
+    animation-timeline: scroll(root) !important;
+    animation-range: calc(100% - 40px) 100% !important;
+  }
+}
+@keyframes more-below {
+  from {
+    opacity: 1;
+  }
 }
 @media (max-width: 560px) {
   .action-bar .button-main {

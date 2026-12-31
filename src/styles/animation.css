@@ -171,16 +171,12 @@
 .player-icon.is-filled path {
   fill: currentColor;
 }
-/* Signs on a narrow screen, words on a wide one */
 .player-controls .button-side {
   flex: none;
-  width: 46px;
+  min-width: 46px;
   height: 48px;
   min-height: 48px;
   padding: 0;
-}
-.player-controls b {
-  display: none;
 }
 @media (min-width: 1100px) {
   /* Things as large as their box allows */
@@ -214,15 +210,8 @@
     font-size: 19px;
   }
   .player-controls .button-side {
-    width: auto;
-    padding: 0 13px;
-    font-size: 16px;
-  }
-  .player-controls b {
-    display: inline;
-  }
-  .player-controls .player-icon {
-    display: none;
+    gap: 8px;
+    padding: 0 12px;
   }
 }
 .player-controls span {

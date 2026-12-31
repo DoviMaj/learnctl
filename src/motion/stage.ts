@@ -1,8 +1,8 @@
 // What an animation shows after each frame, and where its nodes stand. No drawing in here.
 import type { Animation, CellTone, RowChange, NodeState, StagePlace } from '../content/types.ts';
 
-/** Nodes have a name under them, so they stand a little higher than their place says. */
-export const nodeTop = (y: number) => y * 0.91 - 2.5;
+/** Nodes have a name under them, so the low ones stand higher than their place says. The top ones keep clear of the edge. */
+export const nodeTop = (y: number) => y * 0.87 + 1;
 
 /** "slots[2]" is cell 2 of the row slots. A name without a number is a node or a whole row. */
 export function readPlace(place: StagePlace) {

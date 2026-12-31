@@ -212,9 +212,9 @@ export function isAnswerRight(open: OpenQuestion): boolean {
   }
 }
 
-/** What the person answered, to show next to the right answer. Empty where the marks already show it. */
+/** What the person answered, to show next to the right answer. Empty for pairs: they stay until they are right. */
 export function answerGiven(open: OpenQuestion): string[] {
   const { type } = open.question;
   if (type === 'type') return [open.typed];
-  return type === 'order' || type === 'match' ? [] : pickedTexts(open);
+  return type === 'match' ? [] : pickedTexts(open);
 }

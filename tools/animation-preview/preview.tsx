@@ -64,7 +64,7 @@ function Preview() {
           Night
         </button>
       </div>
-      <ScreenBar />
+      <ScreenBar closes="sample" />
       <section key={`${sample.name} ${round}`} id={sample.name}>
         <h2 ref={speaks(sample.title)}>{sample.title}</h2>
         <p ref={speaks(sample.about)}>{sample.about}</p>

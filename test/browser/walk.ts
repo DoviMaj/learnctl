@@ -64,7 +64,7 @@ async function visitMenuAndDialogs(page: Page, visit: Visit) {
 
 async function visitSamples(page: Page, visit: Visit) {
   const paths = await page.evaluate(() => window.inside.content.PATHS.map(({ samples = [] }) => samples.length));
-  const next = page.getByRole('button', { name: 'Next step' });
+  const next = page.getByRole('button', { name: 'Step on' });
   for (const [path, count] of paths.entries()) {
     for (let place = 0; place < count; place++) {
       await page.evaluate(
@@ -94,7 +94,7 @@ async function visitLessons(page: Page, visit: Visit) {
   await page.evaluate((id) => window.inside.showLesson(id, 3), lastOfLevel);
   await visit('last lesson of a level');
 
-  const next = page.getByRole('button', { name: 'Next step' });
+  const next = page.getByRole('button', { name: 'Step on' });
   for (const lesson of await page.evaluate(() => window.inside.lessonsWithScene())) {
     await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
     for (let step = 2; await next.isEnabled(); step++) {

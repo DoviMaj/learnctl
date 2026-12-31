@@ -34,10 +34,13 @@
 }
 .quiz-lessons li {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
+  grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: 10px;
-  align-items: baseline;
-  padding: 14px 0;
+  align-items: center;
+  /* As wide as the buttons below, and as high with a button as without one */
+  max-width: none;
+  min-height: 60px;
+  padding: 7px 0;
   border-top: 1px solid var(--line);
   font-size: 17px;
 }
