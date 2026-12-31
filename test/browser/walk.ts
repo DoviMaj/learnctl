@@ -94,13 +94,11 @@ async function visitLessons(page: Page, visit: Visit) {
   await page.evaluate((id) => window.inside.showLesson(id, 3), lastOfLevel);
   await visit('last lesson of a level');
 
-  const next = page.getByRole('button', { name: 'Step on' });
   for (const lesson of await page.evaluate(() => window.inside.lessonsWithScene())) {
     await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
-    // Without motion it opens with the last step
-    await page.locator('.told').first().click();
-    for (let step = 2; await next.isEnabled(); step++) {
-      await next.click();
+    const sentences = page.locator('.told');
+    for (let step = 1; step <= (await sentences.count()); step++) {
+      await sentences.nth(step - 1).click();
       await visit(`scene of lesson ${lesson}, step ${step}`);
     }
   }

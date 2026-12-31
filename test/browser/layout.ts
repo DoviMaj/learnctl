@@ -109,7 +109,7 @@ function hintsWithoutKeys(elements: HTMLElement[]) {
 }
 
 /** They have a background, but they are rows of a list. */
-const ROWS = '.option, .path-picker button, .order-slots button, .level-name, .deeper > summary';
+const ROWS = '.option, .told, .path-picker button, .order-slots button, .level-name, .deeper > summary';
 
 function offCentre(elements: HTMLElement[]) {
   return elements

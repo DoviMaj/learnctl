@@ -39,11 +39,13 @@
   margin-top: 12px;
 }
 .is-details .steps {
+  max-width: 620px;
   margin: 2px 0 0;
+  padding: 0;
 }
 .is-details .steps li {
   margin: 0;
-  padding: 6px 0;
+  padding: 5px 0;
   font-size: 18px;
   line-height: 1.35;
   color: var(--ink);
@@ -248,6 +250,9 @@
   }
   .is-details .lesson-text {
     padding-bottom: 0;
+  }
+  .is-details .steps {
+    max-width: none;
   }
   .is-details .lesson-text .text,
   .is-details .steps li {
