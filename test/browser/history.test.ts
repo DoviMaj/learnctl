@@ -51,16 +51,16 @@ test('back goes to the page before, then to the path, and forward goes there aga
   await isAt(page, `${FIRST}/2`);
   await back(page);
   await isAt(page, `${FIRST}/1`);
-  await page.locator('h3', { hasText: 'In short' }).waitFor();
+  await page.getByText('Page 1 of 4').waitFor();
   await back(page);
   await isAt(page, '#/system-design');
   await page.locator('h1', { hasText: 'System design' }).waitFor();
   await forward(page);
   await forward(page);
-  await page.locator('h3', { hasText: 'How it works' }).waitFor();
+  await page.getByText('Page 2 of 4').waitFor();
   await isAt(page, `${FIRST}/2`);
   await page.reload();
-  await page.locator('h3', { hasText: 'How it works' }).waitFor();
+  await page.getByText('Page 2 of 4').waitFor();
   await back(page);
   await isAt(page, `${FIRST}/1`);
   assert.deepEqual(problems, []);
@@ -130,35 +130,47 @@ test('who comes back later goes on where they were, with the path behind it', as
   await isAt(page, '#/system-design');
 });
 
-test('back leaves a quiz and forward goes on with it, without answering or skipping a question', async () => {
-  const { page, problems } = await openApp();
-  await page.evaluate(() => window.inside.session.openLesson(0));
-  await page.evaluate(() => window.inside.session.startQuiz({ kind: 'level', id: 0 }));
-  await page.keyboard.press('Enter');
-  await page.evaluate(() => window.inside.answer(true));
-  await page.keyboard.press('Enter');
-  const idOf = () => page.evaluate(() => window.inside.question().question.id);
-  const open = await idOf();
-  await back(page);
-  await isAt(page, `${FIRST}/1`);
-  await forward(page);
-  await isAt(page, '#/system-design/level-1/quiz');
-  assert.equal(await idOf(), open);
-  assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '1');
+for (const isLessonBehind of [true, false]) {
+  const which = isLessonBehind ? 'the lesson that was open before it' : 'another lesson';
+  test(`back leaves a quiz and forward goes on with it, with a question about ${which}`, async () => {
+    const { page, problems } = await openApp();
+    await page.evaluate((isBehind) => {
+      const { session, content } = window.inside;
+      session.openLesson(0);
+      session.startQuiz({ kind: 'level', id: 0 });
+      const { quiz } = session.useSession.getState();
+      if (!quiz) throw new Error('No quiz');
+      const second = quiz.questions.find((id) => (content.lessonOfQuestion(id).id === 0) === isBehind) ?? '';
+      const [first, ...others] = quiz.questions.filter((id) => id !== second);
+      session.useSession.setState({ quiz: { ...quiz, questions: [first, second, ...others] } });
+    }, isLessonBehind);
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => window.inside.answer(true));
+    await page.keyboard.press('Enter');
+    const idOf = () => page.evaluate(() => window.inside.question().question.id);
+    const open = await idOf();
+    await back(page);
+    await isAt(page, `${FIRST}/1`);
+    await forward(page);
+    await isAt(page, '#/system-design/level-1/quiz');
+    assert.equal(await idOf(), open);
+    assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '1');
 
-  // To the lesson of the question and on to its second page: the quiz is still where it was
-  await page.keyboard.press('ArrowLeft');
-  await page.getByRole('button', { name: 'Back to the quiz' }).waitFor();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.locator('h3', { hasText: 'How it works' }).waitFor();
-  await back(page);
-  await page.getByRole('button', { name: 'Back to the quiz' }).click();
-  await isAt(page, '#/system-design/level-1/quiz');
-  assert.equal(await idOf(), open);
-  await back(page);
-  await isAt(page, `${FIRST}/1`);
-  assert.deepEqual(problems, []);
-});
+    // To the lesson of the question and on to its second page: the quiz is still where it was
+    await page.keyboard.press('ArrowLeft');
+    await page.getByRole('button', { name: 'Back to the quiz' }).waitFor();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByText('Page 2 of 4').waitFor();
+    await back(page);
+    await page.getByText('Page 1 of 4').waitFor();
+    await page.getByRole('button', { name: 'Back to the quiz' }).click();
+    await isAt(page, '#/system-design/level-1/quiz');
+    assert.equal(await idOf(), open);
+    await back(page);
+    await isAt(page, `${FIRST}/1`);
+    assert.deepEqual(problems, []);
+  });
+}
 
 test('the result takes the place of its quiz and stays over a reload, with its mistakes', async () => {
   const { page, problems } = await openApp();

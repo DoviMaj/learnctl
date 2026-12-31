@@ -42,10 +42,12 @@ function travelBack(steps: number) {
 
 /** Where in the trail the open screen already is, if the way there is back. */
 function placeInTrail(address: string, trail: Trail) {
-  const { view } = useSession.getState();
+  const { view, place } = useSession.getState();
   // Closing something goes back to its path, so nothing leads into it again
   if (view === 'start') return trail.length > 0 ? 0 : -1;
   if (view === 'quiz') return trail.lastIndexOf(address);
+  // The way to the lesson of a question starts at the quiz, also if that lesson was open before the quiz
+  if (place?.isFromQuiz && readAddress(location.hash)?.view === 'quiz') return -1;
   return trail.at(-1) === address ? trail.length - 1 : -1;
 }
 
