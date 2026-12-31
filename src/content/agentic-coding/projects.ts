@@ -45,7 +45,7 @@ export const projects: Record<number, Project> = {
       'Save your project. On a branch of its own, let a new chat do a small task. Note what it asked, guessed or got wrong.',
       'On the old version, put tests and style behind one command, and get it green. Write it and the missing facts into a rules file.',
       'Choose steps that come again and again, such as a new version with its list of changes. Let a new chat do them.',
-      'Now write a skill for these steps, and give the same task to another new chat. Keep the skill only if it helps.',
+      'Write a skill for these steps. Go back to the earlier version, and give the task to another new chat. Keep it if it helps.',
       'Put a made-up key outside the project. Lock it away with a setting or a container. Let the agent try directly, and with a program.',
       'Give the first task to a new chat, on a version with your setup but without the first result. Compare the two lists.',
     ],
