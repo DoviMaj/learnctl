@@ -11,6 +11,8 @@ export interface Narration {
   playFrame: (frame: number, signal: AbortSignal) => Promise<void>;
   /** The voice has read every caption. */
   finish: () => void;
+  /** Where the voice begins if someone turns it on now. After the last frame: with what comes next. undefined: at the top. */
+  frameToStart?: () => number | undefined;
   /** The voice stopped for good: the animation belongs to the person again. */
   release: () => void;
 }

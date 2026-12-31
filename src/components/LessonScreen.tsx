@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
-import type { Lesson } from '../content/types.ts';
+import type { Animation, Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
 import { unreadLessons } from '../progress/status.ts';
 import {
@@ -21,6 +21,7 @@ import { Diagram } from './Diagram.tsx';
 import { Part } from './Part.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 import { SceneStage } from './scene/SceneStage.tsx';
+import { isStory, StoryPlayer } from './story/StoryPlayer.tsx';
 import { classes } from './style.ts';
 import { VoiceBox } from './VoiceBox.tsx';
 
@@ -77,6 +78,9 @@ const InShort = ({ lesson }: { lesson: Lesson }) => (
   </Page>
 );
 
+const LessonAnimation = ({ animation }: { animation: Animation }) =>
+  isStory(animation) ? <StoryPlayer animation={animation} /> : <AnimationPlayer animation={animation} />;
+
 const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   <div className="lesson-how">
     <div className="lesson-title">
@@ -87,7 +91,7 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
       How it works
     </h3>
     {lesson.animation ? (
-      <AnimationPlayer animation={animationByName(lesson.animation)} />
+      <LessonAnimation animation={animationByName(lesson.animation)} />
     ) : (
       <Diagram text={lesson.diagram} />
     )}

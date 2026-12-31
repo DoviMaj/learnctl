@@ -92,7 +92,7 @@ export function Stage({ animation, frame, isSettled, root }: StageProps) {
     [...Object.values(animation.nodes), ...Object.values(animation.rows ?? {})].map(({ y }) => y),
   ).size;
   return (
-    <div className={classes('stage', lineCount === 1 && 'is-one-row')} ref={root}>
+    <div className={classes('stage', lineCount === 1 && 'is-one-row', lineCount === 2 && 'is-two-rows')} ref={root}>
       <svg aria-hidden="true">
         {linesOf(animation)
           .filter(({ ends }) => ends.every((end) => !hidden.has(end)))

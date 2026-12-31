@@ -4,13 +4,11 @@ import { carry, clearCargo, timeMoves } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
 import { scheduleMoves } from '../motion/schedule.ts';
-import { shortcut } from '../shortcuts.ts';
 import { narrates, type Narration } from '../voice/lines.ts';
 import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
 import { sceneOf } from '../worlds/index.ts';
-import { InBottomBar } from './bottom-bar.tsx';
 import { ModelStage } from './model/ModelStage.tsx';
-import { PlayerIcon } from './PlayerIcon.tsx';
+import { PlayerControls } from './PlayerControls.tsx';
 import { clearRoads, drive, wayOf } from './scene/drive.ts';
 import { isGoneAfter, SceneStage } from './scene/SceneStage.tsx';
 import { Sentences } from './Sentences.tsx';
@@ -62,10 +60,14 @@ function narrationFor(animation: Animation, setStep: Dispatch<SetStateAction<Ste
   };
 }
 
+/** For everything but a model. */
+export const scheduleOf = (animation: Animation, frame: number) =>
+  scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
+
 /** When each move starts and ends. In a model that depends on what moves and on the scene that was there before. */
 function timesOf(animation: Animation, frame: number, frameBefore: number) {
   if (animation.model) return timeMoves(animation, frame, frameBefore);
-  const { moves, end } = scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
+  const { moves, end } = scheduleOf(animation, frame);
   return { moves: moves.map(({ move, start, moveMs }) => ({ move, start, end: start + moveMs })), end };
 }
 
@@ -108,7 +110,7 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
         else if (way) {
           const goesIn = isGoneAfter(animation.frames[frame].moves, index);
           drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs });
-        } else timers.push(sendMove(element, animation, move));
+        } else sendMove(element, animation, move);
       };
       if (!isStill)
         moves.forEach(({ move, start, end: arrival }, index) => {
@@ -163,7 +165,6 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
   };
   // Nobody knows how long the voice takes for a frame, so the line then shows how many are done
   const lineLength = mode === 'finished' ? 1 : isLedByVoice ? frame / animation.frames.length : undefined;
-  const playLabel = isRunning ? 'Pause' : isAtEnd ? 'Play again' : 'Play';
   return (
     <div
       className={classes('animation', model && 'is-model', scene && 'is-scene')}
@@ -199,43 +200,15 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
           {caption}
         </p>
       )}
-      <InBottomBar>
-        <div className="player-controls">
-          <button
-            type="button"
-            className="button-side"
-            aria-label="Previous step"
-            disabled={frame === 0}
-            onClick={() => moveTo(frame - 1)}
-            {...shortcut(',')}
-          >
-            <PlayerIcon name="back" />
-            <b>Back</b>
-          </button>
-          <button
-            type="button"
-            className="button-side"
-            aria-label={playLabel}
-            onClick={togglePlay}
-            {...shortcut('Space')}
-          >
-            <PlayerIcon name={isRunning ? 'pause' : isAtEnd ? 'again' : 'play'} />
-            <b>{playLabel}</b>
-          </button>
-          <button
-            type="button"
-            className="button-side"
-            aria-label="Next step"
-            disabled={isAtEnd}
-            onClick={() => moveTo(frame + 1)}
-            {...shortcut('.')}
-          >
-            <PlayerIcon name="step" />
-            <b>Step</b>
-          </button>
-          <span>{`${frame + 1} of ${animation.frames.length}`}</span>
-        </div>
-      </InBottomBar>
+      <PlayerControls
+        frame={frame}
+        count={animation.frames.length}
+        isRunning={isRunning}
+        isOver={isAtEnd}
+        onBack={() => moveTo(frame - 1)}
+        onPlay={togglePlay}
+        onStep={() => moveTo(frame + 1)}
+      />
     </div>
   );
 }

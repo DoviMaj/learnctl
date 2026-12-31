@@ -191,14 +191,54 @@ test('number keys, Backspace and Enter answer a question', async () => {
   await page.getByText('You answered: lpc 1').waitFor();
 });
 
-test('an animation plays, waits and steps', async () => {
+test('in a lesson, scrolling moves the animation forwards and backwards, and Step and Play take the page along', async () => {
+  for (const viewport of [
+    { width: 393, height: 852 },
+    { width: 1280, height: 800 },
+  ]) {
+    const { page, problems } = await openApp({ viewport });
+    await page.evaluate(() => window.inside.showLesson(0, 1));
+    await page.locator('.is-scrolled').waitFor();
+    const current = page.locator('.told[aria-current]');
+    const first = await current.textContent();
+    const placeOfVan = () =>
+      page.evaluate(() => {
+        const van = document.querySelector('[data-van="0"]');
+        return van ? getComputedStyle(van).transform : '';
+      });
+    const start = await placeOfVan();
+    await page.evaluate(() => scrollTo(0, 200));
+    await page.waitForFunction((earlier) => {
+      const van = document.querySelector('[data-van="0"]');
+      return van && getComputedStyle(van).transform !== earlier;
+    }, start);
+    await page.evaluate(() => scrollTo(0, 800));
+    await page.locator('.told[aria-current]', { hasNotText: first ?? '' }).waitFor();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('.told[aria-current]', { hasText: first ?? '' }).waitFor();
+    await page.getByRole('button', { name: 'Next step' }).click();
+    await page.waitForFunction(() => scrollY > 200);
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await page.mouse.move(200, 600);
+    await page.mouse.wheel(0, 40);
+    await page.getByRole('button', { name: /^Play/ }).waitFor();
+    assert.deepEqual(problems, []);
+    await page.context().close();
+  }
+});
+
+test('an animation in a quiz plays, waits and steps', async () => {
   const { page, problems } = await openApp();
   const captions = await page.evaluate(() => {
     const { LEVELS, animationByName } = window.inside.content;
-    const lesson = LEVELS.flatMap((level) => level.lessons).find(({ name }) => name === 'Cache');
-    if (!lesson?.animation) throw new Error('The lesson Cache has no animation');
-    window.inside.showLesson(lesson.id, 1);
-    return animationByName(lesson.animation).frames.map(({ caption }) => caption);
+    const questions = LEVELS.flatMap((level) => level.lessons).flatMap((lesson) => lesson.questions);
+    const question = questions.find(
+      ({ animation }) => animation && animationByName(animation).frames[0].moves.length > 0,
+    );
+    if (!question?.animation) throw new Error('No question has an animation that starts with a move');
+    window.inside.ask(question.id);
+    window.inside.answer(true);
+    return animationByName(question.animation).frames.map(({ caption }) => caption);
   });
   const player = page.locator('.animation');
   await player.locator('.packet').first().waitFor();

@@ -1,13 +1,14 @@
 // Sends one label from node to node in an animation: the packet, the line that lights up, and the ring on arrival.
 import { lookOf } from '../components/icons.ts';
 import type { Animation, AnimationMove, StagePlace } from '../content/types.ts';
-import { animate, SOFT_LANDING } from './motion.ts';
+import { SOFT_LANDING } from './motion.ts';
 import { centreOf, readPlace } from './stage.ts';
 
 const GLIDE = 'cubic-bezier(.55,.06,.2,1)';
 const FLIGHT_MS = 1020;
 const LOST_FLIGHT_MS = 1450;
 const ARRIVAL_MS = 880;
+const LINE_FADE_MS = 450;
 /** A lost message falls before it arrives. */
 const LOST_AT = 0.55;
 const ROW_COLOR = 'var(--ink)';
@@ -42,40 +43,41 @@ function flyPacket(packet: HTMLElement, x: number, y: number, isLost: boolean) {
     { transform: placeOf(x, y, 0.35), opacity: 0 },
   ];
   const timing = { duration: isLost ? LOST_FLIGHT_MS : FLIGHT_MS, easing: isLost ? 'ease-out' : GLIDE };
-  packet.animate(isLost ? lostWay : way, { ...timing, fill: 'both' }).onfinish = () => packet.remove();
+  return packet.animate(isLost ? lostWay : way, { ...timing, fill: 'both' });
 }
 
 function lightLine(line: SVGLineElement, isBackwards: boolean, share: number, isLost: boolean) {
   const start = isBackwards ? -1 : 1;
   const end = start * (1 - share);
-  const timing = { duration: isLost ? 900 : 960, easing: isLost ? 'ease-out' : GLIDE };
-  const lit = [
-    { strokeDashoffset: start, opacity: 0.85 },
-    { strokeDashoffset: end, opacity: 0.85 },
-  ];
-  const fading = [
-    { strokeDashoffset: end, opacity: 0.85 },
+  const lightMs = isLost ? 900 : 960;
+  const duration = lightMs + LINE_FADE_MS;
+  const keyframes = [
+    { strokeDashoffset: start, opacity: 0.85, easing: isLost ? 'ease-out' : GLIDE },
+    { strokeDashoffset: end, opacity: 0.85, offset: lightMs / duration, easing: 'ease-out' },
     { strokeDashoffset: end, opacity: 0 },
   ];
-  line.animate(lit, timing).onfinish = () => line.animate(fading, { duration: 450, easing: 'ease-out' });
+  return line.animate(keyframes, { duration });
 }
 
-function arrive(box: Element | null) {
-  if (!box) return;
+function arrive(box: Element) {
   const ring = document.createElement('em');
   ring.className = 'ring';
   box.append(ring);
-  // A row stands in its place with a transform, so only the others can pulse
-  if (!box.matches('.cell-row')) animate(box, pulse(1.13), 520);
   const spread = [
     { transform: 'scale(1)', opacity: 0.7 },
     { transform: 'scale(1.7)', opacity: 0 },
   ];
-  ring.animate(spread, { duration: 720, easing: SOFT_LANDING }).onfinish = () => ring.remove();
+  const running = [ring.animate(spread, { duration: 720, delay: ARRIVAL_MS, easing: SOFT_LANDING })];
+  // A row stands in its place with a transform, so only the others can pulse
+  if (!box.matches('.cell-row'))
+    running.push(box.animate(pulse(1.13), { duration: 520, delay: ARRIVAL_MS, easing: SOFT_LANDING }));
+  return running;
 }
 
-/** Returns the timer of the arrival, so the caller can stop it. */
-export function sendMove(stage: HTMLElement, animation: Animation, move: AnimationMove): number | undefined {
+const FLIGHT = 'flight';
+
+/** Starts everything that belongs to the move, also what comes later in it. So all of it can be wound to any moment. */
+export function sendMove(stage: HTMLElement, animation: Animation, move: AnimationMove): globalThis.Animation[] {
   const from = centreOf(animation, move.from);
   const to = centreOf(animation, move.to);
   const isLost = move.isLost ?? false;
@@ -86,27 +88,31 @@ export function sendMove(stage: HTMLElement, animation: Animation, move: Animati
   const packet = document.createElement('i');
   packet.className = 'packet';
   packet.textContent = move.label;
+  // The sentence says it
+  packet.ariaHidden = 'true';
   packet.style.left = `${from.x}%`;
   packet.style.top = `${from.y}%`;
   packet.style.setProperty('--c', color);
   stage.append(packet);
   const x = ((to.x - from.x) / 100) * stage.clientWidth * share;
   const y = ((to.y - from.y) / 100) * stage.clientHeight * share;
-  flyPacket(packet, x, y, isLost);
+  const running = [flyPacket(packet, x, y, isLost)];
 
   const name = lineName(move.from, move.to);
   const line = stage.querySelector<SVGLineElement>(`.flow[data-line="${name}"]`);
   if (line) {
     line.style.setProperty('--c', color);
-    lightLine(line, name !== `${move.from}>${move.to}`, share, isLost);
+    running.push(lightLine(line, name !== `${move.from}>${move.to}`, share, isLost));
   }
-  if (sender) animate(boxOf(stage, move.from), pulse(0.92), 340);
-  return isLost ? undefined : window.setTimeout(() => arrive(boxOf(stage, move.to)), ARRIVAL_MS);
+  const [start, goal] = [boxOf(stage, move.from), boxOf(stage, move.to)];
+  // Only a node pulses when something leaves it
+  if (sender && start) running.push(start.animate(pulse(0.92), { duration: 340, easing: SOFT_LANDING }));
+  if (goal && !isLost) running.push(...arrive(goal));
+  for (const each of running) each.id = FLIGHT;
+  return running;
 }
 
 export function clearStage(stage: HTMLElement) {
+  for (const running of stage.getAnimations({ subtree: true })) if (running.id === FLIGHT) running.cancel();
   for (const extra of stage.querySelectorAll('.packet, .ring')) extra.remove();
-  for (const line of stage.querySelectorAll('.flow')) {
-    for (const running of line.getAnimations()) running.cancel();
-  }
 }
