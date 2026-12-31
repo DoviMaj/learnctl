@@ -8,6 +8,8 @@ import {
   cornerOf,
   crateSizeOf,
   footprintOf,
+  INDEX_DEPTH,
+  INDEX_IN_FRONT,
   laneOf,
   PIECES,
   routeOf,
@@ -123,13 +125,23 @@ test('a value that moves to another place is a crate, and a search is not', () =
 
 test('a scene keeps no space for rows that come later, and changes step by step', () => {
   const stage = { width: 322, height: 290 };
-  const [before, after] = [2, 3].map((frame) => sceneAt(collisions, collisionsModel, frame, stage));
-  assert.deepEqual(Object.keys(before.model.rows), ['small', 'lane']);
+  const [first, before, after] = [0, 2, 3].map((frame) => sceneAt(collisions, collisionsModel, frame, stage));
+  assert.deepEqual(Object.keys(first.model.rows), ['small', 'lane']);
+  assert.deepEqual(Object.keys(before.model.rows), ['small']);
+  assert.ok(before.fit.unit > first.fit.unit, 'the space of the new key is used once it has gone in');
   assert.deepEqual(Object.keys(after.model.rows), ['small', 'large']);
   assert.ok(before.fit.unit > after.fit.unit, 'fewer slots are bigger');
   const middle = between(before, after, 0.5);
   assert.deepEqual(middle.model.rows.small.at, [1.5, 0, 0]);
   assert.equal(middle.fit.unit, (before.fit.unit + after.fit.unit) / 2);
+});
+
+test('a row that is searched stands in the middle of its board', () => {
+  const { bounds, model: built } = sceneAt(collisions, collisionsModel, 2, { width: 322, height: 290 });
+  const { y, depth } = footprintOf(built.rows.small);
+  const indexes = INDEX_IN_FRONT + INDEX_DEPTH;
+  const [, , back, front] = bounds;
+  assert.ok(Math.abs(y - back - (front - y - depth - indexes)) < 0.001);
 });
 
 const placesOf = ({ model: built, frames }: Animation) => [

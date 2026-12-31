@@ -163,7 +163,8 @@ export interface AnimationFrame {
   vanish?: string[];
   /**
    * In a model: builds the scene again before anything moves. The rows named here get a new place or size, and the board
-   * and the scale fit what is seen from here on. So nothing keeps space free for what comes later. {} only fits again.
+   * and the scale fit what is seen from here on. So nothing keeps space free for what comes later. {} only fits again, as soon as
+   * the frame before is done. A search needs a scene of its own, which puts its row in the middle of the board.
    */
   places?: Record<string, RowPlace>;
 }

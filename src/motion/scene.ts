@@ -1,7 +1,7 @@
 // What a model looks like as a whole: which rows stand where, how far the board reaches and how big everything is.
 import type { Animation, Model, ModelRow, Point } from '../content/types.ts';
 import { boundsAround, fitInto, outlineOf, type Bounds, type Fit, type Size } from './isometric.ts';
-import { BOARD_HEIGHT, cellSizeOf, footprintOf, heightOf } from './pieces.ts';
+import { BOARD_HEIGHT, cellSizeOf, footprintOf, heightOf, searchSpaceOf } from './pieces.ts';
 import { chapterAt } from './stage.ts';
 
 export interface Scene {
@@ -41,7 +41,12 @@ export function modelAt(animation: Animation, model: Model, frame: number): Mode
 export function sceneAt(animation: Animation, model: Model, frame: number, stage: Size): Scene {
   const built = modelAt(animation, model, frame);
   const rows = Object.values(built.rows);
-  const bounds = boundsAround(rows.filter(isOnBoard).map(footprintOf), BOARD_MARGIN);
+  const searches = animation.frames[chapterAt(animation, frame).first].moves.filter(({ isSearch }) => isSearch);
+  const covered = [
+    ...rows.filter(isOnBoard).map(footprintOf),
+    ...searches.flatMap((search) => searchSpaceOf(built, search)),
+  ];
+  const bounds = boundsAround(covered, BOARD_MARGIN);
   const board = outlineOf(bounds);
   const boardBelow = board.map(([x, y]): Point => [x, y, -BOARD_HEIGHT]);
   const room = { top: ROOM_PX, right: ROOM_PX, bottom: ROOM_PX, left: ROOM_PX, ...model.room };
@@ -73,7 +78,8 @@ export function between(before: Scene, after: Scene, share: number): Scene {
     return [name, { ...row, ...(place as Pick<ModelRow, 'at' | 'cellSize'>) }];
   });
   return {
-    model: { ...after.model, rows: Object.fromEntries(rows) },
+    // What isn't in the next scene is still there while it fades
+    model: { ...after.model, rows: { ...before.model.rows, ...Object.fromEntries(rows) } },
     bounds: after.bounds.map((bound, index) => mix(before.bounds[index], bound)) as Bounds,
     fit: {
       unit: mix(before.fit.unit, after.fit.unit),

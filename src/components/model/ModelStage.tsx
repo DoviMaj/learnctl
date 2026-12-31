@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties, type RefObject } from 'react';
 import type { Animation, Model, StagePlace } from '../../content/types.ts';
 import { cargoOf, rowsFromBack, rowsInUse, wayOfWire } from '../../motion/pieces.ts';
 import { sceneAt } from '../../motion/scene.ts';
-import { chapterAt, leavingCells, pictureAt, readPlace, type ShownRow } from '../../motion/stage.ts';
+import { chapterAt, leavingCells, pictureAt, readPlace, sceneFrame, type ShownRow } from '../../motion/stage.ts';
 import { classes } from '../style.ts';
 import { useSizeOf } from '../useSizeOf.ts';
 import { Board } from './Board.tsx';
@@ -49,7 +49,7 @@ interface ModelStageProps {
 /** An animation drawn in 3D. */
 export function ModelStage({ animation, model: wholeModel, frame, isSettled, started, landed, root }: ModelStageProps) {
   const size = useSizeOf(root);
-  const { first: chapter } = chapterAt(animation, frame);
+  const { first: chapter } = chapterAt(animation, sceneFrame(animation, frame, isSettled));
   const target = useMemo(() => sceneAt(animation, wholeModel, chapter, size), [animation, wholeModel, chapter, size]);
   const { model, fit, bounds } = useScene(target, size.width);
   const { rows, hidden } = pictureAt(animation, frame, isSettled, landed);

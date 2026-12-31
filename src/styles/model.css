@@ -241,6 +241,7 @@ g.model-row.is-further-back {
 }
 .model-label.is-pointer {
   padding: 0 4px;
+  transform: translate(calc(-100% - 7px), -50%);
   border-radius: 8px;
   background: light-dark(#12283a, #ffd45e);
   color: light-dark(#fff, #12283a);

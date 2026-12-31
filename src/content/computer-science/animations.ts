@@ -158,6 +158,7 @@ export const animations: AnimationSet = {
       {
         caption: 'To find “bird”, the table starts at slot 2 again, sees “cat”, and looks one slot further.',
         moves: [{ from: 'small[2]', to: 'small[3]', label: 'bird', isSearch: true }],
+        places: {},
         states: {},
         rows: { small: { tones: { 3: 'good' }, pointers: { '1st': 2, '2nd': 3 } } },
       },

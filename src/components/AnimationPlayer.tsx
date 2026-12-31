@@ -76,11 +76,7 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
   const captionLine = useRef<HTMLParagraphElement>(null);
   const { model } = animation;
   const scene = sceneOf(animation);
-  // A model goes on with one tap for each step. Play shows all of it.
-  const [step, setStep] = useState<Step>(() => ({
-    frame: 0,
-    mode: model || hasReducedMotion() ? 'stepped' : 'arriving',
-  }));
+  const [step, setStep] = useState<Step>(() => ({ frame: 0, mode: hasReducedMotion() ? 'stepped' : 'arriving' }));
   const narration = useMemo(() => narrationFor(animation, setStep), [animation]);
   // The step whose moves have all arrived. Until then the results of the frame before stand under the nodes.
   const [settled, setSettled] = useState<Step | null>(null);

@@ -36,11 +36,14 @@ const CRATE_GAP = 0.27;
 const CRATE_INSET = 0.12;
 const CRATE_HEIGHT = 0.36;
 export const INDEX_IN_FRONT = 0.42;
-const INDEX_DEPTH = 0.25;
+export const INDEX_DEPTH = 0.25;
 /** How far in front of a cell a card comes out, and how far behind the next one it goes in. */
 const CARD_DISTANCE = 0.45;
 /** A card that belongs to a slab moves in front of the pile, where it covers nothing. */
 const IN_FRONT_OF_SLAB = 0.75;
+
+/** What the sign of a search takes of the board in front of its lane, so that it doesn't hang over the edge. */
+const SEARCH_SIGN_DEPTH = 0.35;
 
 export const cellSizeOf = ({ piece, cellSize }: ModelRow) => cellSize ?? PIECES[piece].size;
 
@@ -86,6 +89,23 @@ export function laneOf(row: ModelRow) {
   if (!PIECES[row.piece].holdsCrates) return front + CARD_DISTANCE;
   const { depth, height } = crateSizeOf(row);
   return front + INDEX_IN_FRONT + INDEX_DEPTH + height + depth / 2;
+}
+
+/**
+ * The board that a search needs: the lane it goes along, and as much free board behind the row, so that the row stands
+ * in the middle. The part behind is shorter, because the corners of a board are cut off.
+ */
+export function searchSpaceOf(model: Model, { from, to }: { from: StagePlace; to: StagePlace }): Footprint[] {
+  const row = model.rows[readPlace(from).name];
+  const { x, y, width, depth } = footprintOf(row);
+  const lane = laneOf(row);
+  const front = lane + SEARCH_SIGN_DEPTH;
+  const free = front - (y + depth + INDEX_IN_FRONT + INDEX_DEPTH);
+  const [start, end] = [topOf(model, from)[0], topOf(model, to)[0]];
+  return [
+    { x: Math.min(start, end), y: front - free, width: Math.abs(end - start), depth: free },
+    { x: x + free, y: y - free, width: width - 2 * free, depth: free },
+  ];
 }
 
 /** The middle of the top of a cell, where its crate stands. A row without a cell means its middle. */

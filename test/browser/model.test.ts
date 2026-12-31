@@ -12,6 +12,7 @@ const STILL_FRAME_MS = 200;
 const MOST_OF_THE_BOARD = 0.7;
 const FEWEST_MOMENTS = 10;
 const WHOLE_ANIMATION_MS = 60_000;
+const LONGER_THAN_A_STEP_MS = 5000;
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -72,7 +73,7 @@ const watchSample = async (name: string, width: number) => {
   const { page } = await openSample(name, { viewport: { width, height: 1100 } });
   await page.evaluate(() => window.inside.watchWords());
   const step = page.getByRole('button', { name: 'Next step' });
-  // The first step moves by itself, and each next one after a key
+  // The first step moves by itself. A key ends the playing, and each next step waits for one.
   for (;;) {
     await page.locator('.model[data-settled=true]').waitFor();
     if (!(await step.isEnabled())) break;
@@ -93,14 +94,19 @@ test('nothing covers a word at any moment of a movement', async () => {
   assert.deepEqual(problems, []);
 });
 
-test('nothing plays by itself, and Play shows all steps without a stop', async () => {
+test('it plays by itself like all animations, without a stop until the end', async () => {
   const { page, problems } = await openSample('cs-binary');
-  await page.waitForTimeout(4000);
-  await page.getByText('1 of 5').waitFor();
-  await page.keyboard.press('Space');
+  await page.getByRole('button', { name: 'Pause' }).waitFor();
   await page.getByText('5 of 5').waitFor({ timeout: WHOLE_ANIMATION_MS });
   await page.getByRole('button', { name: 'Play again' }).waitFor();
   assert.deepEqual(problems, []);
+});
+
+test('with reduced motion it waits for the person', async () => {
+  const { page } = await openSample('cs-binary', { reducedMotion: 'reduce' });
+  await page.waitForTimeout(LONGER_THAN_A_STEP_MS);
+  await page.getByText('1 of 5').waitFor();
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor();
 });
 
 test('the voice reads the sentences one after another, and the animation follows it', async () => {

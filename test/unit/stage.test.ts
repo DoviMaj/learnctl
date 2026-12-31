@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Animation } from '../../src/content/types.ts';
-import { centreOf, chapterAt, leavingCells, pictureAt, readPlace } from '../../src/motion/stage.ts';
+import { centreOf, chapterAt, leavingCells, pictureAt, readPlace, sceneFrame } from '../../src/motion/stage.ts';
 
 const animation: Animation = {
   nodes: { hash: { label: 'Hash', x: 20, y: 50 }, late: { label: 'Late', x: 80, y: 50 } },
@@ -90,4 +90,14 @@ test('a scene has only the rows that are seen until it is built again', () => {
   assert.deepEqual(chapterAt(built, 0), { first: 0, names: ['slots', 'other'] });
   assert.deepEqual(chapterAt(built, 1), chapterAt(built, 0));
   assert.deepEqual(chapterAt(built, 2), { first: 2, names: ['other'] });
+});
+
+const frameWith = (more: object) => ({ caption: '', moves: [], states: {}, ...more });
+test('a scene that only fits what is left is built as soon as the frame before is done', () => {
+  const frames = [frameWith({}), frameWith({ places: {} }), frameWith({ places: {}, appear: ['other'] })];
+  const built: Animation = { ...animation, frames };
+  assert.equal(sceneFrame(built, 0, false), 0);
+  assert.equal(sceneFrame(built, 0, true), 1);
+  assert.equal(sceneFrame(built, 1, true), 1, 'what is new comes with its own frame');
+  assert.equal(sceneFrame(built, 2, true), 2);
 });

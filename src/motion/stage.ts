@@ -115,6 +115,16 @@ export function chapterAt(animation: Animation, frame: number) {
   return { first, names: names.filter((name) => hiddenOnes.some((hidden) => !hidden.has(name))) };
 }
 
+/**
+ * The frame whose scene is on the stage. A scene that brings nothing new, but only fits what is left, is built as soon
+ * as the frame before it is done. So a board never keeps the free space of something that has gone.
+ */
+export function sceneFrame({ frames }: Animation, frame: number, isSettled: boolean) {
+  const next = frames[frame + 1];
+  const onlyFits = next?.places !== undefined && !next.appear;
+  return isSettled && onlyFits ? frame + 1 : frame;
+}
+
 /** Cells that are empty after a frame because their value goes somewhere else, with one of its first moves. */
 export function leavingCells({ frames }: Animation, frame: number, started = Infinity): Set<StagePlace> {
   const { moves, rows } = frames[frame];

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { CellTone, Model, ModelRow, Point } from '../../content/types.ts';
 import { toPixels, type Fit } from '../../motion/isometric.ts';
-import { cellSizeOf, cornerOf, footprintOf, heightOf, INDEX_IN_FRONT, laneOf, PIECES } from '../../motion/pieces.ts';
+import { cellSizeOf, cornerOf, footprintOf, heightOf, INDEX_IN_FRONT, PIECES } from '../../motion/pieces.ts';
 import type { ShownRow } from '../../motion/stage.ts';
 import { classes } from '../style.ts';
 
@@ -62,9 +62,10 @@ function CellLabels({ fit, row, shown }: { fit: Fit; row: ModelRow; shown: Shown
         );
       })}
       {Object.entries(shown.pointers).map(([pointer, cell]) => {
-        const [x] = cornerOf(row, cell);
+        const [x, y] = cornerOf(row, cell);
         return (
-          <Label key={pointer} fit={fit} at={[x + width / 2, laneOf(row)]} kind="pointer">
+          // At the same point as the index. The style puts it directly on its left.
+          <Label key={pointer} fit={fit} at={[x + width / 2, y + depth + INDEX_IN_FRONT]} kind="pointer">
             {pointer}
           </Label>
         );
