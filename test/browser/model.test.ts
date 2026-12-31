@@ -4,9 +4,9 @@ import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import { animationOf, SAMPLES, spokenInSamples } from '../../tools/animation-preview/samples.ts';
-import { launchBrowser, openPage } from './setup.ts';
+import { FIRST_PORT, launchBrowser, openPage } from './setup.ts';
 
-const PORT = 5188;
+const PORT = FIRST_PORT;
 const ADDRESS = `http://localhost:${PORT}/tools/animation-preview/`;
 const STILL_FRAME_MS = 200;
 const MOST_OF_THE_BOARD = 0.7;

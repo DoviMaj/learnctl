@@ -6,6 +6,9 @@ import type { Voice } from '../../tools/voice-files.ts';
 
 export const VOICES: Voice[] = JSON.parse(readFileSync(new URL('../../voices/voices.json', import.meta.url), 'utf8'));
 
+/** Two copies of the project can test at the same time if one of them sets another TEST_PORT. It takes three ports. */
+export const FIRST_PORT = Number(process.env.TEST_PORT ?? 5187);
+
 export const launchBrowser = () =>
   chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true, args: ['--mute-audio'] });
 

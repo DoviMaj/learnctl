@@ -6,10 +6,10 @@ import { text } from 'node:stream/consumers';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
-import { launchBrowser, openPage } from './setup.ts';
+import { FIRST_PORT, launchBrowser, openPage } from './setup.ts';
 
-const PORT = 5188;
-const WORKOS_PORT = 5189;
+const PORT = FIRST_PORT + 1;
+const WORKOS_PORT = FIRST_PORT + 2;
 const ADDRESS = `http://localhost:${PORT}`;
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const workosCalls: string[] = [];

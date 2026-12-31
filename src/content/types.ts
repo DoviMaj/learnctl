@@ -70,10 +70,7 @@ export interface Lesson {
   useWhen: string;
   avoidWhen: string;
   cost: string;
-  /** A lesson has either this or whyItMatters. */
-  interviewLine?: string;
-  /** For an idea that nobody chooses to use: the headings around it change too. */
-  whyItMatters?: string;
+  interviewLine: string;
   /** A name from the animations.ts of this path. Shown instead of the diagram. */
   animation?: string;
   /** Which steps the captions of the animation already say, counted from 0. The voice then skips them. */

@@ -47,43 +47,14 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   </>
 );
 
-const HEADINGS_FOR_A_TOOL = {
-  title: 'When to use it',
-  good: 'Use it',
-  bad: 'Avoid it',
-  cost: 'What it costs',
-};
-/** Nobody chooses to use negative numbers or a stack. */
-const HEADINGS_FOR_AN_IDEA = {
-  title: 'In your code',
-  good: 'Look out for it',
-  bad: 'Don’t worry about it',
-  cost: 'What goes wrong',
-};
-
-function WhenToUseIt({ lesson }: { lesson: Lesson }) {
-  const headings = lesson.whyItMatters ? HEADINGS_FOR_AN_IDEA : HEADINGS_FOR_A_TOOL;
-  return (
-    <>
-      <Title text={headings.title} />
-      <Part title={headings.good} text={lesson.useWhen} />
-      <Part title={headings.bad} text={lesson.avoidWhen} />
-      <Part title={headings.cost} text={lesson.cost} />
-    </>
-  );
-}
-
-function LastWords({ lesson: { name, interviewLine, whyItMatters } }: { lesson: Lesson }) {
-  return (
-    <>
-      <Title text={whyItMatters ? 'Why it matters' : 'Say it in the interview'} />
-      <div className="interview-line" ref={speaks(whyItMatters ?? interviewLine ?? '')}>
-        <small>{name}</small>
-        {whyItMatters ?? `“${interviewLine}”`}
-      </div>
-    </>
-  );
-}
+const WhenToUseIt = ({ lesson }: { lesson: Lesson }) => (
+  <>
+    <Title text="When to use it" />
+    <Part title="Use it" text={lesson.useWhen} />
+    <Part title="Avoid it" text={lesson.avoidWhen} />
+    <Part title="What it costs" text={lesson.cost} />
+  </>
+);
 
 function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
   const names = lessons.map(({ name }) => name);
@@ -112,7 +83,7 @@ function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
 
 const ABOUT_LEVEL_QUIZ = 'The quiz has 10 questions on the five lessons you just read. It takes about 5 minutes.';
 
-function TheEnd({ lesson }: { lesson: Lesson }) {
+function SayIt({ lesson }: { lesson: Lesson }) {
   const progress = useProgress();
   const level = levelOfLesson(lesson.id);
   const unread = unreadLessons(progress, level);
@@ -120,7 +91,10 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
   const ending = `You’ve reached the end of level ${level.number}`;
   return (
     <>
-      <LastWords lesson={lesson} />
+      <Title text="Say it in the interview" />
+      <div className="interview-line" ref={speaks(lesson.interviewLine)}>
+        <small>{lesson.name}</small>“{lesson.interviewLine}”
+      </div>
       {isEndOfLevel(level, lesson.id) ? (
         <>
           <h3 ref={speaks(ending)}>{ending}</h3>
@@ -141,7 +115,7 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
   );
 }
 
-const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, TheEnd];
+const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, SayIt];
 
 export function LessonScreen({ place }: { place: LessonPlace }) {
   const lesson = lessonById(place.lesson);
