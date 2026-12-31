@@ -1,17 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
 import type { Animation, Lesson } from '../content/types.ts';
+import { LAST_LESSON_SCREEN } from '../lesson-screens.ts';
 import { useProgress } from '../progress/progress.ts';
 import { unreadLessons } from '../progress/status.ts';
-import {
-  LAST_LESSON_SCREEN,
-  isEndOfLevel,
-  lessonAfter,
-  moveInLesson,
-  openLesson,
-  resumeQuiz,
-  type LessonPlace,
-} from '../session.ts';
+import { isEndOfLevel, lessonAfter, moveInLesson, openLesson, resumeQuiz, type LessonPlace } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
 import { sceneOf } from '../worlds/index.ts';
