@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
-import { animationOf, SAMPLES, spokenInSamples } from '../../tools/animation-preview/samples.ts';
+import { animationOf, SAMPLES } from '../../tools/animation-preview/samples.ts';
 import { freePort, launchBrowser, openPage } from './setup.ts';
 
 const PORT = await freePort();
@@ -31,7 +31,7 @@ after(async () => {
 });
 
 async function openSample(name: string, options: BrowserContextOptions = {}) {
-  const opened = await openPage(browser, `${ADDRESS}#${name}`, options, [], spokenInSamples());
+  const opened = await openPage(browser, `${ADDRESS}#${name}`, options);
   await opened.page.addScriptTag({ type: 'module', url: '/test/browser/in-page.ts' });
   await opened.page.waitForFunction(() => window.inside?.isReady());
   return opened;

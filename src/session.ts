@@ -32,10 +32,12 @@ export interface LessonPlace {
 }
 
 interface Session {
-  view: 'start' | 'lesson' | 'quiz' | 'result' | 'project';
+  view: 'start' | 'lesson' | 'quiz' | 'result' | 'project' | 'sample';
   place: LessonPlace | null;
   /** The level whose project is open. */
   project: number | null;
+  /** The place of the open sample in its path. */
+  sample: number | null;
   /** The running quiz or, for "result", the finished one. */
   quiz: Quiz | null;
   question: OpenQuestion | null;
@@ -59,6 +61,7 @@ function firstSession(): Session {
   const nothing = {
     place: null,
     project: null,
+    sample: null,
     quiz: null,
     question: null,
     waitingQuiz: null,
@@ -133,6 +136,9 @@ export function openProject(level: number) {
   show({ ...leaveQuiz(), view: 'project', project: level });
 }
 
+/** One of the samples of the open path. */
+export const openSample = (sample: number) => show({ ...leaveQuiz(), view: 'sample', sample });
+
 export function markProject(level: number, isDone: boolean) {
   const { projects } = useProgress.getState();
   updateProgress({ projects: { ...projects, [level]: { isDone, changedAt: Date.now() } } });
@@ -202,6 +208,7 @@ export function moveInLesson(direction: 1 | -1) {
 /** Reading goes on to the next lesson screen. In a quiz it waits for the person. False: a level ends here, so it stops. */
 export function moveAfterReading() {
   const { view, place } = get();
+  if (view === 'sample') return false;
   if (view !== 'lesson' || !place) return true;
   const isLast = place.screen === LAST_LESSON_SCREEN;
   if (isLast && (place.isFromQuiz || isEndOfLevel(levelOfLesson(place.lesson), place.lesson))) return false;
@@ -278,9 +285,10 @@ export function checkAnswer() {
 }
 
 /** Changes with every new screen, and only then. */
-export function screenKey({ view, place, project, quiz, question }: Session, path: number): string {
+export function screenKey({ view, place, project, sample, quiz, question }: Session, path: number): string {
   if (view === 'lesson') return `lesson ${place?.lesson} ${place?.screen}`;
   if (view === 'project') return `project ${project}`;
+  if (view === 'sample') return `sample ${path} ${sample}`;
   if (view === 'quiz') return `quiz ${JSON.stringify(quiz?.about)} ${quiz?.position} ${question?.isAnswered}`;
   return `${view} ${path}`;
 }

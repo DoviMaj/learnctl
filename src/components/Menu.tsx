@@ -1,7 +1,7 @@
 // Everything besides learning: other paths, review, and settings. A panel on wide screens, a sheet on phones. It is on
 // the page all the time, so that its keys work while it's closed.
 import { useEffect, useRef } from 'react';
-import { lessonsOfPath, PATHS } from '../content/index.ts';
+import { lessonsOfPath, PATH_ORDER, PATHS } from '../content/index.ts';
 import { useKeyHints } from '../key-hints.ts';
 import { useAccount } from '../progress/account.ts';
 import { updateProgress, useProgress } from '../progress/progress.ts';
@@ -22,7 +22,8 @@ function PathPicker() {
   const hasKeys = useSession((session) => session.view === 'start');
   return (
     <div className="path-picker" role="group" aria-label="Choose a path">
-      {PATHS.map(({ name }, path) => {
+      {PATH_ORDER.map((path, place) => {
+        const { name, samples } = PATHS[path];
         const lessons = lessonsOfPath(path);
         const readCount = lessons.filter((lesson) => isRead(progress, lesson)).length;
         return (
@@ -34,11 +35,11 @@ function PathPicker() {
               choosePath(path);
               setMenuOpen(false);
             }}
-            {...(hasKeys ? shortcut(String(path + 1)) : {})}
+            {...(hasKeys ? shortcut(String(place + 1)) : {})}
           >
             <span>
               <b>{name}</b>
-              <small>{`${readCount} of ${lessons.length} parts on`}</small>
+              <small>{samples ? `${samples.length} samples` : `${readCount} of ${lessons.length} parts on`}</small>
             </span>
           </button>
         );
@@ -51,6 +52,7 @@ function Stats() {
   const progress = useProgress();
   const { taken, count } = quizCount(progress);
   const days = daysInARow(progress);
+  if (count === 0) return null;
   return (
     <p className="stats">
       <b>{`${taken} of ${count}`}</b> quizzes taken, <b>{days}</b> {days === 1 ? 'day' : 'days'} in a row
@@ -68,6 +70,7 @@ function Tools() {
   const progress = useProgress();
   const voice = useVoices((voices) => voices.current);
   const missedCount = missedInPath(progress).length;
+  const hasLessons = lessonsOfPath(progress.path).length > 0;
   return (
     <div className="tools">
       {missedCount > 0 && (
@@ -75,9 +78,11 @@ function Tools() {
           Review mistakes ({missedCount})
         </button>
       )}
-      <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
-        Mixed test
-      </button>
+      {hasLessons && (
+        <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
+          Mixed test
+        </button>
+      )}
       <div className="tool-row">
         Day or night
         <ThemeSwitch />

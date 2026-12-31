@@ -17,11 +17,13 @@ import { useAccount } from '../progress/account.ts';
 import { useProgress } from '../progress/progress.ts';
 import { isRead, missedInPath, nextStep, unreadLessons, type NextStep } from '../progress/status.ts';
 import type { Progress } from '../progress/types.ts';
+import type { Sample } from '../content/types.ts';
 import type { Quiz } from '../quiz/quiz.ts';
-import { openLesson, openProject, resumeQuiz, startQuiz, useSession } from '../session.ts';
+import { openLesson, openProject, openSample, resumeQuiz, startQuiz, useSession } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
 import { worldOfPath } from '../worlds/index.ts';
 import { levelProgressOf } from '../worlds/progress.ts';
+import { PlatePile } from '../worlds/quiet.tsx';
 import { Building } from '../worlds/town/buildings.tsx';
 import type { LevelProgress, Overview } from '../worlds/world.ts';
 import { Logo } from './Logo.tsx';
@@ -258,16 +260,18 @@ function PathHeader({ name, title, readCount, count }: PathHeaderProps) {
           {name}
         </span>
       </span>
-      <span className="part-count">{`${readCount} of ${count} parts on`}</span>
+      {count > 0 && <span className="part-count">{`${readCount} of ${count} parts on`}</span>}
       <span className="header-tools">
         {missedCount > 0 && (
           <button type="button" onClick={() => startQuiz({ kind: 'review' })} {...shortcut('V')}>
             Review mistakes ({missedCount})
           </button>
         )}
-        <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
-          Mixed test
-        </button>
+        {count > 0 && (
+          <button type="button" onClick={() => startQuiz({ kind: 'mixed' })} {...shortcut('M')}>
+            Mixed test
+          </button>
+        )}
         <ThemeSwitch />
       </span>
       <MenuButton />
@@ -285,7 +289,49 @@ function AccountWarning() {
   );
 }
 
-export function PathPage() {
+/** A path without lessons yet: what there is to look at so far. */
+function SamplesPage({ samples }: { samples: Sample[] }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const path = useProgress((progress) => progress.path);
+  const waitingQuiz = useSession((session) => session.waitingQuiz);
+  const { name } = PATHS[path];
+  const action = waitingQuiz
+    ? mainAction(null, waitingQuiz, false)
+    : { label: `Look at: ${samples[0].name}`, start: () => openSample(0) };
+  return (
+    <div className="path-page">
+      <PathHeader name={name} title={title} readCount={0} count={0} />
+      <div className="path-title has-summary">
+        <h1 ref={title}>{name}</h1>
+        <p>{pathSummary(path)}</p>
+        <AccountWarning />
+      </div>
+      <div className="path-picture">
+        <PlatePile tones={samples.map(() => undefined)} />
+      </div>
+      <ol className="level-list path-levels">
+        {samples.map((sample, place) => (
+          <li key={sample.animation}>
+            <button type="button" className="level-row" onClick={() => openSample(place)}>
+              <b className="level-number">{place + 1}</b>
+              <span>
+                <b>{sample.name}</b>
+                <small>{sample.about}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className="path-action">
+        <button className="button-main" type="button" onClick={action.start} {...shortcut('Enter')}>
+          {action.label}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function LevelsPage() {
   const title = useRef<HTMLHeadingElement>(null);
   const progress = useProgress();
   const waitingQuiz = useSession((session) => session.waitingQuiz);
@@ -350,4 +396,9 @@ export function PathPage() {
       )}
     </div>
   );
+}
+
+export function PathPage() {
+  const samples = useProgress((progress) => PATHS[progress.path].samples);
+  return samples ? <SamplesPage samples={samples} /> : <LevelsPage />;
 }

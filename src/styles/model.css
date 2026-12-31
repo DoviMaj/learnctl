@@ -309,18 +309,6 @@ g.model-row.is-further-back {
 .is-model .timeline i {
   background: light-dark(#4f9d25, #a6ee74);
 }
-.is-model .player-controls button {
-  white-space: nowrap;
-}
-.is-model .button-main {
-  min-height: 44px;
-  padding: 0 20px;
-}
-.is-model .button-main:not(:disabled) {
-  border-color: light-dark(#12283a, #ffd45e);
-  background: light-dark(#12283a, #ffd45e);
-  color: light-dark(#fff, #12283a);
-}
 @media (min-width: 620px) {
   .model {
     height: 400px;

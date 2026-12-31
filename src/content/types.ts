@@ -203,6 +203,14 @@ export interface Section {
   quizId?: number;
 }
 
+/** An animation to look at before its lesson is written. */
+export interface Sample {
+  /** A name from the animations.ts of this path. */
+  animation: string;
+  name: string;
+  about: string;
+}
+
 export interface Path {
   name: string;
   title: string;
@@ -216,6 +224,8 @@ export interface Path {
   finalQuiz?: { id: number; name: string };
   /** For a path that isn't finished: what is still missing. */
   moreToCome?: string;
+  /** For a path that has no levels yet. */
+  samples?: Sample[];
   /** By the id of their level. */
   projects: Record<number, Project>;
   /** Names are shared by all paths, so each is used once. */

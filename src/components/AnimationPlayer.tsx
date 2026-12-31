@@ -224,7 +224,7 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
           </button>
           <button
             type="button"
-            className={model ? 'button-main' : 'button-side'}
+            className="button-side"
             aria-label="Next step"
             disabled={isAtEnd}
             onClick={() => moveTo(frame + 1)}

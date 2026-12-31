@@ -1,13 +1,19 @@
 // Every path, level and lesson in the order they are shown.
 // To add a path, make a folder like the others and name its path.ts at the end of PATHS: the chosen path is remembered
-// by its place. To add a level, name it in a section of its path.ts: its id, not its place, is what progress remembers.
+// by its place. PATH_ORDER says where people see it. To add a level, name it in a section of its path.ts: its id, not its place, is what progress remembers.
 import { path as agenticCoding } from './agentic-coding/path.ts';
+import { path as computerScience } from './computer-science/path.ts';
 import { path as llms } from './llms/path.ts';
 import { path as security } from './security/path.ts';
 import { path as systemDesign } from './system-design/path.ts';
 import type { AnimationSet, Lesson, Level, Path, Project, Question, Section } from './types.ts';
 
-export const PATHS: Path[] = [systemDesign, security, llms, agenticCoding];
+/** Saved progress and older versions of the app know a path by its place in here, so a new one always goes to the end. */
+export const PATHS: Path[] = [systemDesign, security, llms, agenticCoding, computerScience];
+/** The places of the paths, in the order in which people see them. */
+export const PATH_ORDER = [computerScience, systemDesign, security, llms, agenticCoding].map((path) =>
+  PATHS.indexOf(path),
+);
 
 export interface CourseLevel extends Level {
   /** The number people see: every path starts at 1. */

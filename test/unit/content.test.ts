@@ -5,6 +5,7 @@ import {
   BIG_QUIZZES,
   LEVELS,
   PATHS,
+  PATH_ORDER,
   animationByName,
   levelById,
   levelOfLesson,
@@ -84,9 +85,10 @@ test('every lesson in every path has the same parts, and nothing else', () => {
 });
 
 test('every named animation exists, only names its own nodes and rows, and is used', () => {
-  const named = [...lessons, ...questions].flatMap(({ animation }) => animation ?? []);
+  const samples = PATHS.flatMap((path) => path.samples ?? []);
+  const named = [...lessons, ...questions, ...samples].flatMap(({ animation }) => animation ?? []);
   for (const name of named) {
-    const { nodes, rows, frames } = animationByName(name);
+    const { nodes, model, rows = model?.rows, frames } = animationByName(name);
     for (const { moves, states, rows: changes = {}, appear = [], vanish = [] } of frames) {
       for (const node of Object.keys(states)) assert.ok(nodes[node], `${name} has no node ${node}`);
       for (const row of Object.keys(changes)) assert.ok(rows?.[row], `${name} has no row ${row}`);
@@ -100,6 +102,22 @@ test('every named animation exists, only names its own nodes and rows, and is us
     ANIMATION_NAMES.filter((name) => !named.includes(name)),
     [],
   );
+});
+
+test('a path keeps the number that saved progress has for it, and people see each path once', () => {
+  const names = PATHS.map(({ name }) => name);
+  assert.deepEqual(names, ['System design', 'Cybersecurity', 'LLMs', 'Agentic coding', 'Computer science']);
+  assert.deepEqual(
+    PATH_ORDER.map((path) => names[path]),
+    ['Computer science', 'System design', 'Cybersecurity', 'LLMs', 'Agentic coding'],
+  );
+});
+
+test('a path has levels or samples, and says so if it isn’t finished', () => {
+  for (const { name, sections, samples, moreToCome } of PATHS) {
+    assert.equal(sections.length === 0, samples !== undefined, name);
+    if (samples) assert.ok(moreToCome, name);
+  }
 });
 
 test('only a path that isn’t finished may have levels without a bigger quiz', () => {

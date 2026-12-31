@@ -317,6 +317,26 @@ test('on a phone, the menu changes the path and closes, and a level opens its le
   assert.deepEqual(problems, []);
 });
 
+test('a path without lessons shows its samples, one after the other, and the keys follow the order in the menu', async () => {
+  const { page, problems } = await openApp();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const names = await page.locator('.path-picker b').allTextContents();
+  assert.deepEqual(names, ['Computer science', 'System design', 'Cybersecurity', 'LLMs', 'Agentic coding']);
+  assert.equal(await page.locator('.path-picker [aria-pressed=true] b').textContent(), 'System design');
+  await page.locator('.path-picker button', { hasText: 'Computer science' }).click();
+  assert.equal(await heading(page), 'Computer science');
+  assert.equal(await page.getByRole('button', { name: 'Mixed test' }).count(), 0);
+  await page.keyboard.press('Enter');
+  for (const name of ['Binary and bytes', 'The stack', 'Collisions and growing']) {
+    await page.getByRole('heading', { name }).waitFor();
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(await heading(page), 'Computer science');
+  await page.reload();
+  assert.equal(await heading(page), 'Computer science');
+  assert.deepEqual(problems, []);
+});
+
 test('day or night follows the device until someone chooses, and the choice is remembered', async () => {
   const { page, problems } = await openApp({ colorScheme: 'light' });
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -364,6 +384,13 @@ test('the list for the recorder has every line of every lesson, question, answer
     for (const lesson of lessons) {
       for (let screen = 0; screen < 4; screen++) {
         inside.showLesson(lesson.id, screen);
+        await look();
+      }
+    }
+    for (const [path, { samples = [] }] of inside.content.PATHS.entries()) {
+      for (const place of samples.keys()) {
+        inside.session.choosePath(path);
+        inside.session.openSample(place);
         await look();
       }
     }
