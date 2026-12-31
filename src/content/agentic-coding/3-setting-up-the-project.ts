@@ -10,7 +10,7 @@ export const level: Level = {
       summary:
         'A rules file is a text that the agent reads at the start of each chat. Write down only what the code doesn’t show.',
       example:
-        'A new cleaner sees the kitchen and the windows without help. You only tell them what nobody can see: the alarm code, and the door that must stay open.',
+        'A new cleaner sees the kitchen and the windows without help. You only tell them what nobody can see: the bell is broken, and the back door must stay open.',
       diagram: 'Agent reads the code > what’s missing?* > one short line > every new chat knows it',
       steps: [
         'Give the agent a small task in a new chat. Note what it asks, guesses or gets wrong.',
@@ -99,7 +99,7 @@ export const level: Level = {
         'Do you explain the same steps for the third time, and only some tasks need them? Then write a skill.',
         'Give it a clear name and a short description. By these, the agent decides if a task needs it.',
         'Write down the steps, and how the agent can check the result. Leave out what it knows already.',
-        'Test it: give the same small task to one new chat with the skill, and to one without.',
+        'Write down what a good result is. Then try the same small task in a new chat without the skill, and one with it.',
         'Try a task where it should start, and one where it shouldn’t. If it makes no difference, delete it.',
       ],
       useWhen:

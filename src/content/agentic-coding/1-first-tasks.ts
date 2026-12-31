@@ -83,8 +83,7 @@ export const level: Level = {
           setup: 'The total under your list of notes shows 4, but there are only 3 notes.',
           why: 'Everybody who looks gets the same answer: it shows 3, or it doesn’t.',
           deeper: [
-            '“Finished” is what the agent **says**. The total is something that you can **see**.',
-            'Code can look professional and still count wrong. Looks tell you little about whether it works.',
+            '“Finished” is what the agent **says**, and code can look professional and still count wrong. The total is something that you can **see**.',
             'You may hear two more names. Many say **vibe coding** when nobody really reviews the code, and **agentic engineering** when a person owns the design, the tests and the quality.',
             'A check helps the agent, too. If it can run the check itself, it notices its own mistake and tries again. The lesson “Inside a coding agent” in the LLM path shows how.',
           ],
@@ -419,8 +418,7 @@ export const level: Level = {
           setup: 'You went back to the last commit, because step 4 failed again and again.',
           why: 'The new chat can’t see the old conversation. Give it what helps, and only that.',
           deeper: [
-            'What you learned can be one sentence: “Notes without a title crash the search, so test one of those first.”',
-            'If you paste the whole old chat, all the failed tries are back.',
+            'What you learned can be one sentence: “Notes without a title crash the search, so test one of those first.” If you paste the whole old chat, all the failed tries are back.',
             'Some agents keep notes between chats. So a new chat may already know a little, but don’t rely on it.',
             'Long chats have other problems, too. The lesson “Long chats and agents” in the LLM path shows what gets lost in them.',
           ],
