@@ -198,7 +198,7 @@
   }
   .path-action {
     grid-area: 4 / 2;
-    padding: 14px var(--gap) 32px 0;
+    padding: 14px var(--gap) var(--end) 0;
     border: 0;
   }
 
@@ -222,9 +222,10 @@
     grid-area: 2 / 1;
     align-self: end;
     justify-self: start;
-    width: min(100% - var(--gap) + 14px, (var(--page-height) - 100px) * 1.24);
+    width: min(100% - var(--gap) + 14px, (var(--page-height) - 148px) * 1.24);
     aspect-ratio: 62.5 / 50.3;
-    margin: 0 0 14px calc(var(--gap) - 14px);
+    /* The name of the first level hangs over the edge of the drawing */
+    margin: 0 0 calc(var(--end) + 24px) calc(var(--gap) - 14px);
     container-type: inline-size;
   }
   .path-overview > svg {
@@ -282,7 +283,7 @@
     grid-area: 2 / 2;
     align-self: end;
     max-height: calc(var(--page-height) - 120px);
-    margin: 0 var(--gap) 36px 0;
+    margin: 0 var(--gap) var(--end) 0;
     width: 332px;
     justify-self: end;
     padding: 22px 26px 24px;
