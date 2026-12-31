@@ -73,7 +73,8 @@ export const level: Level = {
       id: 56,
       name: 'Prompt, RAG or fine-tuning',
       summary: 'Three ways to get better answers: better instructions, better information, or extra training.',
-      example: 'With a new cook, you explain the dish, hand over the recipe book, or send them to a course.',
+      example:
+        'You can ask a singer to sing more softly, hand over the words of the song, or practice a new style together for weeks.',
       diagram: 'Better prompt > RAG > fine-tuning*',
       steps: [
         'Start with a clear prompt. Then add a few examples.',

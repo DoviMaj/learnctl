@@ -41,7 +41,7 @@ export const level: Level = {
           why: 'A canary limits the damage, blue-green makes going back quick, and a flag controls one feature.',
           deeper: [
             'The name **canary** comes from the birds that miners took with them. If the bird got sick from the gas, the people knew that they had to leave.',
-            'In **blue-green**, one copy is live, say blue. You prepare the new version on green, test it, and move all the traffic there. Blue stays ready for a while.',
+            'In **blue-green**, the colors are only names for the two copies. One serves everybody. The other gets the next version and is tested. Then they swap roles, and can swap back.',
             'They work well together. You can release code with a canary, with the feature still switched off, and turn the feature on days later with a **flag**. Then a release and a new feature are two separate, smaller risks.',
           ],
         },

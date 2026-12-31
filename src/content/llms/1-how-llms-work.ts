@@ -256,7 +256,8 @@ export const level: Level = {
       id: 49,
       name: 'Clear prompts',
       summary: 'A prompt is what you tell the model. Clear instructions with an example give much better answers.',
-      example: 'It’s like explaining a task to a smart new colleague who knows nothing about your company.',
+      example:
+        '“Make it look nice” is a gamble at the hairdresser’s. “Two centimeters shorter, like in this photo” gets you the haircut you want.',
       diagram: 'Task > background > example* > format',
       steps: [
         'Say what you want and for whom.',

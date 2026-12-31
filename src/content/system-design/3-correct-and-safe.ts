@@ -545,7 +545,7 @@ export const level: Level = {
       summary:
         'Authentication checks who you are. Authorization checks what you may do. You log in once, but the server checks both on every request.',
       example:
-        'In a hotel, you show your passport at the desk. That’s authentication. Your key card opens your room but not the others. That’s authorization.',
+        'You pick up a child from school. The teacher looks at your ID. That’s authentication. Then the teacher checks that this child’s list has your name. That’s authorization.',
       diagram: 'Request > who is it?* > may they see this?* > data',
       steps: [
         'The user logs in, and the server remembers them with a session or a signed token.',
@@ -597,7 +597,7 @@ export const level: Level = {
           why: 'Authentication is who you are. Authorization is what you may do.',
           deeper: [
             'The two words look similar, so here’s a trick. **Authentication** goes with authentic: are you really Ben? **Authorization** goes with authorized: are you allowed to do this?',
-            'Think of a hotel. At the desk you show your passport: that’s authentication. Your key card then opens your room and the gym, but not other rooms: that’s authorization.',
+            'Think of a school. Ben’s ID shows the teacher that he’s really Ben: that’s authentication. The list for each child says if Ben may take that child home: that’s authorization.',
             'You type your password once. But the server checks both **on every request**: is this session or token valid, and may this person do this?',
           ],
         },

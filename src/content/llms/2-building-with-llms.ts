@@ -271,7 +271,7 @@ export const level: Level = {
       id: 54,
       name: 'Cost and speed',
       summary: 'Bigger models are smarter but slower and more expensive. You use the smallest one that does the job.',
-      example: 'You don’t send the head surgeon to put on a bandage.',
+      example: 'You don’t book a moving van to deliver one letter.',
       diagram: 'Easy question > small model · Hard question > large model*',
       steps: [
         'Estimate: tokens per call × calls per day × price.',

@@ -232,7 +232,7 @@ export const level: Level = {
           setup: 'The API gets the order by its ID and returns it.',
           why: 'They’re logged in. Nobody checked what they may see.',
           deeper: [
-            'This is the most common serious problem in web apps. Its older name is **IDOR**: using an ID directly without checking it.',
+            'Using an ID directly without checking it is called **IDOR**. It’s one kind of broken access control, which is first in the OWASP Top 10 of 2025.',
             'Fix it in the query: find the order with this ID **and** this customer. Zero rows means 404.',
             'Random IDs make guessing harder, but links get shared and logged. They don’t replace the check.',
           ],
@@ -276,7 +276,8 @@ export const level: Level = {
       id: 39,
       name: 'Server-side request forgery (SSRF)',
       summary: 'An attacker gives your server an address, and your server visits it from inside your network.',
-      example: 'You can’t enter the staff area, so you ask a helpful employee to go in and bring you a folder.',
+      example:
+        'Some phones in an office only ring for calls from inside. You call the main number, ask for one of them, and get put through.',
       diagram: 'Attacker’s URL > Your server* > internal service',
       steps: [
         'Your app loads an address that a user gave.',

@@ -138,7 +138,8 @@ export const level: Level = {
       id: 32,
       name: 'Storing passwords',
       summary: 'You never store the password. You store a hash, a scrambled version that can’t be turned back.',
-      example: 'You can check that two fingerprints match, but you can’t rebuild a person from a fingerprint.',
+      example:
+        'Add up the prices on a shopping list twice, and you get the same total. But the total doesn’t tell anyone what was on the list.',
       diagram: 'Password > salt + slow hash* > Database',
       steps: [
         'Add random text, called a salt, to each password.',

@@ -112,7 +112,7 @@ export const level: Level = {
           setup: 'A teammate wants to add a package that makes text uppercase.',
           why: 'One package can bring many others that you never chose.',
           deeper: [
-            'A package’s code runs with your rights, on your laptop or in your build, where the keys are. Many tools even run its script during **installation**. Newer npm versions ask first.',
+            'A package’s code runs with your rights, on your laptop or in your build, where the keys are. Before version 12, npm even ran its scripts during **installation**. Now you must allow that.',
             'It also brings its own dependencies, and those bring more. You trust all of their authors.',
             'So ask: do we need it, who maintains it, and how many others come along? For uppercase text, one line of your own is enough.',
           ],

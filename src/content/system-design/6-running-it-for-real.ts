@@ -197,7 +197,7 @@ export const level: Level = {
       id: 20,
       name: 'Logs, metrics and traces',
       summary:
-        'Three ways to see what’s happening in production. Metrics say something is wrong, traces say where, and logs say why.',
+        'Three ways to see what’s happening in production. Metrics are numbers that warn you, a trace times every step of one request, and logs are notes from each step.',
       example:
         'In a car, the dashboard light tells you there’s a problem (metric). The mechanic finds which part (trace) and reads the error details (log).',
       diagram: 'request ID* > API > queue > worker > database',
@@ -219,18 +219,18 @@ export const level: Level = {
         {
           id: '12-11',
           type: 'match',
-          question: 'What does each one tell you?',
+          question: 'What does each one show you?',
           pairs: [
-            ['Metrics', 'Something is wrong'],
-            ['Traces', 'Where it’s slow'],
-            ['Logs', 'Why it happened'],
+            ['Metrics', 'Numbers over time'],
+            ['Traces', 'How long each step took'],
+            ['Logs', 'What happened inside a step'],
           ],
           setup: 'Something is slow in production, and you have three kinds of information.',
           why: 'Start with the metric, find the step with a trace, and read the logs of that step.',
           deeper: [
-            'Imagine an alert: “checkout takes 4 seconds”. That’s a **metric**, a number over time. It tells you **that** something is wrong.',
-            'You open a **trace** of one slow checkout. It shows each step with its time: API 0.1, database 0.1, payment 3.7. Now you know **where**.',
-            'Then you read the payment step’s **logs**: “timeout, retry 1, retry 2”. That’s **why**. To connect all three, every request gets an ID that’s passed along to every service.',
+            'Imagine an alert: “checkout takes 4 seconds”. That’s a **metric**, a number over time. It warns you, but it doesn’t name the slow step.',
+            'You open a **trace** of one slow checkout. It shows each step with its time: API 0.1, database 0.1, payment 3.7. So you look at the payment.',
+            'Then you read the payment step’s **logs**: “timeout, retry 1, retry 2”. So the payment provider didn’t answer in time. To connect all three, every request gets an ID that’s passed along to every service.',
           ],
           animation: 'logs-metrics-and-traces',
         },
