@@ -47,6 +47,8 @@
     --top-bar: 74px;
     /* What a page fills. On a very tall screen its parts would drift apart */
     --page-height: min(100vh, 1060px);
+    /* Below the last thing on a page */
+    --end: 40px;
   }
 }
 :root[data-theme='light'] {

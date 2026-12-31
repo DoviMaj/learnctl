@@ -15,6 +15,11 @@ async function visitPaths(page: Page, visit: Visit) {
   for (const [path, name] of names.entries()) {
     await page.evaluate((chosen) => window.inside.session.choosePath(chosen), path);
     await visit(`path ${name}`);
+    const levelNames = page.locator('.level-name');
+    for (let place = 0; place < (await levelNames.count()); place++) {
+      await levelNames.nth(place).click();
+      await visit(`path ${name}, level ${place + 1}`);
+    }
   }
   await page.evaluate(() => window.inside.warn('Your progress could not be saved to your account. It is kept here.'));
   await visit('path with a warning');

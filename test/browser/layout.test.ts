@@ -47,6 +47,7 @@ const DEVICES = [
   { name: 'a small tablet', width: 768, height: 1024, isTouched: true },
   { name: 'a tablet on its side', width: 1024, height: 768, isTouched: true },
   { name: 'a laptop', width: 1280, height: 800 },
+  { name: 'a low laptop', width: 1366, height: 768 },
   { name: 'a computer', width: 1440, height: 900 },
   { name: 'a large screen', width: 1920, height: 1080 },
   { name: 'a very large screen', width: 2560, height: 1440 },
@@ -184,4 +185,27 @@ test('nothing in the town hides behind something else, however much is learned',
   await phone.context().close();
   await computer.context().close();
   assert.deepEqual(hidden, []);
+});
+
+test('the whole town fits on a laptop without scrolling, with each level as the one to go on with', async () => {
+  const problems: string[] = [];
+  for (const [width, height] of [
+    [1280, 800],
+    [1366, 768],
+    [1440, 900],
+  ]) {
+    const page = await openAt(width, { height });
+    for (let levels = 0; levels <= 8; levels++) {
+      for (const lessons of [0, 5]) {
+        await page.evaluate(([learned, read]) => window.inside.learn(learned, read), [levels, lessons]);
+        const found = await page.evaluate(() => {
+          const isScrolled = document.documentElement.scrollHeight > innerHeight;
+          return [...window.inside.brokenLayout(), ...(isScrolled ? ['the page scrolls'] : [])];
+        });
+        problems.push(...found.map((problem) => `${width} px, level ${levels + 1}, ${lessons} read: ${problem}`));
+      }
+    }
+    await page.context().close();
+  }
+  assert.deepEqual(problems, []);
 });

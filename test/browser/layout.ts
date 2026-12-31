@@ -206,6 +206,21 @@ function belowTheFold() {
     .map((element) => `${element.className} is below the fold`);
 }
 
+const END_PX = 40;
+const END_OF_BAR_PX = 10;
+/** The last thing on a page keeps its distance from the end. On a phone, the bar at the bottom does it in its own way. */
+function tooCloseToEnd(elements: HTMLElement[]) {
+  if (document.querySelector('dialog[open], .menu-open')) return [];
+  const pageEnd = document.documentElement.scrollHeight - scrollY;
+  const min = innerWidth < WIDE_PX ? END_OF_BAR_PX : END_PX;
+  return elements
+    .filter((element) => {
+      const isThing = isTarget(element) || element.matches('p, h1, h2, h3, li, .level-sheet');
+      return isThing && pageEnd - element.getBoundingClientRect().bottom < min - 0.5;
+    })
+    .map((element) => `${nameOf(element)} is too close to the end of the page`);
+}
+
 export const layout = {
   /** What stands behind something else in the drawings on this screen, with how much of it there is to see. */
   hiddenThings: () =>
@@ -221,7 +236,17 @@ export const layout = {
   brokenLayout() {
     const elements = shownElements();
     if (elements.length === 0) return ['there is nothing on the screen'];
-    const checks = [sticksOut, covering, hintsWithoutKeys, offCentre, tooSmall, longLines, emptyBoxes, belowTheFold];
+    const checks = [
+      sticksOut,
+      covering,
+      hintsWithoutKeys,
+      offCentre,
+      tooSmall,
+      longLines,
+      emptyBoxes,
+      belowTheFold,
+      tooCloseToEnd,
+    ];
     return checks.flatMap((check) => check(elements));
   },
 
