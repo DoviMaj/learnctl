@@ -138,30 +138,61 @@
   gap: 8px;
   max-width: 100%;
 }
-.next-buttons > button {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-inline: 12px;
+.previous-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  font-weight: 700;
+}
+.previous-button svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .is-lesson .player-place:empty {
   display: none;
 }
+/* One group */
 .is-lesson .player-controls {
-  gap: 8px;
+  gap: 0;
   padding: 0;
+  border-radius: 12px;
+  background: var(--sheet);
 }
 .is-lesson .player-controls > span {
   display: none;
 }
 .is-lesson .player-controls .button-side {
   border: 0;
-  background: var(--sheet);
 }
-.is-lesson .next-buttons > button {
+.next-buttons > :is(.button-main, .button-side) {
   flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 12px;
   min-height: 52px;
+  padding-inline: 12px;
+}
+@media (max-width: 379px) {
+  /* Seven things in one row on a small phone */
+  .action-bar.is-lesson,
+  .next-buttons {
+    gap: 4px;
+  }
+  .action-bar.is-lesson {
+    padding-inline: 12px;
+  }
+  .is-lesson .player-controls .button-side {
+    min-width: 44px;
+  }
+  .next-buttons > :is(.button-main, .button-side) {
+    padding-inline: 8px;
+  }
 }
 @media (min-height: 621px) and (max-width: 1099px) {
   /* The picture above the text stays, and the sentences go behind it */
@@ -351,27 +382,15 @@
     padding: 12px var(--gap) var(--end);
     border: 0;
   }
-  .action-bar.is-lesson {
-    gap: 26px;
-  }
-  .is-lesson .player-place {
-    order: -1;
-  }
-  .is-lesson .player-controls {
-    gap: 26px;
-  }
-  .is-lesson .player-controls .button-side {
-    gap: 9px;
-    width: auto;
-    height: 46px;
-    background: none;
-    font-size: 18px;
+  .action-bar.is-lesson,
+  .next-buttons {
+    gap: 20px;
   }
   .next-buttons {
     flex: none;
     margin-left: auto;
   }
-  .is-lesson .next-buttons > button {
+  .next-buttons > :is(.button-main, .button-side) {
     padding-inline: 24px;
   }
 }

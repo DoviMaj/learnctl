@@ -16,9 +16,6 @@
     text-align: center;
     opacity: 0.82;
   }
-  .leave-button[data-hint]::after {
-    order: -1;
-  }
   .deeper > summary[data-hint]::after {
     float: right;
   }

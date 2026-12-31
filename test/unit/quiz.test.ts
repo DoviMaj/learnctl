@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { BIG_QUIZZES, LEVELS, lessonOfQuestion } from '../../src/content/index.ts';
 import type { Question } from '../../src/content/types.ts';
 import {
+  answerGiven,
   canCheck,
   isAnswerRight,
   isCloseEnough,
@@ -178,4 +179,10 @@ test('a saved quiz is only used when all its questions still exist', () => {
   assert.equal(readQuiz({ ...quiz, questions: ['removed'] }), null);
   assert.equal(readQuiz(null), null);
   assert.equal(readQuiz({ kind: 'level', q: ['12-0'] }), null);
+});
+
+test('a wrong order is shown next to the right one, in the order it was given', () => {
+  const { question, state } = open('order');
+  const given = question.steps.toReversed();
+  assert.deepEqual(answerGiven(pickTexts(state, given)), given);
 });

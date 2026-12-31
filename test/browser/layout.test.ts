@@ -209,3 +209,74 @@ test('the whole town fits on a laptop without scrolling, with each level as the 
   }
   assert.deepEqual(problems, []);
 });
+
+test('the voice stands at the same place on every page of a lesson, and only the later pages have one before them', async () => {
+  for (const width of [393, 1280]) {
+    const page = await openAt(width, { height: 800 });
+    const places = new Set<number>();
+    for (let screen = 0; screen < 4; screen++) {
+      await page.evaluate((place) => window.inside.showLesson(0, place), screen);
+      const box = await page.getByRole('switch', { name: 'Read aloud' }).boundingBox();
+      places.add(Math.round(box?.x ?? -1));
+      assert.equal(await page.getByRole('button', { name: 'Previous page' }).count(), screen === 0 ? 0 : 1);
+    }
+    assert.equal(places.size, 1, `at ${width} px: ${[...places].join()}`);
+    await page.context().close();
+  }
+});
+
+test('the pieces on top show the pages, and go to them', async () => {
+  const page = await openAt(1280, { height: 800 });
+  await page.evaluate(() => window.inside.showLesson(0, 0));
+  const widths = () =>
+    page
+      .locator('.progress-track i')
+      .evaluateAll((pieces) => pieces.map((piece) => (piece as HTMLElement).style.width));
+  assert.deepEqual(await widths(), ['100%', '0%', '0%', '0%']);
+  await page.getByRole('button', { name: 'Page 2' }).click();
+  await page.getByText('Page 2 of 4').waitFor({ state: 'attached' });
+  assert.deepEqual(await widths(), ['100%', '100%', '0%', '0%']);
+  await page.keyboard.press('ArrowLeft');
+  await page.getByText('Page 1 of 4').waitFor({ state: 'attached' });
+  await page.context().close();
+});
+
+test('all steps to put in order are in sight on a phone and a laptop', async () => {
+  const hidden: string[] = [];
+  for (const [width, height] of [
+    [393, 852],
+    [1280, 800],
+  ]) {
+    const page = await openAt(width, { height, isTouched: width < 1100 });
+    const found = await page.evaluate(async () => {
+      const questions = window.inside.content.LEVELS.flatMap((level) => level.lessons)
+        .flatMap((lesson) => lesson.questions)
+        .filter(({ type }) => type === 'order');
+      const below: string[] = [];
+      for (const { id } of questions) {
+        window.inside.ask(id);
+        await new Promise((resolve) => setTimeout(resolve));
+        const bar = document.querySelector('.action-bar')?.getBoundingClientRect().top ?? 0;
+        const last = Math.max(
+          ...[...document.querySelectorAll('.word')].map((word) => word.getBoundingClientRect().bottom),
+        );
+        if (last > bar) below.push(`${id} by ${Math.round(last - bar)} px`);
+      }
+      return below;
+    });
+    hidden.push(...found.map((problem) => `${width} px: ${problem}`));
+    await page.context().close();
+  }
+  assert.deepEqual(hidden, []);
+});
+
+test('the bar of a path has no line after a quiz, because nothing is behind it', async () => {
+  const page = await openAt(1280, { height: 800 });
+  await page.evaluate(() => window.inside.session.startQuiz({ kind: 'level', id: 0 }));
+  await page.getByRole('button', { name: 'Start the quiz' }).click();
+  await page.getByRole('button', { name: 'Close quiz' }).click();
+  await page.locator('.path-header').waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.is-title-in-view').count(), 1);
+  await page.context().close();
+});

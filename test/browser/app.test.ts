@@ -216,7 +216,7 @@ test('in a lesson, scrolling moves the animation forwards and backwards, and Ste
     await page.locator('.told[aria-current]', { hasNotText: first ?? '' }).waitFor();
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator('.told[aria-current]', { hasText: first ?? '' }).waitFor();
-    await page.getByRole('button', { name: 'Next step' }).click();
+    await page.getByRole('button', { name: 'Step on' }).click();
     await page.waitForFunction(() => scrollY > 200);
     await page.getByRole('button', { name: 'Play', exact: true }).click();
     await page.mouse.move(200, 600);
@@ -303,7 +303,7 @@ test('night mode follows the device until someone chooses, and the choice stays'
 test('nothing in an animation covers something else on a small phone, at any step', async () => {
   const { page } = await openApp({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
   await page.clock.install();
-  const next = page.getByRole('button', { name: 'Next step' });
+  const next = page.getByRole('button', { name: 'Step on' });
   const crowded: string[] = [];
   for (const name of await page.evaluate(() => window.inside.animationNames())) {
     await page.evaluate(() => window.inside.session.openStart());

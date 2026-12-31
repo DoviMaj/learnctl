@@ -5,6 +5,7 @@ import { markProject, openStart } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
 import { speaks } from '../voice/lines.ts';
 import { Part } from './Part.tsx';
+import { ProgressPart } from './ProgressPieces.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 
 function Buttons({ level, isDone }: { level: number; isDone: boolean }) {
@@ -40,7 +41,11 @@ export function ProjectScreen({ level: id }: { level: number }) {
   if (!project) return null;
   return (
     <>
-      <ScreenBar track={{ label: 'Project', value: isDone ? 1 : 0, max: 1, note: isDone ? 'Done' : '' }} />
+      <ScreenBar
+        closes="project"
+        progress={<ProgressPart label="Project" share={isDone ? 1 : 0} />}
+        note={isDone ? 'Done' : ''}
+      />
       <div className="screen">
         <p className="kicker">
           Level {number}: {name}. Build it

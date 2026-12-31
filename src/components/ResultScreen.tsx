@@ -142,7 +142,7 @@ export function ResultScreen({ quiz }: { quiz: Quiz }) {
   const note = noteFor(quiz, next);
   return (
     <>
-      <ScreenBar />
+      <ScreenBar closes="quiz" />
       <div className="screen">
         <div className="quiz-end">
           <p className="kicker">{titleOf(quiz)}</p>

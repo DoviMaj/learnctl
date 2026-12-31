@@ -9,6 +9,7 @@ import {
   lessonAfter,
   moveInLesson,
   openLesson,
+  openLessonPage,
   resumeQuiz,
   type LessonPlace,
 } from '../session.ts';
@@ -19,10 +20,10 @@ import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { PlayerPlace } from './bottom-bar.tsx';
 import { Diagram } from './Diagram.tsx';
 import { Part } from './Part.tsx';
+import { ProgressPages } from './ProgressPieces.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 import { SceneStage } from './scene/SceneStage.tsx';
 import { isStory, StoryPlayer } from './story/StoryPlayer.tsx';
-import { classes } from './style.ts';
 import { VoiceBox } from './VoiceBox.tsx';
 
 /** Under the title: which lesson this is, and what it adds to the world of the path. */
@@ -88,8 +89,8 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
       <h2>{lesson.name}</h2>
       <Place lesson={lesson} />
     </div>
-    <h3 className="steps-title" ref={speaks('How it works')}>
-      How it works
+    <h3 className="steps-title">
+      <span ref={speaks('How it works')}>How it works</span>
     </h3>
     {lesson.animation ? (
       <LessonAnimation animation={animationByName(lesson.animation)} />
@@ -174,24 +175,32 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
 
 const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, TheEnd];
 
-function PageNumber({ page }: { page: number }) {
+function PageProgress({ screen }: { screen: number }) {
   return (
-    <span className="page-number">
-      <button
-        className={classes('page-back', page === 1 && 'is-first')}
-        type="button"
-        aria-label="Back"
-        onClick={() => moveInLesson(-1)}
-        {...shortcut('ArrowLeft')}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-      </button>
-      Page {page} of {SCREENS.length}
-    </span>
+    <>
+      <span className="page-number only-heard">
+        Page {screen + 1} of {SCREENS.length}
+      </span>
+      <ProgressPages page={screen} count={SCREENS.length} onOpen={openLessonPage} />
+    </>
   );
 }
+
+const PreviousButton = () => (
+  <button
+    className="previous-button"
+    type="button"
+    aria-label="Previous page"
+    title="Previous page"
+    onClick={() => moveInLesson(-1)}
+    {...shortcut('ArrowLeft')}
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+    <span className="on-wide">Previous</span>
+  </button>
+);
 
 export function LessonScreen({ place }: { place: LessonPlace }) {
   const lesson = lessonById(place.lesson);
@@ -206,9 +215,7 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
       : 'Next lesson';
   return (
     <>
-      <ScreenBar hasVoice={false}>
-        <PageNumber page={place.screen + 1} />
-      </ScreenBar>
+      <ScreenBar closes="lesson" progress={<PageProgress screen={place.screen} />} hasVoice={false} />
       <div className="lesson">
         <PlayerPlace value={playerPlace}>
           <Screen lesson={lesson} />
@@ -218,6 +225,7 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
         <VoiceBox />
         <div className="player-place" ref={setPlayerPlace} />
         <div className="next-buttons">
+          {place.screen > 0 && <PreviousButton />}
           {place.isFromQuiz && !isLast && (
             <button
               className="button-side"

@@ -7,6 +7,7 @@ import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { Explanation } from './Explanation.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
 import { QuizIntroduction } from './QuizIntroduction.tsx';
+import { ProgressPart } from './ProgressPieces.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 import { classes } from './style.ts';
 
@@ -23,15 +24,13 @@ interface FrameProps {
 /** What every screen of a quiz has: the progress on top and the buttons below. */
 export function QuizFrame({ quiz, className, keyNote, mainLabel, isMainDisabled, onMain, children }: FrameProps) {
   const hasKeyHints = useKeyHints();
-  const track = {
-    label: 'Quiz progress',
-    value: quiz.rightCount,
-    max: quiz.count,
-    note: quiz.rightInARow > 1 ? `${quiz.rightInARow} in a row` : '',
-  };
   return (
     <>
-      <ScreenBar track={track} />
+      <ScreenBar
+        closes="quiz"
+        progress={<ProgressPart label="Quiz progress" share={quiz.rightCount / quiz.count} />}
+        note={quiz.rightInARow > 1 ? `${quiz.rightInARow} in a row` : ''}
+      />
       <div className={classes('screen', className)}>{children}</div>
       <div className="action-bar">
         <div>

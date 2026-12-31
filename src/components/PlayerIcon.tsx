@@ -1,4 +1,4 @@
-// The signs on the buttons that play something. For an animation, wide screens show words instead (styles/lesson.css).
+// The signs on the buttons that play something.
 const SHAPES = {
   back: 'M17 5L8 12L17 19ZM6 5V19',
   play: 'M7 4.5L19 12L7 19.5Z',

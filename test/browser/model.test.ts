@@ -48,7 +48,7 @@ const SIZES = [
 for (const { name } of SAMPLES) {
   test(`${name}: everything can be read at each step, and the card keeps its height`, async () => {
     const { page, problems } = await openSample(name, { reducedMotion: 'reduce' });
-    const step = page.getByRole('button', { name: 'Next step' });
+    const step = page.getByRole('button', { name: 'Step on' });
     for (const viewport of SIZES) {
       await page.setViewportSize(viewport);
       await page.getByRole('button', { name: 'Start again' }).click();
@@ -72,7 +72,7 @@ for (const { name } of SAMPLES) {
 const watchSample = async (name: string, width: number) => {
   const { page } = await openSample(name, { viewport: { width, height: 1100 } });
   await page.evaluate(() => window.inside.watchWords());
-  const step = page.getByRole('button', { name: 'Next step' });
+  const step = page.getByRole('button', { name: 'Step on' });
   // The first step moves by itself. A key ends the playing, and each next step waits for one.
   for (;;) {
     await page.locator('.model[data-settled=true]').waitFor();

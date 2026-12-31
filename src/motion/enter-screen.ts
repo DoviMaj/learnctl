@@ -4,19 +4,21 @@ import { animate, hasReducedMotion } from './motion.ts';
 const RISE_PX = 14;
 const SIDEWAYS_PX = 26;
 let lastHeading = '';
-let lastTrackWidth = 0;
+let lastWidths: number[] = [];
 
 const invisible = (transform: string): Keyframe => ({ opacity: 0, transform });
 const VISIBLE: Keyframe = { opacity: 1, transform: 'none' };
 
 /** The progress line grows from where it was on the screen before. */
 function growTrack(app: HTMLElement) {
-  const track = app.querySelector<HTMLElement>('.progress-track i');
-  const width = track ? parseFloat(track.style.width) : 0;
-  if (track && width !== lastTrackWidth) {
-    animate(track, [{ width: `${lastTrackWidth}%` }, { width: `${width}%` }], 650);
+  const pieces = [...app.querySelectorAll<HTMLElement>('.progress-track i')];
+  const widths = pieces.map((piece) => parseFloat(piece.style.width));
+  if (widths.length === lastWidths.length) {
+    pieces.forEach((piece, place) => {
+      if (widths[place] !== lastWidths[place]) animate(piece, [{ width: `${lastWidths[place]}%` }], 650);
+    });
   }
-  lastTrackWidth = width;
+  lastWidths = widths;
 }
 
 const PATH_PARTS = '.path-title, .path-overview, .path-picture, .level-sheet, .level-list > section';
