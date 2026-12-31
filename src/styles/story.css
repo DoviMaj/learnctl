@@ -132,3 +132,8 @@
     line-height: 1.32;
   }
 }
+/* The buttons in the bars are always in sight. Without this, the focus on one would scroll the page to make room around
+   it (scroll-padding in base.css), and the story with it. */
+#app:has(.is-scrolled) :is(.action-bar, .screen-bar) :is(button, select) {
+  scroll-margin: calc(-12px - var(--top-bar)) 0 -110px;
+}
