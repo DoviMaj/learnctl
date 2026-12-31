@@ -790,12 +790,12 @@ export const animations: AnimationSet = {
         states: { database: { text: '0.1 s' } },
       },
       {
-        caption: 'The payment step takes almost all the time. The trace shows where.',
+        caption: 'The payment step takes almost all the time, so look there first.',
         moves: [{ from: 'api', to: 'payment', label: 'ID 7f3' }],
         states: { payment: { text: '2.2 s', tone: 'bad' } },
       },
       {
-        caption: 'Now read the logs of that step to find out why.',
+        caption: 'Now read the logs of that step to find the cause.',
         moves: [],
         states: { payment: { text: '3 retries', tone: 'bad' } },
       },

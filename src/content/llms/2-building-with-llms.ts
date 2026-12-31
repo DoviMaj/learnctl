@@ -20,7 +20,7 @@ export const level: Level = {
       useWhen: 'Use it to search by meaning, find similar products, or group messages.',
       avoidWhen: 'Don’t use it to find an exact order number or code. A normal search does that better.',
       cost: 'If you change the embedding model, you must turn all your texts into numbers again, because the old and new numbers don’t fit together.',
-      interviewLine: 'I’d combine vector search for meaning with normal search for exact words, such as product codes.',
+      remember: 'Combine vector search for meaning with normal search for exact words, such as product codes.',
       animation: 'embeddings-and-vector-search',
       stepsInAnimation: [3],
       questions: [
@@ -49,7 +49,7 @@ export const level: Level = {
           deeper: [
             'For an embedding, SW-48213 and SW-48214 look almost the same. For your customer, they’re two different orders.',
             'That’s why many systems use **both** searches and combine the results. This is called hybrid search.',
-            'Say this in an interview: it shows that you know the limits of the new tool.',
+            'So test your search with both kinds: questions in people’s own words, and exact codes.',
           ],
         },
         {
@@ -88,7 +88,7 @@ export const level: Level = {
       useWhen: 'Use it when answers depend on your own or changing data: policies, products, internal documents.',
       avoidWhen: 'If the search finds the wrong page, the answer will be wrong too. Don’t blame the model first.',
       cost: 'You now have a search system to run. Documents must stay up to date, and every search must respect who may read what.',
-      interviewLine: 'I’d use RAG: find the right pages, let the model answer only from those, and link the source.',
+      remember: 'Let the model answer only from the pages you found, and link the source so people can check it.',
       animation: 'rag-answers-from-your-own-data',
       stepsInAnimation: [0, 2],
       questions: [
@@ -154,7 +154,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t give it a tool that can do anything, such as running any SQL. And don’t let the model say who the customer is. Your code knows that from the login.',
       cost: 'Each round of tool calls means one more trip to the model, so the user waits longer. Every tool is also something an attacker might misuse.',
-      interviewLine: 'The model only suggests a call. My code checks the user’s rights and decides whether to run it.',
+      remember: 'The model only suggests a call. Your code checks the user’s rights and decides whether to run it.',
       animation: 'tool-use',
       stepsInAnimation: [3],
       questions: [
@@ -223,7 +223,7 @@ export const level: Level = {
       useWhen: 'Use it when the next reader is a program: extracting data, sorting, filling in forms.',
       avoidWhen: 'Don’t search for values inside a normal text answer. It breaks when the wording changes.',
       cost: 'A correct shape doesn’t mean correct content. The date field will hold a date, but it can be the wrong date, so you still have to check it.',
-      interviewLine: 'The model returns JSON that I validate with a schema, and unclear cases go to a person.',
+      remember: 'Check the model’s JSON against a schema, and send unclear cases to a person.',
       questions: [
         {
           id: '14-24',
@@ -271,7 +271,7 @@ export const level: Level = {
       id: 54,
       name: 'Cost and speed',
       summary: 'Bigger models are smarter but slower and more expensive. You use the smallest one that does the job.',
-      example: 'You don’t send the head surgeon to put on a bandage.',
+      example: 'You don’t book a moving van to deliver one letter.',
       diagram: 'Easy question > small model · Hard question > large model*',
       steps: [
         'Estimate: tokens per call × calls per day × price.',
@@ -282,8 +282,7 @@ export const level: Level = {
       useWhen: 'Think of it before launch, and each time the number of users grows.',
       avoidWhen: 'Don’t optimize before the answers are good. First make it right, then make it cheap.',
       cost: 'Using two models means more to test. If you save whole answers, they can get out of date, so they need an expiry time. Prompt caching is different: the model still writes a new answer.',
-      interviewLine:
-        'Easy questions go to a small model, answers are streamed, and the fixed part of the prompt is cached.',
+      remember: 'Send easy questions to a small model, stream the answers, and cache the fixed part of the prompt.',
       questions: [
         {
           id: '14-27',

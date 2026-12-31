@@ -5,7 +5,7 @@ import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import { launchBrowser, openPage, VOICES } from './setup.ts';
 
-const PORT = 5187;
+const PORT = 6187;
 const ADDRESS = `http://localhost:${PORT}/`;
 
 let server: ViteDevServer;

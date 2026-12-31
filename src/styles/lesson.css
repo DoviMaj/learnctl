@@ -33,7 +33,7 @@
   font-size: 18px;
   color: var(--ink);
 }
-.interview-line {
+.remember {
   margin-top: 18px;
   font-size: 23px;
   font-weight: 700;
@@ -241,7 +241,7 @@
     font-size: 21px;
     line-height: 1.45;
   }
-  .interview-line {
+  .remember {
     margin: 0 0 26px;
     font-size: 32px;
     line-height: 1.3;

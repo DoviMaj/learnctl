@@ -22,7 +22,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t keep logins or uploads on one server only. The next request may go to a different server that doesn’t have them.',
       cost: 'Every server opens its own connections to the database. With many servers, the database can run out of them, so it’s often the next thing to slow down.',
-      interviewLine: 'My Node servers are stateless, so I can add more behind a load balancer at any time.',
+      remember:
+        'Keep logins and files outside your servers. Then you can add another server behind the load balancer at any time.',
       animation: 'load-balancer-and-stateless-servers',
       questions: [
         {
@@ -76,7 +77,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t add one for every column, because each one slows down saving. On a table with a few hundred rows, reading everything is already fast.',
       cost: 'Each time you save a row, the database also has to update every index on that table. So reading gets faster, but saving gets a little slower.',
-      interviewLine: 'I’d run EXPLAIN, and if it reads the whole table, I’d add an index on store and date.',
+      remember:
+        'If EXPLAIN shows that a slow query reads the whole table, add an index on the columns you filter and sort by.',
       animation: 'index',
       questions: [
         {
@@ -119,7 +121,7 @@ export const level: Level = {
           deeper: [
             '`LIMIT 20 OFFSET 10000` means: read 10,020 rows, throw away 10,000 and return 20. Page 1 is quick, and page 500 is slow.',
             "A cursor looks like this: `WHERE created_at < '10:42' ORDER BY created_at DESC LIMIT 20`. With an index on that column, the database jumps straight to 10:42 and reads 20 rows.",
-            'One detail to impress with: two posts can have the same time, so real cursors use the time **and** the ID together.',
+            'One detail is easy to miss: two posts can have the same time, so real cursors use the time **and** the ID together.',
           ],
         },
         {
@@ -157,7 +159,7 @@ export const level: Level = {
       useWhen: 'Use it for emails, videos, reports, and calls to slow services.',
       avoidWhen: 'Don’t use it if the user needs the result right now, such as a login.',
       cost: 'The result comes a little later, so the page has to show something like “we’re working on it”. A job can also run twice after a crash, so running it again must do no harm.',
-      interviewLine: 'Anything the user doesn’t need to wait for goes in a queue, and workers do it in the background.',
+      remember: 'If the user doesn’t need to wait for the result, put the job in a queue and let a worker do it.',
       animation: 'queue-and-worker',
       stepsInAnimation: [4],
       questions: [
@@ -225,7 +227,7 @@ export const level: Level = {
       useWhen: 'Node is a great choice for APIs, chats and anything that mostly waits.',
       avoidWhen: 'Don’t process videos, large files or big calculations in the same process as your API.',
       cost: 'A processor has several cores, and each core works like one person. Node runs your code on only one of them. So on a machine with eight cores, start about eight copies of Node, or most of the machine sits idle.',
-      interviewLine: 'Node is great at waiting but not at heavy CPU work, so I’d move that to a worker.',
+      remember: 'Keep heavy calculations off Node’s main thread. Give them to a worker, or every request has to wait.',
       animation: 'nodes-event-loop',
       stepsInAnimation: [5],
       questions: [
@@ -296,8 +298,8 @@ export const level: Level = {
         'Use it when reading, not saving, overloads the database. First try the cheaper fixes: add a missing index, then a cache. If that isn’t enough, add a replica. A worker doesn’t help here, because it sends the same heavy queries to the same database.',
       avoidWhen: 'Don’t read a replica right after a save. The person may see their old data.',
       cost: 'The replica is slightly behind, usually by less than a second. It also isn’t a backup: if someone deletes data by mistake, the replica deletes it too.',
-      interviewLine:
-        'Reports go to a replica. Right after a user saves something, I read their data from the main database.',
+      remember:
+        'Send reports to the replica. But when someone has just saved something, read it from the main database.',
       animation: 'read-replica',
       stepsInAnimation: [2, 3],
       questions: [
@@ -365,7 +367,7 @@ export const level: Level = {
           deeper: [
             'In GraphQL, each field has its own small function, called a **resolver**. The one for “owner” runs once per task, so 50 tasks mean 50 queries. You don’t see a loop in your code, which makes it easy to miss.',
             '**DataLoader** waits a tiny moment, collects all the IDs that were asked for, and makes **one** query: `WHERE id IN (...)`. It also remembers owners it has already loaded during that request.',
-            'If you say you know GraphQL, expect this question.',
+            'So look at the resolvers first when a list in GraphQL loads slowly.',
           ],
         },
       ],

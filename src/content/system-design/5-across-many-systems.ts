@@ -22,7 +22,7 @@ export const level: Level = {
       useWhen: 'Use it when a database change must always lead to something outside: a message, an email, a refund.',
       avoidWhen: 'You don’t need it if losing the follow-up is harmless, such as a view count.',
       cost: 'The worker can crash after it sends the email but before it marks the row as done. Then it sends it again. So give each message a key, so the receiver can ignore the repeat.',
-      interviewLine: 'I save the event in an outbox in the same transaction, so a crash can’t lose it.',
+      remember: 'Save the message in an outbox, in the same transaction as the change. Then a crash can’t lose it.',
       animation: 'outbox',
       stepsInAnimation: [0, 1],
       questions: [
@@ -52,7 +52,7 @@ export const level: Level = {
           deeper: [
             'The outbox promises **at least once**. It never forgets, but it may repeat.',
             'Picture it: the worker sends the message, then crashes **before** it writes “done”. After the restart, the row still looks open, so it sends it again.',
-            'That’s why these two always go together. The **outbox** makes sure it happens. The **idempotency key** makes sure a repeat has no effect. If you say both in one sentence, it sounds very solid.',
+            'That’s why these two always go together. The **outbox** makes sure it happens. The **idempotency key** makes sure a repeat has no effect. So build both, because each one alone leaves a gap.',
           ],
           animation: 'send-once',
           animationNote: 'The same idea with an email',
@@ -75,8 +75,7 @@ export const level: Level = {
       useWhen: 'Use it when data lives in different services or companies, so one transaction isn’t possible.',
       avoidWhen: 'If everything is in one database, use a normal transaction. It’s much simpler.',
       cost: 'For a short time, the systems don’t agree: the card is charged, but the delivery isn’t booked yet. You also have to write and test an undo for each step.',
-      interviewLine:
-        'A normal transaction only covers one database, so across services I’d use a saga with an undo for each step.',
+      remember: 'A normal transaction covers only one database. Across services, every step needs its own undo.',
       animation: 'saga',
       questions: [
         {
@@ -134,7 +133,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t shard early. Searches, reports and transactions all get harder, and it’s very difficult to undo.',
       cost: 'With sharding, a question such as “total sales of all stores” must ask every database and add up the answers. And a normal transaction can’t cover two of them. Some databases can do it, but it’s slower.',
-      interviewLine: 'I’d partition by month first, and shard by store only if one database can’t handle the writes.',
+      remember: 'Partition first, for example by month. Shard only when one database can’t handle the writes.',
       animation: 'partitioning-and-sharding',
       questions: [
         {
@@ -148,7 +147,7 @@ export const level: Level = {
           deeper: [
             'With **partitioning**, you still have one database, but the table is stored in parts, for example one per month. “Orders from March” reads only the March part. Old months are easy to remove.',
             'With **sharding**, stores 1 to 100 live in database A and 101 to 200 in database B. Each one handles only its share of the writes.',
-            'Before either of them, try indexes, a cache and replicas. Say that order out loud: it shows you don’t reach for the complicated tool first.',
+            'Before either of them, try indexes, a cache and replicas. Keep to that order, because the simple tools are often enough.',
           ],
           animation: 'partitioning-and-sharding',
         },
@@ -185,9 +184,11 @@ export const level: Level = {
       ],
       useWhen:
         'Choose consistency for payments, bookings and stock. Choose availability for feeds, likes and product pages.',
-      avoidWhen: 'Don’t say “I’d choose CA”. In a distributed system, connections do break, so you must have a plan.',
+      avoidWhen:
+        'Don’t count on having both all the time, which is called CA. In a distributed system, connections do break, so you must have a plan.',
       cost: 'If you choose consistency, some users get an error while the connection is broken. If you choose availability, two copies can end up different, and you have to fix that afterwards. The same happens if you run two main databases that both accept writes.',
-      interviewLine: 'For payments I’d rather show an error than be wrong. For the feed, slightly old data is fine.',
+      remember:
+        'For a payment, an error is better than a wrong answer. For a feed, slightly old data is better than an error.',
       animation: 'consistency-or-availability',
       questions: [
         {
@@ -202,7 +203,7 @@ export const level: Level = {
           deeper: [
             'This is the idea behind the **CAP theorem**. When the connection between two parts breaks, you have to choose: refuse some requests and stay **correct**, or answer everything and risk being **wrong**.',
             'You don’t choose once for the whole system. You choose **for each feature**. A wrong balance loses money, so refuse. A like count that’s a bit old harms nobody, so answer.',
-            'Say it this way: “for payments I choose consistency, and for the feed I choose availability.”',
+            'So write it down for each feature: consistency for payments, availability for the feed.',
           ],
           animation: 'consistency-or-availability',
         },
@@ -217,7 +218,7 @@ export const level: Level = {
           deeper: [
             '**Eventual consistency:** the copies don’t match right now, but they will soon if nothing else changes.',
             '**Strong consistency:** after a change, everyone sees the new value right away. It’s simpler to think about, but it’s slower and harder to scale.',
-            'You already use eventual consistency often: read replicas, caches and search indexes are all a little behind. In the interview, say how late it can be: “the count may be about 5 seconds behind, and that’s fine for views.”',
+            'You already use eventual consistency often: read replicas, caches and search indexes are all a little behind. Decide how late it can be, and write it down: “the count may be about 5 seconds behind, and that’s fine for views.”',
           ],
         },
         {
@@ -267,7 +268,8 @@ export const level: Level = {
       useWhen: 'Use it for social feeds, activity lists and notifications.',
       avoidWhen: 'Don’t copy a post to 80 million feeds. It takes too long, and most copies are never read.',
       cost: 'You store the same post ID in many feeds, and each new post creates work for the workers. You accept that because people read feeds much more often than they post.',
-      interviewLine: 'I’d fan out on write for normal accounts and add posts from very popular ones on read.',
+      remember:
+        'Prepare the feeds when someone posts. Only posts from very popular accounts are added when a person opens the app.',
       animation: 'feeds-and-fan-out',
       stepsInAnimation: [2],
       questions: [
@@ -285,7 +287,7 @@ export const level: Level = {
           deeper: [
             '**On write:** when Ana posts, a worker adds her post to the feed of each of her followers. Opening the app is then very fast, because the feed is ready.',
             '**On read:** when Ben opens the app, you find everyone he follows and collect their newest posts. Nothing is prepared, so posting is cheap, but opening is slower.',
-            '**Hybrid:** prepare feeds for normal accounts, and add posts from famous accounts at the moment you open the app. This is the answer interviewers usually hope for.',
+            '**Hybrid:** prepare feeds for normal accounts, and add posts from famous accounts at the moment you open the app. It’s a good choice when a few accounts have millions of followers.',
           ],
           animation: 'feeds-and-fan-out',
         },
@@ -346,7 +348,7 @@ export const level: Level = {
           deeper: [
             'Split the work into what must happen **now** and what can happen **soon**.',
             'Now: the photo is stored and the post is saved. After that, the user sees “posted”. If something goes wrong here, they need to know.',
-            'Soon: adding it to followers’ feeds, sending notifications, checking the image. These go through a queue. If one fails, it’s retried, and the user never notices. It’s a good habit to draw this line in every design you describe.',
+            'Soon: adding it to followers’ feeds, sending notifications, checking the image. These go through a queue. If one fails, it’s retried, and the user never notices. Draw this line in each of your designs: what must be done before the answer, and what can wait?',
           ],
         },
       ],

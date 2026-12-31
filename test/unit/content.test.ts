@@ -125,6 +125,28 @@ test('the texts about a quiz follow the number of lessons', () => {
   for (const path of PATHS.keys()) assert.match(pathSummary(path), /^[A-Z].*\.$/);
 });
 
+/** What only somebody who prepares for an interview needs. Commands to an AI model, such as "Say what you want", are fine. */
+const INTERVIEW_WORDS = /interview|out loud|impress|strong answer|mention it/i;
+
+test('no text coaches people for an interview', () => {
+  const texts = [
+    ...sentencesOfApp().map(({ text }) => text),
+    ...JSON.stringify([PATHS, LEVELS]).split('"'),
+    ...PATHS.map((_, path) => pathSummary(path)),
+  ];
+  assert.deepEqual(
+    texts.filter((text) => INTERVIEW_WORDS.test(text)),
+    [],
+  );
+});
+
+test('the line to remember speaks to the reader, and isn’t a sentence to recite', () => {
+  for (const { name, remember } of lessons) {
+    assert.doesNotMatch(remember, /[“”]|\b(I|I’\w+|my)\b/, name);
+    assert.ok(remember.split(' ').length <= 25, `${name}: ${remember}`);
+  }
+});
+
 test('the recorder gets every sentence once', () => {
   const sentences = sentencesOfApp();
   assert.deepEqual(repeated(sentences.map(({ key }) => key)), []);

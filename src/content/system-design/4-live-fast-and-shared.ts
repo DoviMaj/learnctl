@@ -22,8 +22,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t plan a webhook to a browser. A webhook calls a public address, and a person’s browser doesn’t have one.',
       cost: 'With SSE and WebSocket, each open page keeps a connection to your server, and each one uses some memory. When a phone loses its signal, the page must reconnect and ask what it missed. So save each update before you publish it. One lost position on a map doesn’t matter, because a newer one comes soon. A lost chat message does.',
-      interviewLine:
-        'The customer only watches the map, so server-sent events are enough. For chat I’d use a WebSocket.',
+      remember: 'Server-sent events are enough if people only watch. Use a WebSocket when both sides send.',
       animation: 'polling-sse-websocket-and-webhook',
       stepsInAnimation: [3],
       questions: [
@@ -135,7 +134,7 @@ export const level: Level = {
           deeper: [
             'The total time is the same, but it **feels** much shorter. The reader starts after one second and reads while the rest is being written.',
             'How it works: the AI sends its answer in small pieces to your Node server, and Node passes each piece to the browser, usually with **server-sent events**.',
-            'Think about what happens if the connection breaks in the middle: save the text as it arrives, so the user can reload and still see it. If you’ve worked with AI features, expect a question about this.',
+            'Think about what happens if the connection breaks in the middle: save the text as it arrives, so the user can reload and still see it.',
           ],
         },
       ],
@@ -158,8 +157,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t copy server data into your own state everywhere. A tool like React Query keeps it in one place.',
       cost: 'Each technique makes the code a bit more complicated. So measure first, find the slowest part, and fix only that.',
-      interviewLine:
-        'I’d debounce the search, cancel old requests, virtualize long tables and let React Query handle server data.',
+      remember:
+        'Debounce the search, cancel old requests, draw only the visible rows, and let a tool like React Query hold the server data.',
       animation: 'fast-react-pages',
       questions: [
         {
@@ -187,7 +186,7 @@ export const level: Level = {
             ['Same data loaded five times', 'React Query cache'],
           ],
           setup: 'Four common problems in React apps that load data.',
-          why: 'These four come up often in React interviews.',
+          why: 'Each fix removes one cause: too many searches, late answers, too much code, or loading twice.',
           deeper: [
             '**Debounce:** wait until the person stops typing for about 300 ms, then search once. **Cancel the old request:** otherwise a slow answer for “sho” can replace the results for “shoes”.',
             '**Split the code:** each page loads only its own JavaScript, not the whole app.',
@@ -231,7 +230,8 @@ export const level: Level = {
         'Use it for videos, photos, documents and backups. The file goes in object storage, such as S3. Its name and owner go in your database. Files that are opened often are also copied to a CDN.',
       avoidWhen: 'Don’t store large files in Postgres or send them through your API.',
       cost: 'Your server never sees the file, so it can’t look inside on the way in. For a simple upload, storage can refuse files that are too big. After the file arrives, a worker checks its size and real type and scans it for viruses.',
-      interviewLine: 'Node returns a short-lived signed URL, and the browser uploads directly to storage in parts.',
+      remember:
+        'Large files don’t belong in your API. Hand out a signed URL that expires soon, and let the browser send the parts to storage.',
       animation: 'uploading-large-files',
       stepsInAnimation: [0, 2],
       questions: [
@@ -322,7 +322,8 @@ export const level: Level = {
       avoidWhen:
         'You don’t need it for data that only one person changes, such as their own profile photo. There, the latest save can simply replace the rest, called last write wins.',
       cost: 'You have to design what people see when their save is refused: what the other person changed, and how to keep their own text. For live editing like in Google Docs, version numbers aren’t enough. You need something that merges the changes automatically, such as a data format called a CRDT.',
-      interviewLine: 'I’d use optimistic locking: save with a version number and show the conflict if it changed.',
+      remember:
+        'Save only if the version is still the one you opened. If it isn’t, show the conflict and keep the person’s text.',
       animation: 'two-people-editing-the-same-thing',
       stepsInAnimation: [3],
       questions: [
@@ -398,7 +399,7 @@ export const level: Level = {
           deeper: [
             'Finding the conflict is only half of it. The other half is what Ben sees.',
             'A good message says: “Ana changed the price to $60 while you were editing.” Ben’s text is **still there**, and he can look at the change and save again.',
-            'If he only gets “Error 409”, he may lose ten minutes of work. The server answers with status **409 Conflict**, and the page turns that into something helpful. Talking about what the user sees makes your answer stronger.',
+            'If he only gets “Error 409”, he may lose ten minutes of work. The server answers with status **409 Conflict**, and the page turns that into something helpful. So design that message together with the check, not after it.',
           ],
         },
         {
@@ -411,7 +412,7 @@ export const level: Level = {
           deeper: [
             'Ana opens the document, gets the lock and goes to lunch. Until she comes back, nobody can edit.',
             'So a lock always needs an **end**. For example, it lasts 2 minutes, and the page renews it while Ana is active. When she stops, it runs out by itself.',
-            'This is true for every kind of lock you’ll talk about: cache locks, seat holds, job locks. If someone says “I’d use a lock”, the next question is almost always: **what if the owner disappears?**',
+            'This is true for every kind of lock: cache locks, seat holds, job locks. Before you use one, always ask: **what if the owner disappears?**',
           ],
         },
         {
@@ -467,8 +468,8 @@ export const level: Level = {
       useWhen: 'Use it for every outside service: payments, AI, delivery, maps.',
       avoidWhen: 'Don’t hide problems with money. For a payment, show clearly that it’s still being checked.',
       cost: 'You have to build a second, simpler version of the feature, and test it regularly. Otherwise you find out that it’s broken on the day you need it.',
-      interviewLine:
-        'Each outside call has a timeout and a circuit breaker, and the page falls back to something simpler.',
+      remember:
+        'Give every outside call a timeout and a circuit breaker, and build the simpler page that you show when it fails.',
       animation: 'circuit-breaker-and-graceful-degradation',
       stepsInAnimation: [2, 4],
       questions: [

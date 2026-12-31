@@ -131,30 +131,13 @@ const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   </div>
 );
 
-const HEADINGS_FOR_A_TOOL = {
-  title: 'When to use it',
-  good: 'Use it',
-  bad: 'Avoid it',
-  cost: 'What it costs',
-};
-/** Nobody chooses to use negative numbers or a stack. */
-const HEADINGS_FOR_AN_IDEA = {
-  title: 'In your code',
-  good: 'Look out for it',
-  bad: 'Don’t worry about it',
-  cost: 'What goes wrong',
-};
-
-function WhenToUseIt({ lesson }: { lesson: Lesson }) {
-  const headings = lesson.whyItMatters ? HEADINGS_FOR_AN_IDEA : HEADINGS_FOR_A_TOOL;
-  return (
-    <Page lesson={lesson} title={<Title text={headings.title} />} hasName>
-      <Part title={headings.good} text={lesson.useWhen} />
-      <Part title={headings.bad} text={lesson.avoidWhen} />
-      <Part title={headings.cost} text={lesson.cost} />
-    </Page>
-  );
-}
+const WhenToUseIt = ({ lesson }: { lesson: Lesson }) => (
+  <Page lesson={lesson} title={<Title text="When to use it" />} hasName>
+    <Part title="Use it" text={lesson.useWhen} />
+    <Part title="Avoid it" text={lesson.avoidWhen} />
+    <Part title="What it costs" text={lesson.cost} />
+  </Page>
+);
 
 function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
   const names = lessons.map(({ name }) => name);
@@ -189,11 +172,10 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
   const unread = unreadLessons(progress, level);
   const next = `Next: ${lessonById(lessonAfter(lesson.id)).name}`;
   const ending = `You’ve reached the end of level ${level.number}`;
-  const { whyItMatters, interviewLine } = lesson;
   return (
-    <Page lesson={lesson} title={<Title text={whyItMatters ? 'Why it matters' : 'Say it in the interview'} />} hasName>
-      <p className="interview-line" ref={speaks(whyItMatters ?? interviewLine ?? '')}>
-        {whyItMatters ?? `“${interviewLine}”`}
+    <Page lesson={lesson} title={<Title text="Remember" />} hasName>
+      <p className="remember" ref={speaks(lesson.remember)}>
+        {lesson.remember}
       </p>
       {isEndOfLevel(level, lesson.id) ? (
         <>

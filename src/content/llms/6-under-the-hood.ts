@@ -22,8 +22,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t expect it to know last week’s news. Its knowledge stops at the date when the text for the training was collected.',
       cost: 'Pre-training needs huge amounts of text and computers, so few companies do it. And feedback has a side effect: people like to be agreed with, so a model can learn to agree too easily.',
-      interviewLine:
-        'Pre-training gives a model its knowledge, examples teach it to follow instructions, and feedback shapes how it answers.',
+      remember: 'What a model knows comes from pre-training. How it behaves comes from examples and feedback.',
       animation: 'how-a-model-is-trained',
       questions: [
         {
@@ -109,8 +108,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t use the English rule of 75 words for 100 tokens in other languages. Count real texts with the provider’s tool.',
       cost: 'More tokens mean a higher price and a longer wait, and less text fits in the context window. In one study, some languages needed up to 15 times as many tokens for the same text.',
-      interviewLine:
-        'I’d count tokens with real texts in each language, because the same feature can cost several times more in some of them.',
+      remember:
+        'Count the tokens of real texts in each language. The same feature can cost several times more in some of them.',
       animation: 'tokens-per-language',
       questions: [
         {
@@ -189,8 +188,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t believe “done” without looking. Read every change, above all changes to the tests. An agent can make a test pass by changing the test.',
       cost: 'It runs commands, so a mistake or a trick can delete files or send out secrets. So let it work in a sandbox: a closed area, best with only the project folder and no internet unless you allow it.',
-      interviewLine:
-        'I’d let it work in a sandbox with a step and cost limit, have the tests check it, and read the changes before they’re merged.',
+      remember:
+        'Let a coding agent work in a sandbox with limits, let tests check it, and read its changes before you merge them.',
       animation: 'inside-a-coding-agent',
       stepsInAnimation: [0, 2],
       questions: [
@@ -278,8 +277,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t look only at how often you agree overall. If 95 of 100 answers are good, a judge that always says “good” agrees with you 95 times and finds nothing. So count the bad ones separately.',
       cost: 'You need an hour or two to grade by hand. And judges have habits: many prefer long answers or the one they see first. So say in the rules that length doesn’t count, and show two answers in both orders.',
-      interviewLine:
-        'I’d compare the judge with my own grades, look at how many bad answers it finds, and check again after each change.',
+      remember:
+        'Compare the judge with your own grades, and count how many bad answers it finds. Check again after each change.',
       animation: 'checking-an-ai-judge',
       stepsInAnimation: [1, 2, 3],
       questions: [
@@ -364,8 +363,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t do it if you need the strongest model. Models that fit on a laptop are much smaller and make more mistakes.',
       cost: 'You pay with a good computer, power and your own time: you handle updates, speed and failures yourself. And fewer bits make a model a little worse, so run your test cases again. Check the license, too.',
-      interviewLine:
-        'I’d run a small open model locally when data must stay inside, and check with our test cases that the smaller weights are good enough.',
+      remember:
+        'Run a model locally when the text must not leave your computer. Test first whether the smaller weights are good enough.',
       questions: [
         {
           id: '18-16',

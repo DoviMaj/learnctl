@@ -17,13 +17,13 @@ export const path: Path = {
   sections: [
     {
       name: 'Easy',
-      summary: 'The parts that appear in every design.',
+      summary: 'The parts that most systems are built from.',
       levels: [theBasics, servingMorePeople],
       quizId: 0,
     },
     {
       name: 'Medium',
-      summary: 'The tools that answer most interview questions.',
+      summary: 'The tools that most growing systems need.',
       levels: [correctAndSafe, liveFastAndShared, everydayChoices],
       quizId: 1,
     },

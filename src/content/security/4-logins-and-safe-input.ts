@@ -22,7 +22,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t run debug mode for real users. Its error pages can show file names, versions and database queries, which help an attacker.',
       cost: 'Strict settings sometimes block something you need. Then someone has to find the right one and open only that.',
-      interviewLine: 'Our settings live in code and get reviewed, so nobody opens a storage folder by hand.',
+      remember: 'Keep your settings in code and review every change, so nobody opens a storage folder by hand.',
       questions: [
         {
           id: '15-0',
@@ -86,8 +86,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t count only by IP address, the network address a request comes from. Attackers can use thousands of them. And don’t say if the email or the password was wrong. Say “Email or password is wrong”, or they learn who has an account.',
       cost: 'If a few failed tries lock an account for good, an attacker can lock out your real users. So let people wait a little longer each time: one second, then two, then four.',
-      interviewLine:
-        'I’d limit failed logins for each account, not only for each IP address, and refuse leaked passwords.',
+      remember:
+        'Limit failed logins for each account, not only for each IP address, and refuse passwords that have leaked.',
       animation: 'protecting-the-login',
       stepsInAnimation: [2],
       questions: [
@@ -170,8 +170,8 @@ export const level: Level = {
       avoidWhen:
         'Never keep the session ID from before the login. An attacker could have planted it in the browser, and would then be logged in too. This is called session fixation.',
       cost: 'Short limits mean that people log in more often, and they can lose a form they were filling in.',
-      interviewLine:
-        'The session ID changes at login, there’s an idle and a fixed limit, and sign-out deletes it on the server.',
+      remember:
+        'Change the session ID at login, set an idle and a fixed limit, and delete the session on the server at sign-out.',
       animation: 'life-of-a-session',
       stepsInAnimation: [0],
       questions: [
@@ -255,7 +255,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t use secret questions, such as the name of your first pet. Others can find or guess the answers. And don’t take your site’s address for the link from the request, because an attacker can change it. Take it from your own settings.',
       cost: 'Whoever can read the email can take the account. So for admins, ask for a second proof too.',
-      interviewLine: 'The reset token is random, works once and expires after an hour, and we save only its hash.',
+      remember: 'Make the reset token random, let it work once, and end it after an hour. Save only its hash.',
       animation: 'resetting-a-password',
       questions: [
         {
@@ -333,7 +333,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t trust checks in the browser, because anyone can send a request without your page. TypeScript types don’t help either: they’re gone when the program runs. And don’t list what’s forbidden. List what’s allowed.',
       cost: 'Rules that are too strict annoy people: O’Brien is a real name. Because of the quote in it, validation also can’t replace SQL parameters or escaping.',
-      interviewLine: 'Every request is checked against a schema on the server before any other code sees it.',
+      remember: 'Check every request against a schema on the server, before any other code uses it.',
       animation: 'input-validation',
       stepsInAnimation: [1],
       questions: [

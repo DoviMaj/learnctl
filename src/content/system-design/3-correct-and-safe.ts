@@ -25,8 +25,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t call other services inside a transaction. They can be slow, and if you undo the transaction, the email or payment has already happened.',
       cost: 'While a transaction is open, other people who want to change the same rows must wait. So do only what’s needed inside it and finish quickly.',
-      interviewLine:
-        'The atomic update stops two buyers from taking the same item, and the transaction keeps stock and order together.',
+      remember:
+        'An atomic update stops two buyers from taking the same item. A transaction keeps the stock and the order together.',
       animation: 'transaction-and-atomic-update',
       stepsInAnimation: [0, 4],
       questions: [
@@ -165,7 +165,7 @@ export const level: Level = {
           deeper: [
             'You can make this rare, but not impossible, because the payment happens in another company’s system.',
             'When the confirmation arrives, check whether the seat still belongs to this person. If yes, mark it as sold. If it’s gone, **refund** automatically and tell them clearly.',
-            'Some systems make it rarer by not letting people start paying when there are less than 60 seconds left. Bring this up yourself in the interview. It shows that you think about what can go wrong between two systems.',
+            'Some systems make it rarer by not letting people start paying when there are less than 60 seconds left. Plan the refund before you launch, because no check can rule this out between two systems.',
           ],
         },
         {
@@ -202,7 +202,7 @@ export const level: Level = {
       avoidWhen:
         'Requests that only read data don’t need a key. Reading twice changes nothing. And a key can’t fix a crash between two changes. That’s what a transaction is for.',
       cost: 'You have to store each key with its result for a while, for example one day, so you can recognize a repeat. If the provider doesn’t answer, keep the payment as pending and ask what happened. For money, also compare your records with the provider’s every night, called reconciliation.',
-      interviewLine: 'Every retry carries the same key, so a repeat returns the first result and never charges twice.',
+      remember: 'Send the same key with every retry. Then a repeat returns the first result, and nobody pays twice.',
       animation: 'idempotency',
       stepsInAnimation: [1],
       questions: [
@@ -233,11 +233,11 @@ export const level: Level = {
             ['Two systems disagree', 'Reconciliation'],
           ],
           setup: 'All four can happen when your app moves money.',
-          why: 'These four cover most questions about money.',
+          why: 'Together, these four cover most of what can go wrong with a payment.',
           deeper: [
             'Each tool answers a different question. **Transaction:** are my own changes complete? **Idempotency key:** have I seen this request before? **Asking the provider:** what really happened outside my system? **Reconciliation:** did anything slip through?',
             'People often mix up the first two. A transaction can’t stop a double click, because both clicks are complete and valid. A key can’t fix a crash in the middle, because the request only arrived once.',
-            'If you can explain that difference, you’ll sound very solid on payments.',
+            'So a payment usually needs both.',
           ],
         },
         {
@@ -286,7 +286,7 @@ export const level: Level = {
           deeper: [
             'Your database says “not sent”, but the email went out. The new worker can’t know.',
             'If you give the email provider the **same key** both times, and it supports keys, it recognizes the second request and doesn’t send again.',
-            'If it doesn’t support them, you have to choose. Mark it before sending, and you may lose an email. Mark it after, and you may send it twice. For an order confirmation, twice is better. Say that trade-off out loud.',
+            'If it doesn’t support them, you have to choose. Mark it before sending, and you may lose an email. Mark it after, and you may send it twice. For an order confirmation, twice is better. Write that choice down, so your team knows it.',
           ],
           animation: 'send-once',
         },
@@ -325,8 +325,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t retry anything that creates or changes something, such as a payment, without sending the same key again. The first try may have worked, and the customer would pay twice.',
       cost: 'If a service is already struggling, thousands of retries make it worse. That’s why you wait longer each time and stop after a few tries. Also, most queues deliver a job at least once, so it can run twice. Save a key for each message you’ve sent, called a dedupe key, and skip a message that’s already there.',
-      interviewLine:
-        'I retry with exponential backoff and jitter, and after a few tries it goes to a dead-letter queue with an alert.',
+      remember:
+        'Wait longer before each retry, plus a random time. After a few tries, move the job to a dead-letter queue and alert someone.',
       animation: 'retries-waiting-and-the-dead-letter-queue',
       questions: [
         {
@@ -390,7 +390,7 @@ export const level: Level = {
           deeper: [
             'These two are easy to mix up. The **dead-letter queue** is for jobs that **can’t** succeed. A duplicate is a job that succeeded **twice**.',
             'To stop duplicates, save a key for each message, such as “order 901, shipped, text”, with a unique rule and a status. Mark it “sent” only after the provider accepts it. A job that finds “sent” skips it. After a crash in between, it sends again with the same key, so the provider can ignore the repeat.',
-            'If you catch yourself answering “dead-letter queue” to a question about duplicates, stop and ask: did it fail, or did it happen twice?',
+            'So when something goes wrong with a message, ask first: did it fail, or did it happen twice?',
           ],
         },
         {
@@ -404,7 +404,7 @@ export const level: Level = {
           deeper: [
             'If all 1,000 wait exactly 4 seconds, they all come back together, and the provider falls over again. Then they all wait 8 seconds and do it once more.',
             'With **jitter**, each one waits a slightly different time, for example between 3 and 5 seconds. The same number of requests arrives spread out, and the provider can handle them.',
-            'The full phrase to use is **“exponential backoff with jitter”**. Interviewers know it and like to hear it.',
+            'The name for both together is **“exponential backoff with jitter”**. Search for it when you look for a library that does this for you.',
           ],
           animation: 'retries-waiting-and-the-dead-letter-queue',
         },
@@ -443,8 +443,7 @@ export const level: Level = {
       avoidWhen:
         'Don’t count in each server’s own memory. With ten servers, each one counts alone, so a customer could send ten times more than you wanted.',
       cost: 'If the limit is too low, you block good customers who are just busy. So give bigger customers a higher limit, and tell everyone how much they have left.',
-      interviewLine:
-        'I’d limit requests per customer with a counter in Redis and return 429, so there’s no noisy neighbor.',
+      remember: 'Count the requests of each customer in one shared place, such as Redis. Above the limit, answer 429.',
       animation: 'rate-limiting',
       questions: [
         {
@@ -488,7 +487,7 @@ export const level: Level = {
           deeper: [
             'It’s like an apartment building: one person plays loud music, and everyone suffers.',
             'It happens whenever customers **share** something: servers, a database, a queue. One store imports a million products, and all the others get slow.',
-            'Fixes, from simple to strong: limit requests **per customer**, give each one a fair turn in the queue, or move a very big customer to its own database. Mention it any time an interviewer says “many customers” or “multi-tenant”.',
+            'Fixes, from simple to strong: limit requests **per customer**, give each one a fair turn in the queue, or move a very big customer to its own database. Think of it whenever many customers share one system. Such a system is also called “multi-tenant”.',
           ],
           animation: 'rate-limiting',
         },
@@ -516,7 +515,7 @@ export const level: Level = {
             ['503', 'We’re overloaded or down'],
           ],
           setup: 'These are the codes an API uses most when it refuses a request.',
-          why: 'Knowing these makes your API answers sound precise.',
+          why: 'With the right code, the caller knows what to do next: log in, stop, or wait.',
           deeper: [
             '**401 and 403** are the pair people mix up. 401: I don’t know who you are, so log in or send a valid key. 403: I know who you are, and you still can’t do this.',
             '**429 and 503** are both “not now”. 429 is about **you**: you’re sending too much. 503 is about **us**: the service is overloaded or down for everyone.',
@@ -545,7 +544,7 @@ export const level: Level = {
       summary:
         'Authentication checks who you are. Authorization checks what you may do. You log in once, but the server checks both on every request.',
       example:
-        'In a hotel, you show your passport at the desk. That’s authentication. Your key card opens your room but not the others. That’s authorization.',
+        'You pick up a child from school. The teacher looks at your ID. That’s authentication. Then the teacher checks that this child’s list has your name. That’s authorization.',
       diagram: 'Request > who is it?* > may they see this?* > data',
       steps: [
         'The user logs in, and the server remembers them with a session or a signed token.',
@@ -556,8 +555,7 @@ export const level: Level = {
       useWhen: 'Use both checks in every system with accounts.',
       avoidWhen: 'Never trust a store ID or a price sent by the browser. Anyone can change it.',
       cost: 'With sessions, the server looks up the user on every request, so you need a fast store such as Redis. Signed tokens (JWT) don’t need that lookup, but you can’t easily cancel them, so let them expire after a few minutes.',
-      interviewLine:
-        'The store ID comes from the session, never from the browser, and I check permission on every request.',
+      remember: 'Take the store ID from the session, never from the browser, and check permission on every request.',
       animation: 'logins-and-permissions',
       questions: [
         {
@@ -597,7 +595,7 @@ export const level: Level = {
           why: 'Authentication is who you are. Authorization is what you may do.',
           deeper: [
             'The two words look similar, so here’s a trick. **Authentication** goes with authentic: are you really Ben? **Authorization** goes with authorized: are you allowed to do this?',
-            'Think of a hotel. At the desk you show your passport: that’s authentication. Your key card then opens your room and the gym, but not other rooms: that’s authorization.',
+            'Think of a school. Ben’s ID shows the teacher that he’s really Ben: that’s authentication. The list for each child says if Ben may take that child home: that’s authorization.',
             'You type your password once. But the server checks both **on every request**: is this session or token valid, and may this person do this?',
           ],
         },

@@ -22,8 +22,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t decide by a public ranking alone. It measures other people’s tasks, not yours. It’s good for finding a few models to try.',
       cost: 'Testing takes time, and new models come out often. So keep your test cases, and keep the model name in one place in your code.',
-      interviewLine:
-        'I’d set the must-haves, compare two or three models on our own test cases, and take the cheapest one that passes.',
+      remember:
+        'First leave out every model that misses a must-have. Then let your own test cases decide, not a public ranking.',
       questions: [
         {
           id: '16-0',
@@ -105,8 +105,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t use high effort for simple jobs, such as sorting an email. It’s slower and rarely better there.',
       cost: 'One hard question can use thousands of thinking tokens. If the output limit is too low, the thinking uses it all up, and you pay for a reply without an answer.',
-      interviewLine:
-        'I’d test a few effort levels on our own cases, take the lowest one that passes, and leave room for the thinking.',
+      remember:
+        'Take the lowest effort that passes your test cases, and leave room for the thinking in the output limit.',
       animation: 'thinking-before-answering',
       stepsInAnimation: [1],
       questions: [
@@ -194,8 +194,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t send pictures of pages if you only need the words. If you can copy the text out of the file, send only the text.',
       cost: 'One picture can cost a thousand tokens or more. Models make mistakes with small, blurry or rotated pictures, exact positions, and counting many things.',
-      interviewLine:
-        'I’d send a sharp, upright picture, ask for JSON, and check the values in code, because models misread small text.',
+      remember:
+        'Send a sharp, upright picture, ask for JSON, and check the values in code, because models misread small text.',
       questions: [
         {
           id: '16-8',
@@ -273,8 +273,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t repeat a request that’s wrong, such as error 400 or a wrong key. It fails every time. The same goes for a 429 because your credit is used up.',
       cost: 'Each new try makes the user wait longer. A long answer can take minutes, so a short timeout stops good answers. And a streamed answer can still break off in the middle.',
-      interviewLine:
-        'I’d set a timeout, retry a few times with longer and random waits, and then switch to a second model or a clear message.',
+      remember:
+        'Set a timeout and retry a few times, with longer and random waits. Then switch to a second model or tell the user.',
       animation: 'when-an-ai-call-fails',
       questions: [
         {
@@ -360,8 +360,8 @@ export const level: Level = {
       avoidWhen:
         'Don’t put real customer data in a free test account. With some free plans, the provider may use your text to improve its products. Use invented data.',
       cost: 'Automatic tools miss some names. And a label doesn’t make a text anonymous, because the rest can still show who it is. So you still protect the text.',
-      interviewLine:
-        'I’d send only what the task needs, replace names with labels, check the provider’s data terms, and delete logs after a fixed time.',
+      remember:
+        'Replace names with labels, check what the provider does with your text, and delete your logs after a fixed time.',
       animation: 'hiding-personal-data',
       questions: [
         {
