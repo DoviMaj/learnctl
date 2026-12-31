@@ -278,7 +278,8 @@
     font-size: 20px;
   }
   .lesson-how .steps {
-    grid-area: 2 / 2;
+    /* Beside the sentences too: many steps don't push them down */
+    grid-area: 2 / 2 / 4 / 3;
     order: 0;
     margin: -14px 0 0;
     padding: 0;

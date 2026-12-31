@@ -45,27 +45,27 @@ export const animations: AnimationSet = {
     },
     frames: [
       {
-        caption: 'Your app gets 1 million requests a day. Is that a lot?',
+        caption: '1 million requests a day. Is that a lot?',
         moves: [],
         states: { day: { text: '1 million' }, second: { text: 'how many?' } },
       },
       {
-        caption: 'Cut the day into its 86,400 seconds. Each second gets only a thin slice.',
+        caption: 'Cut the day into its 86,400 seconds. Each one gets a thin slice.',
         moves: [],
         states: {},
       },
       {
-        caption: 'In that slice are about 12 requests.',
+        caption: 'That’s about 12 requests.',
         moves: [],
         states: { second: { text: 'about 12' } },
       },
       {
-        caption: 'People don’t come evenly, so plan for a busy moment with 10 times as many.',
+        caption: 'For a busy moment, plan for 10 times as many.',
         moves: [],
         states: { second: { text: 'busy: 120' } },
       },
       {
-        caption: 'One database can often handle 1,000 per second. So one is enough, with lots of room.',
+        caption: 'One database can often handle 1,000, so one is enough.',
         moves: [],
         states: { database: { text: 'takes 1,000' } },
         appear: ['database'],
@@ -80,29 +80,27 @@ export const animations: AnimationSet = {
     },
     frames: [
       {
-        caption:
-          'SQL keeps data in tables, where all rows have the same fields. A document store keeps folders, and each can hold something else.',
+        caption: 'SQL keeps tables of equal rows. A document store keeps folders.',
         moves: [],
         states: {},
       },
       {
-        caption: 'An order only has the ID of its customer. A JOIN finds that customer in the other table.',
+        caption: 'An order has the ID of its customer, and a JOIN finds them.',
         moves: [],
         states: {},
       },
       {
-        caption: 'Tables have rules. Ana is already a customer, so a second row with her email is refused.',
+        caption: 'Ana is already in the table, so a second row with her email is refused.',
         moves: [],
         states: {},
       },
       {
-        caption: 'Ana’s cart is one folder with everything in it. You ask for it by its ID and get it all at once.',
+        caption: 'Her cart is one folder, with everything in it.',
         moves: [],
         states: {},
       },
       {
-        caption:
-          'Now a new question: who wants shoes? SQL can tell you. With folders, you may have to look into every one.',
+        caption: 'Who wants shoes? SQL can tell. You may have to look into every folder.',
         moves: [],
         states: {},
       },
