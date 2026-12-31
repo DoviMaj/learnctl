@@ -13,7 +13,7 @@ export interface ScheduledMove {
 
 /**
  * Moves start together, but one waits for the move before it if it leaves from where that one arrived, or if something
- * is still on its way between the same two places: their labels would lie on top of each other.
+ * is still on its way between the same two places: their labels would lie on top of each other. Content can say it too.
  */
 export function scheduleMoves(moves: AnimationMove[], moveMs: number) {
   let start = 0;
@@ -21,7 +21,7 @@ export function scheduleMoves(moves: AnimationMove[], moveMs: number) {
   const busyLines = new Set<string>();
   const scheduled = moves.map((move): ScheduledMove => {
     const line = lineName(move.from, move.to);
-    if (arrivedAt === move.from || busyLines.has(line)) {
+    if (move.isAfterLast || arrivedAt === move.from || busyLines.has(line)) {
       start += moveMs + PAUSE_BETWEEN_MOVES_MS;
       busyLines.clear();
     }

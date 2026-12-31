@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
-import { launchBrowser, openPage, VOICES } from './setup.ts';
+import { freePort, launchBrowser, openPage, VOICES } from './setup.ts';
 
-const PORT = 6187;
+const PORT = await freePort();
 const ADDRESS = `http://localhost:${PORT}/`;
 
 let server: ViteDevServer;

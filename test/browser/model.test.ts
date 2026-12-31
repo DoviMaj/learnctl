@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
-import { optionsOf } from '../../src/quiz/guess.ts';
-import { animationOf, SAMPLES, spokenInSamples } from '../../tools/animation-preview/samples.ts';
-import { launchBrowser, openPage } from './setup.ts';
+import { SAMPLES, spokenInSamples } from '../../tools/animation-preview/samples.ts';
+import { freePort, launchBrowser, openPage } from './setup.ts';
 
-const PORT = 6188;
+const PORT = await freePort();
 const ADDRESS = `http://localhost:${PORT}/tools/animation-preview/`;
 const STILL_FRAME_MS = 200;
 
@@ -34,7 +33,6 @@ async function openSample(name: string, options: BrowserContextOptions = {}) {
   return opened;
 }
 const heightOf = (page: Page) => page.locator('.animation').evaluate((card) => card.getBoundingClientRect().height);
-const currentSentence = (page: Page) => page.locator('.sentence-link[aria-current]').textContent();
 
 const SIZES = [
   { width: 320, height: 1000 },
@@ -42,8 +40,7 @@ const SIZES = [
   { width: 768, height: 1000 },
   { width: 1280, height: 1000 },
 ];
-for (const sample of SAMPLES) {
-  const { name, lesson } = sample;
+for (const { name } of SAMPLES) {
   test(`${name}: everything can be read at each step, and the card keeps its height`, async () => {
     const { page, problems } = await openSample(name, { reducedMotion: 'reduce' });
     const step = page.getByRole('button', { name: 'Next step' });
@@ -63,25 +60,9 @@ for (const sample of SAMPLES) {
     }
     assert.deepEqual(problems, []);
   });
-
-  test(`${name}: number keys answer, and the answer goes away at the next step`, async () => {
-    const { page, problems } = await openSample(name, { reducedMotion: 'reduce' });
-    const { whatNext } = lesson;
-    assert.ok(whatNext);
-    for (let frame = 0; frame < whatNext.frame; frame++) await page.keyboard.press('.');
-    await page.getByRole('group', { name: 'What happens next?' }).waitFor();
-    const right = optionsOf(whatNext).indexOf(whatNext.right);
-    await page.keyboard.press(String(right + 1));
-    await page.getByText('Correct', { exact: true }).waitFor();
-    await page.getByText(`${whatNext.frame + 1} of`).waitFor();
-    await page.keyboard.press('.');
-    assert.equal(await page.locator('.guess-answer:visible').count(), 0);
-    assert.equal(await currentSentence(page), animationOf(sample).frames[whatNext.frame + 1].caption);
-    assert.deepEqual(problems, []);
-  });
 }
 
-test('nothing plays by itself, and Play shows all until the question', async () => {
+test('nothing plays by itself, and Play goes on to the next step', async () => {
   const { page } = await openSample('cs-binary');
   await page.waitForTimeout(4000);
   await page.getByText('1 of 5').waitFor();
@@ -89,24 +70,4 @@ test('nothing plays by itself, and Play shows all until the question', async () 
   await page.getByText('2 of 5').waitFor();
   await page.keyboard.press('Space');
   await page.getByRole('button', { name: /^Play/ }).waitFor();
-});
-
-test('the voice reads the question, waits for a number key and goes on with the answer', async () => {
-  const { page, problems } = await openSample('cs-collisions');
-  const { whatNext } = SAMPLES[2].lesson;
-  assert.ok(whatNext);
-  const lines = await page.evaluate(() => window.inside.spokenLines(true).map(({ text }) => text));
-  const question = lines.findIndex((text) => text.startsWith(whatNext.question));
-  await page.keyboard.press('l');
-  await page.waitForFunction((line) => window.inside.currentLine() === line, question);
-  await page.getByRole('group', { name: 'What happens next?' }).waitFor();
-  const wrong = optionsOf(whatNext).indexOf(whatNext.wrong[0]);
-  await page.keyboard.press(String(wrong + 1));
-  await page.waitForFunction((line) => window.inside.currentLine() === line, question + 1);
-  await page.getByText('Not quite').and(page.locator('[role=status] *')).waitFor();
-  await page.waitForFunction((line) => window.inside.currentLine() === line, question + 2);
-  // The next sentence follows, and the answer has gone
-  await page.waitForFunction((line) => window.inside.currentLine() === line, question + 3);
-  assert.equal(await currentSentence(page), lines[question + 3]);
-  assert.deepEqual(problems, []);
 });

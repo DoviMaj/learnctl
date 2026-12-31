@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
 import { chromium, type BrowserContextOptions, type Browser, type Page } from 'playwright-core';
 import { keyOf, spokenText } from '../../src/voice/speech-text.ts';
 import { sentencesOfApp } from '../../tools/sentences.ts';
@@ -8,6 +9,17 @@ export const VOICES: Voice[] = JSON.parse(readFileSync(new URL('../../voices/voi
 
 export const launchBrowser = () =>
   chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true, args: ['--mute-audio'] });
+
+/** A port that nobody uses, so that the tests of several worktrees can run at the same time. */
+export const freePort = () =>
+  new Promise<number>((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', reject);
+    probe.listen(0, 'localhost', () => {
+      const { port } = probe.address() as AddressInfo;
+      probe.close(() => resolve(port));
+    });
+  });
 
 // The real recordings aren't in git. These stand in: MP3 frames of silence, 24 ms each, for every listed sentence.
 const FRAME_BYTES = 120;

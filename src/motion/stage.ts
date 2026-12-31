@@ -4,13 +4,19 @@ import type { Animation, CellTone, NodeState, StagePlace } from '../content/type
 /** Nodes have a name under them, so they stand a little higher than their place says. */
 export const nodeTop = (y: number) => y * 0.91 - 2.5;
 
-/** The middle of a node, as percentages of the stage. */
-export const centreOf = ({ nodes }: Animation, name: string) => ({ x: nodes[name].x, y: nodeTop(nodes[name].y) });
-
 /** "slots[2]" is cell 2 of the row slots. A name without a number is a node or a whole row. */
 export function readPlace(place: StagePlace) {
   const [, name, cell] = /^(.+?)(?:\[(\d+)\])?$/.exec(place) ?? ['', place];
   return { name, cell: cell === undefined ? undefined : Number(cell) };
+}
+
+/** The middle of a node, a row or a cell, as percentages of the stage. */
+export function centreOf({ nodes, rows }: Animation, place: StagePlace) {
+  const { name, cell } = readPlace(place);
+  const row = rows?.[name];
+  if (!row) return { x: nodes[name].x, y: nodeTop(nodes[name].y) };
+  const middle = (row.cells.length - 1) / 2;
+  return { x: 50 + ((cell ?? middle) - middle) * row.cellWidth, y: row.y };
 }
 
 export interface ShownRow {
@@ -28,8 +34,11 @@ export interface Picture {
 const withoutNulls = <T>(values: Record<string, T | null>) =>
   Object.fromEntries(Object.entries(values).filter((entry): entry is [string, T] => entry[1] !== null));
 
-function rowAfter({ model, frames }: Animation, name: string, settled: number): ShownRow {
-  const cells = [...(model?.rows[name].cells ?? [])];
+const rowsOf = ({ rows, model }: Animation) => model?.rows ?? rows ?? {};
+
+function rowAfter(animation: Animation, name: string, settled: number): ShownRow {
+  const { frames } = animation;
+  const cells = [...rowsOf(animation)[name].cells];
   let pointers: Record<string, number | null> = {};
   for (const frame of frames.slice(0, settled + 1)) {
     const change = frame.rows?.[name];
@@ -58,7 +67,7 @@ export function pictureAt(animation: Animation, frame: number, isSettled: boolea
   const settled = isSettled ? frame : frame - 1;
   const tellsAgainFrom = animation.frames.findLastIndex(({ startsOver }, index) => startsOver && index <= frame);
   const done = animation.frames.slice(Math.max(0, tellsAgainFrom), settled + 1);
-  const names = Object.keys(animation.model?.rows ?? {});
+  const names = Object.keys(rowsOf(animation));
   const rows = names.map((name) => [name, rowAfter(animation, name, landed.has(name) ? frame : settled)]);
   return {
     states: Object.assign({}, ...done.map(({ states }) => states)),

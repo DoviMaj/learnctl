@@ -34,10 +34,7 @@ const inside = {
   },
   /** What the voice says on this screen, with or without leading the animation. */
   spokenLines: (isNarrated: boolean) =>
-    linesOnScreen({ isNarrated }).map(({ parts, narrated }) => ({
-      text: parts.join(' '),
-      frame: narrated?.line.frame,
-    })),
+    linesOnScreen({ isNarrated }).map(({ parts, frame }) => ({ text: parts.join(' '), frame: frame?.index })),
   hasClip: (part: string) => clipOf(part) !== undefined,
 
   /** Boxes and texts of the animation that cover each other or stick out of the stage. */
@@ -98,11 +95,6 @@ const inside = {
   lessonsWithScene: () =>
     content.LEVELS.flatMap((level) => level.lessons)
       .filter(({ animation }) => animation && sceneOf(content.animationByName(animation)))
-      .map(({ id }) => id),
-  /** With the question "what happens next?". */
-  lessonsWithQuestion: () =>
-    content.LEVELS.flatMap((level) => level.lessons)
-      .filter(({ whatNext }) => whatNext)
       .map(({ id }) => id),
   /** Names in a scene that cover each other or stick out of the screen, at any moment of this time. */
   async watchScene(durationMs: number) {

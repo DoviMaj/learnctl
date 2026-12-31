@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { bigQuizLength, hoursText, pathSummary, quizTitle } from '../content/course-text.ts';
 import {
+  bigQuizAfter,
   bigQuizById,
   lessonById,
   lessonsOfPath,
@@ -76,12 +77,6 @@ function stateText(progress: Progress, level: CourseLevel) {
   return readCount > 0 ? `${readCount} of ${level.lessons.length} on${built}` : '';
 }
 
-/** The quiz after the last level of its group. */
-const quizAfter = (level: CourseLevel) => {
-  const quiz = bigQuizById(level.bigQuiz);
-  return quiz.levels.at(-1)?.id === level.id ? quiz : undefined;
-};
-
 function BigQuizRow({ quiz, next }: { quiz: BigQuiz; next: NextStep }) {
   const score = useProgress((progress) => progress.bigQuizScores[quiz.id]);
   const isNext = next !== null && 'bigQuiz' in next && next.bigQuiz === quiz.id;
@@ -104,7 +99,7 @@ function LevelContent({ level, next }: { level: CourseLevel; next: NextStep }) {
   const project = projectOfLevel(level.id);
   const isBuilt = progress.projects[level.id]?.isDone ?? false;
   const isQuizNext = next !== null && 'levelQuiz' in next && next.levelQuiz === level.id;
-  const bigQuiz = quizAfter(level);
+  const bigQuiz = bigQuizAfter(level);
   return (
     <>
       <ol>
@@ -173,7 +168,7 @@ interface LevelsProps {
 /** Every level is one row. One is open at a time. */
 function LevelList({ levels, next, open, onOpen }: LevelsProps) {
   const progress = useProgress();
-  const finalQuiz = bigQuizById(levels[0].level.bigQuiz);
+  const lastQuiz = bigQuizAfter(levels[levels.length - 1].level);
   const opened = useRef<HTMLButtonElement>(null);
   const lastOpen = useRef(open);
   // The level that closes above it can pull the row behind the bar
@@ -213,7 +208,7 @@ function LevelList({ levels, next, open, onOpen }: LevelsProps) {
           </section>
         );
       })}
-      {finalQuiz.isFinal && <BigQuizRow quiz={finalQuiz} next={next} />}
+      {lastQuiz?.isFinal && <BigQuizRow quiz={lastQuiz} next={next} />}
     </div>
   );
 }

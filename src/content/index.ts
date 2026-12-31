@@ -1,20 +1,21 @@
 // Every path, level and lesson in the order they are shown.
 // To add a path, make a folder like the others and name its path.ts at the end of PATHS: the chosen path is remembered
 // by its place. To add a level, name it in a section of its path.ts: its id, not its place, is what progress remembers.
+import { path as agenticCoding } from './agentic-coding/path.ts';
 import { path as llms } from './llms/path.ts';
 import { path as security } from './security/path.ts';
 import { path as systemDesign } from './system-design/path.ts';
 import type { AnimationSet, Lesson, Level, Path, Project, Question, Section } from './types.ts';
 
-export const PATHS: Path[] = [systemDesign, security, llms];
+export const PATHS: Path[] = [systemDesign, security, llms, agenticCoding];
 
 export interface CourseLevel extends Level {
   /** The number people see: every path starts at 1. */
   number: number;
   path: number;
   section: Section['name'];
-  /** The id of the bigger quiz that asks about it. */
-  bigQuiz: number;
+  /** The id of the bigger quiz that asks about it. undefined: its path isn't finished and has none yet. */
+  bigQuiz?: number;
 }
 
 export interface BigQuiz {
@@ -33,7 +34,7 @@ function found<T>(value: T | undefined, what: string): T {
 export const LEVELS: CourseLevel[] = [];
 export const BIG_QUIZZES: BigQuiz[] = [];
 
-PATHS.forEach(({ sections, finalQuiz }, path) => {
+PATHS.forEach(({ sections, finalQuiz, moreToCome }, path) => {
   let number = 1;
   const addQuiz = (id: number, name: string): BigQuiz => {
     const quiz = { id, name, path, isFinal: finalQuiz !== undefined, levels: [] };
@@ -42,11 +43,13 @@ PATHS.forEach(({ sections, finalQuiz }, path) => {
   };
   const pathQuiz = finalQuiz && addQuiz(finalQuiz.id, finalQuiz.name);
   for (const section of sections) {
-    const quiz = pathQuiz ?? addQuiz(found(section.quizId, `quiz for ${section.name}`), section.name);
+    const hasNoQuizYet = moreToCome !== undefined && section.quizId === undefined;
+    const sectionQuiz = () => addQuiz(found(section.quizId, `quiz for ${section.name}`), section.name);
+    const quiz = pathQuiz ?? (hasNoQuizYet ? undefined : sectionQuiz());
     for (const level of section.levels) {
-      const courseLevel = { ...level, number: number++, path, section: section.name, bigQuiz: quiz.id };
+      const courseLevel = { ...level, number: number++, path, section: section.name, bigQuiz: quiz?.id };
       LEVELS.push(courseLevel);
-      quiz.levels.push(courseLevel);
+      quiz?.levels.push(courseLevel);
     }
   }
 });
@@ -70,6 +73,11 @@ export const bigQuizById = (id: number) =>
     BIG_QUIZZES.find((quiz) => quiz.id === id),
     `bigger quiz ${id}`,
   );
+/** The bigger quiz that ends with this level. */
+export function bigQuizAfter(level: CourseLevel): BigQuiz | undefined {
+  const quiz = level.bigQuiz === undefined ? undefined : bigQuizById(level.bigQuiz);
+  return quiz?.levels.at(-1)?.id === level.id ? quiz : undefined;
+}
 export const hasLesson = (id: number) => lessons.has(id);
 export const hasQuestion = (id: string) => questions.has(id);
 export const lessonById = (id: number) => found(lessons.get(id), `lesson ${id}`).lesson;

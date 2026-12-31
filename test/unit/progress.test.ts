@@ -4,6 +4,7 @@ import { LEVELS, lessonOfQuestion } from '../../src/content/index.ts';
 import { fingerprint, mergeProgress } from '../../src/progress/merge.ts';
 import { dayOf, daysInARow, missedInPath, nextStep } from '../../src/progress/status.ts';
 import { EMPTY_PROGRESS, readProgress, type Progress } from '../../src/progress/types.ts';
+import { afterQuiz, newQuiz } from '../../src/quiz/quiz.ts';
 
 const progress = (change: Partial<Progress>): Progress => ({ ...EMPTY_PROGRESS, ...change });
 const SCORE = { best: 7, times: 1 };
@@ -88,6 +89,17 @@ test('the next step is a lesson, then its quiz, then the bigger quiz, then nothi
   const allButFinal = progress({ path: 1, readLessons, levelScores });
   assert.deepEqual(nextStep(allButFinal), { bigQuiz: 3 });
   assert.equal(nextStep({ ...allButFinal, bigQuizScores: { 3: SCORE } }), null);
+});
+
+test('a path without a bigger quiz yet is done after its last level', () => {
+  const inPath = LEVELS.filter(({ bigQuiz }) => bigQuiz === undefined);
+  const [{ path }] = inPath;
+  const readLessons = read(inPath.flatMap(({ lessons }) => lessons.map(({ id }) => id)));
+  const levelScores = Object.fromEntries(inPath.map(({ id }) => [id, SCORE]));
+  assert.deepEqual(nextStep(progress({ path, readLessons })), { levelQuiz: inPath[0].id });
+  assert.equal(nextStep(progress({ path, readLessons, levelScores })), null);
+  const quiz = newQuiz({ kind: 'level', id: inPath[inPath.length - 1].id }, EMPTY_PROGRESS);
+  assert.equal(afterQuiz(quiz, progress({ path, levelScores })), null);
 });
 
 test('days in a row count to yesterday until today has a quiz', () => {

@@ -16,6 +16,7 @@
     "coverage": "node tools/coverage.ts",
     "format": "prettier --write .",
     "check": "prettier --check . && oxlint --deny-warnings && tsc",
+    "check:wording": "node tools/check-wording.ts",
     "test": "node --test \"test/unit/*.test.ts\"",
     "test:browser": "vite build && node --test --test-concurrency=1 \"test/browser/*.test.ts\"",
     "test:voices": "node --test test/voices.test.ts"

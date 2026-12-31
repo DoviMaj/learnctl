@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { scrollBehavior } from '../motion/motion.ts';
 import { updateProgress, useProgress } from '../progress/progress.ts';
-import { isOpeningAsked, moveAfterReading } from '../session.ts';
+import { moveAfterReading } from '../session.ts';
 import { hasDeviceVoice, playDeviceVoice } from './device-player.ts';
 import { linesOnScreen, narrationsOnScreen, type Line, type Narration } from './lines.ts';
 import { SpeechError, type SpeechProblem } from './player.ts';
@@ -12,8 +12,6 @@ import { useVoices } from './voices.ts';
 /** 0.5 to 2, in steps of 0.1. */
 export const RATES = Array.from({ length: 16 }, (_, index) => (index + 5) / 10);
 const PAUSE_BETWEEN_SCREENS_MS = 650;
-/** How long the voice waits for a guess before it goes on by itself. */
-const THINKING_MS = 8000;
 const TOP_BAR_HEIGHT = 70;
 const ACTION_BAR_HEIGHT = 110;
 
@@ -42,12 +40,6 @@ function markLine(element?: HTMLElement) {
   if (!element) return;
   element.dataset.reading = '';
   scrollToLine(element);
-}
-
-/** What to mark for a line. For a question in an animation, that's only the question. */
-function elementOf({ element, narrated }: Line) {
-  const question = narrated?.line.kind === 'question' && element.querySelector<HTMLElement>('.what-next');
-  return question || element;
 }
 
 const PROBLEMS: Record<SpeechProblem, string> = {
@@ -79,24 +71,15 @@ function chooseVoiceFor(mayUseRecordings: boolean) {
   return mayUseRecordings && hasRecordings(lines) ? { lines, play: playRecordings, isRecording: true } : null;
 }
 
-/** Lines that are read in one go. Each line of an animation stands alone, because the animation decides when to go on. */
+/** Lines that are read in one go. Each caption of an animation stands alone, because its frame decides when to go on. */
 function piecesOf(lines: Line[], from: number) {
   const pieces: { from: number; to: number }[] = [];
   for (let line = from; line < lines.length; line++) {
     const last = pieces.at(-1);
-    if (last && !lines[line].narrated && !lines[line - 1].narrated) last.to = line + 1;
+    if (last && !lines[line].frame && !lines[line - 1].frame) last.to = line + 1;
     else pieces.push({ from: line, to: line + 1 });
   }
   return pieces;
-}
-
-const wait = (delayMs: number) => new Promise((resolve) => setTimeout(resolve, delayMs));
-
-/** What the animation does while a line of it is read. Ends when its moves have arrived. */
-function moveWith({ narration, line }: NonNullable<Line['narrated']>, signal: AbortSignal) {
-  if (line.kind === 'caption') return narration.playFrame(line.frame, signal);
-  if (line.kind === 'question') narration.ask();
-  return undefined;
 }
 
 export async function readScreen(from = 0, mayUseRecordings = true) {
@@ -111,32 +94,24 @@ export async function readScreen(from = 0, mayUseRecordings = true) {
   const { signal } = controller;
   const mine = { controller, line: from, isRecording };
   reading = mine;
-  for (const { narrated } of lines.slice(from)) if (narrated?.line.frame === 0) narrated.narration.waitAtStart();
+  for (const { frame } of lines.slice(from)) if (frame?.index === 0) frame.narration.waitAtStart();
   const onLine = (line: number) => {
     mine.line = line;
-    markLine(elementOf(lines[line]));
+    markLine(lines[line].element);
   };
   try {
     for (const piece of piecesOf(lines, from)) {
-      const { narrated } = lines[piece.from];
-      const isQuestion = narrated?.line.kind === 'question';
-      if (isQuestion && !narrated?.narration.isQuestionOpen()) continue;
-      const moves = narrated && moveWith(narrated, signal);
+      const { frame } = lines[piece.from];
+      const moves = frame?.narration.playFrame(frame.index, signal);
       const { readingRate: rate } = useProgress.getState();
       await play(lines, { ...piece, rate, signal, onLine });
       // The next frame waits for both: the voice and what moves on the screen
       await moves;
       if (signal.aborted) return;
-      if (isQuestion) {
-        // An answer in the meantime starts the voice again, at the next frame
-        await wait(THINKING_MS);
-        if (signal.aborted) return;
-        narrated?.narration.skipQuestion();
-      }
-      if (narrated && narrated.line === narrated.narration.lines.at(-1)) narrated.narration.finish();
+      if (frame && frame.index === frame.narration.captions.length - 1) frame.narration.finish();
     }
     markLine();
-    await wait(isOpeningAsked() ? THINKING_MS : PAUSE_BETWEEN_SCREENS_MS);
+    await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_SCREENS_MS));
     if (!signal.aborted && !moveAfterReading()) stopReading();
   } catch (error) {
     if (signal.aborted) return;
@@ -151,14 +126,10 @@ export async function readScreen(from = 0, mayUseRecordings = true) {
   }
 }
 
-/** Moves the voice to one frame of an animation, or to the question before it. */
-export function readFrame(narration: Narration, frame: number) {
+/** Moves the voice to one frame of an animation. */
+export function readFrame(narration: Narration, index: number) {
   const { lines } = chooseVoiceFor(true) ?? { lines: [] };
-  const first = narration.isQuestionOpen() ? ['question', 'caption'] : ['caption'];
-  const line = lines.findIndex(
-    ({ narrated }) =>
-      narrated?.narration === narration && narrated.line.frame === frame && first.includes(narrated.line.kind),
-  );
+  const line = lines.findIndex(({ frame }) => frame?.narration === narration && frame.index === index);
   if (line >= 0) void readScreen(line);
 }
 

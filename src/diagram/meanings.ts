@@ -4,6 +4,37 @@
 import type { PieceName } from './pieces.tsx';
 
 const RULES: [piece: PieceName, matches: RegExp][] = [
+  // Work with an agent
+  ['chip', /^(ai agent|start the agent)$/i],
+  ['list', /^(small task|plan|short entry is always there)$/i],
+  ['question', /^(does it work|red or green|the right one|what’s missing|does the task fit)\?$/i],
+  ['questions', /^surprises first$/i],
+  ['check', /^(done|same test passes|normal case works|all green)$/i],
+  ['cross', /^(test fails|two corrections failed)$/i],
+  ['turn', /^(go back \+ new chat|mistakes go back)/i],
+  ['pencil', /^(you correct it|one short line|change one thing)$/i],
+  ['book', /^read the (project|whole how-to)$/i],
+  ['wall', /^(set limits|limit outside)/i],
+  ['safe', /^(hide secrets|nothing to lose)$/i],
+  ['basket', /^nothing( there)?$/i],
+  ['warning', /^(risky parts|error)$/i],
+  ['bug', /^small mistake$/i],
+  ['target', /^the result you meant$/i],
+  ['code', /^small step$/i],
+  ['signpost', /^next step$/i],
+  ['papers', /^the rest$/i],
+  ['box', /^new package/i],
+  ['download', /^install$/i],
+  ['repeat', /^twice$/i],
+  ['chat', /^every new chat/i],
+  ['gear', /^do the steps$/i],
+  ['keyboard', /^one command$/i],
+  ['person', /^you$/i],
+  ['dice', /^usually holds$/i],
+  ['lock', /^holds$/i],
+  ['picture', /^record what it does/i],
+  ['scales', /^what has changed\?$/i],
+
   // Attacks, and what stops them
   ['bug', /^(attacker|bad site|threats$|tries to leak)/i],
   ['warning', /^(biggest risk|still failing|check crashes|now 6|failures$|1,000 may fail)/i],

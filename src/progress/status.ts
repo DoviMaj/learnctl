@@ -1,6 +1,6 @@
 // Questions about someone's progress that several screens ask.
 import {
-  bigQuizById,
+  bigQuizAfter,
   hasQuestion,
   levelOfLesson,
   lessonsOfPath,
@@ -42,10 +42,9 @@ export function nextStep(progress: Progress): NextStep {
       const [unread] = unreadLessons(progress, level);
       return unread ? { lesson: unread.id, level: level.id } : { levelQuiz: level.id };
     }
-    const quiz = bigQuizById(level.bigQuiz);
-    const isLast = quiz.levels.at(-1)?.id === level.id;
-    const isReady = quiz.levels.every(({ id }) => progress.levelScores[id]);
-    if (isLast && isReady && !progress.bigQuizScores[quiz.id]) return { bigQuiz: quiz.id };
+    const quiz = bigQuizAfter(level);
+    const isReady = quiz?.levels.every(({ id }) => progress.levelScores[id]);
+    if (quiz && isReady && !progress.bigQuizScores[quiz.id]) return { bigQuiz: quiz.id };
   }
   const unread = lessonsOfPath(progress.path).find((lesson) => !isRead(progress, lesson));
   if (!unread) return null;
@@ -55,7 +54,7 @@ export function nextStep(progress: Progress): NextStep {
 /** The quizzes of the open path, and how many of them were taken. */
 export function quizCount(progress: Progress) {
   const levels = levelsOfPath(progress.path);
-  const bigQuizzes = new Set(levels.map((level) => level.bigQuiz));
+  const bigQuizzes = new Set(levels.flatMap((level) => level.bigQuiz ?? []));
   const taken =
     levels.filter(({ id }) => progress.levelScores[id]).length +
     [...bigQuizzes].filter((id) => progress.bigQuizScores[id]).length;

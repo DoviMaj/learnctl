@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
-import { launchBrowser, openPage } from './setup.ts';
+import { freePort, launchBrowser, openPage } from './setup.ts';
 import { visitEverything } from './walk.ts';
 
-const PORT = Number(process.env.TEST_PORT ?? 5187);
+const PORT = await freePort();
 const ADDRESS = `http://localhost:${PORT}/`;
 const WIDTHS = [320, 360, 393, 430];
 

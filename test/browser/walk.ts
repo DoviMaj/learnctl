@@ -77,14 +77,6 @@ async function visitLessons(page: Page, visit: Visit) {
       await visit(`scene of lesson ${lesson}, step ${step}`);
     }
   }
-  for (const lesson of await page.evaluate(() => window.inside.lessonsWithQuestion())) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
-    const options = page.locator('.what-next .option');
-    while ((await options.count()) === 0) await next.click();
-    await visit(`what happens next, lesson ${lesson}`);
-    await options.first().click();
-    await visit(`what happens next, lesson ${lesson}, answered`);
-  }
 
   await page.evaluate(() => window.inside.showLesson(0, 1));
   await page.getByRole('switch', { name: 'Read aloud' }).click();

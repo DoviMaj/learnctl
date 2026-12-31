@@ -2,6 +2,7 @@
 import { bigQuizLength, lessonsOfQuiz } from '../content/course-text.ts';
 import {
   LEVELS,
+  bigQuizAfter,
   bigQuizById,
   hasQuestion,
   lessonOfQuestion,
@@ -149,15 +150,11 @@ export type AfterQuiz = { bigQuiz: number } | { level: number; lesson: number } 
 /** What to do after a level or bigger quiz: the bigger quiz it completes, or the next level of the path. */
 export function afterQuiz({ about }: Quiz, progress: Progress): AfterQuiz {
   if (about.kind !== 'level' && about.kind !== 'big') return null;
-  const bigQuiz = bigQuizById(about.kind === 'level' ? levelById(about.id).bigQuiz : about.id);
-  const lastLevel = bigQuiz.levels[bigQuiz.levels.length - 1].id;
-  const completesBigQuiz =
-    about.kind === 'level' &&
-    about.id === lastLevel &&
-    bigQuiz.levels.every(({ id }) => progress.levelScores[id]) &&
-    !progress.bigQuizScores[bigQuiz.id];
-  if (completesBigQuiz) return { bigQuiz: bigQuiz.id };
-  const done = levelById(about.kind === 'level' ? about.id : lastLevel);
+  const done = about.kind === 'level' ? levelById(about.id) : bigQuizById(about.id).levels.at(-1);
+  if (!done) return null;
+  const bigQuiz = about.kind === 'level' ? bigQuizAfter(done) : undefined;
+  const isReady = bigQuiz?.levels.every(({ id }) => progress.levelScores[id]);
+  if (bigQuiz && isReady && !progress.bigQuizScores[bigQuiz.id]) return { bigQuiz: bigQuiz.id };
   const next = LEVELS[LEVELS.indexOf(done) + 1];
   if (next?.path !== progress.path) return null;
   const lesson = next.lessons.find((candidate) => !isRead(progress, candidate)) ?? next.lessons[0];

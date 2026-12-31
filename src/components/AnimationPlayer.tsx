@@ -1,14 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import type { Animation, AnimationMove, AskingLesson } from '../content/types.ts';
+import type { Animation, AnimationMove } from '../content/types.ts';
 import { carry, clearCargo } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
 import { scheduleMoves, type ScheduledMove } from '../motion/schedule.ts';
 import { readPlace } from '../motion/stage.ts';
-import { SKIPPED, spokenGuess } from '../quiz/guess.ts';
-import { answerGuess, useSession, whatNextKey } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
-import { narrates, type NarratedLine, type Narration } from '../voice/lines.ts';
+import { narrates, type Narration } from '../voice/lines.ts';
 import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
 import { sceneOf } from '../worlds/index.ts';
 import { InBottomBar } from './bottom-bar.tsx';
@@ -20,7 +18,6 @@ import { Sentences } from './Sentences.tsx';
 import { Stage } from './Stage.tsx';
 import { classes } from './style.ts';
 import { Transcript } from './Transcript.tsx';
-import { WhatNextAnswer, WhatNextQuestion } from './WhatNext.tsx';
 
 const MOVE_MS = 1100;
 /** A road is longer than a line. Two vans in a row still arrive within three seconds. */
@@ -34,20 +31,11 @@ interface Step {
   /**
    * arriving: the nodes appear. playing: frame after frame by itself. stepped: this frame moves, then waits for the
    * person. waiting: the voice reads what stands above. narrated: this frame moves while the voice reads its caption.
-   * asking: the question about the next frame is open.
    */
-  mode: 'arriving' | 'playing' | 'stepped' | 'paused' | 'finished' | 'waiting' | 'narrated' | 'asking';
-  /** For "asking": how the next frame starts. */
-  goesOnAs?: 'playing' | 'stepped' | 'narrated';
+  mode: 'arriving' | 'playing' | 'stepped' | 'paused' | 'finished' | 'waiting' | 'narrated';
   /** For "paused": the voice waits too, and goes on with the animation. */
   isVoiceWaiting?: boolean;
   whenArrived?: () => void;
-}
-
-/** The step that shows a frame, or the open question before it. */
-function enter(frame: number, mode: 'playing' | 'stepped', stop: Stop | undefined): Step {
-  const isAsked = stop?.frame === frame && stop.isOpen();
-  return isAsked ? { frame: frame - 1, mode: 'asking', goesOnAs: mode } : { frame, mode };
 }
 
 const scheduleOf = (animation: Animation, frame: number) =>
@@ -58,61 +46,21 @@ const APPEAR = [
   { opacity: 1, transform: 'none' },
 ];
 
-/** The question that stops the animation of a lesson, until it's answered or skipped. */
-interface Stop {
-  frame: number;
-  isOpen: () => boolean;
-  skip: () => void;
-}
-
-function stopOf(lesson: AskingLesson | undefined): Stop | undefined {
-  if (!lesson?.whatNext) return undefined;
-  const { id, whatNext } = lesson;
-  const key = whatNextKey(id);
-  return {
-    frame: whatNext.frame,
-    isOpen: () => useSession.getState().guesses[key] === undefined,
-    skip: () => answerGuess(key, whatNext, SKIPPED),
-  };
-}
-
-function narratedLines({ frames }: Animation, lesson?: AskingLesson): NarratedLine[] {
-  const whatNext = lesson?.whatNext;
-  return frames.flatMap(({ caption }, frame): NarratedLine[] => {
-    const line: NarratedLine = { parts: [caption], frame, kind: 'caption' };
-    if (!whatNext || whatNext.frame !== frame) return [line];
-    return [
-      { parts: spokenGuess(whatNext), frame, kind: 'question' },
-      line,
-      { parts: [whatNext.why], frame, kind: 'answer' },
-    ];
-  });
-}
-
 /** Lets the voice lead the animation, as long as Listen is on. */
-function narrationFor(
-  animation: Animation,
-  lesson: AskingLesson | undefined,
-  setStep: Dispatch<SetStateAction<Step>>,
-): Narration {
+function narrationFor(animation: Animation, setStep: Dispatch<SetStateAction<Step>>): Narration {
   const last = animation.frames.length - 1;
-  const stop = stopOf(lesson);
   return {
-    lines: narratedLines(animation, lesson),
+    captions: animation.frames.map(({ caption }) => caption),
     waitAtStart: () => setStep({ frame: 0, mode: 'waiting' }),
     playFrame: (frame, signal) =>
       new Promise((resolve) => {
         signal.addEventListener('abort', () => resolve());
         setStep({ frame, mode: 'narrated', whenArrived: resolve });
       }),
-    ask: () => stop && setStep({ frame: stop.frame - 1, mode: 'asking', goesOnAs: 'narrated' }),
-    isQuestionOpen: () => stop?.isOpen() ?? false,
-    skipQuestion: () => stop?.skip(),
     finish: () => setStep({ frame: last, mode: 'finished' }),
     release: () =>
       setStep((step) => {
         if (step.mode === 'waiting') return { frame: 0, mode: 'playing' };
-        if (step.goesOnAs === 'narrated') return { ...step, goesOnAs: 'playing' };
         return step.mode === 'narrated' || step.isVoiceWaiting ? { frame: step.frame, mode: 'paused' } : step;
       }),
   };
@@ -128,8 +76,7 @@ function rowsReachedBy(moves: ScheduledMove[], time: number) {
 
 const NO_ROWS: ReadonlySet<string> = new Set();
 
-/** With a lesson, its question "what happens next?" stops the animation once. */
-export function AnimationPlayer({ animation, lesson }: { animation: Animation; lesson?: AskingLesson }) {
+export function AnimationPlayer({ animation }: { animation: Animation }) {
   const lastFrame = animation.frames.length - 1;
   const stage = useRef<HTMLDivElement>(null);
   const timeline = useRef<HTMLElement>(null);
@@ -141,13 +88,12 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
     frame: 0,
     mode: model || hasReducedMotion() ? 'stepped' : 'arriving',
   }));
-  const narration = useMemo(() => narrationFor(animation, lesson, setStep), [animation, lesson]);
-  const stop = useMemo(() => stopOf(lesson), [lesson]);
+  const narration = useMemo(() => narrationFor(animation, setStep), [animation]);
   // The step whose moves have all arrived. Until then the results of the frame before stand under the nodes.
   const [settled, setSettled] = useState<Step | null>(null);
   const [landing, setLanding] = useState<{ step: Step; rows: ReadonlySet<string> } | null>(null);
   const { frame, mode } = step;
-  const isSettled = settled === step || mode === 'paused' || mode === 'finished' || mode === 'asking';
+  const isSettled = settled === step || mode === 'paused' || mode === 'finished';
   const { caption } = animation.frames[frame];
 
   useLayoutEffect(() => {
@@ -190,7 +136,7 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           const grow = [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }];
           timeline.current?.animate(grow, { duration: restMs, fill: 'forwards' });
         }
-        later(() => setStep(frame < lastFrame ? enter(frame + 1, mode, stop) : { frame, mode: 'finished' }), restMs);
+        later(() => setStep(frame < lastFrame ? { frame: frame + 1, mode } : { frame, mode: 'finished' }), restMs);
       }
     }
     const bar = timeline.current;
@@ -201,27 +147,13 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
       clearRoads(element);
       for (const running of bar?.getAnimations() ?? []) running.cancel();
     };
-  }, [animation, scene, stop, step, frame, mode, lastFrame]);
+  }, [animation, scene, step, frame, mode, lastFrame]);
 
   const isWithVoice = mode === 'waiting' || mode === 'narrated';
-  const isLedByVoice = isWithVoice || step.isVoiceWaiting || step.goesOnAs === 'narrated';
+  const isLedByVoice = isWithVoice || step.isVoiceWaiting;
   const isRunning = mode === 'playing' || mode === 'arriving' || isWithVoice;
   const isAtEnd = frame === lastFrame;
-  /** From the question to the frame that answers it. */
-  const goOn = () => {
-    if (!stop) return;
-    if (step.goesOnAs === 'narrated') readFrame(narration, stop.frame);
-    else setStep({ frame: stop.frame, mode: step.goesOnAs ?? 'playing' });
-  };
-  const skipQuestion = () => {
-    stop?.skip();
-    goOn();
-  };
   const togglePlay = () => {
-    if (mode === 'asking') {
-      skipQuestion();
-      return;
-    }
     if (isRunning) {
       if (isWithVoice) pauseReading();
       setStep({ frame, mode: 'paused', isVoiceWaiting: isWithVoice });
@@ -232,9 +164,8 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
     }
   };
   const moveTo = (next: number) => {
-    if (mode === 'asking' && next > frame) skipQuestion();
-    else if (isLedByVoice) readFrame(narration, next);
-    else setStep(enter(next, 'stepped', stop));
+    if (isLedByVoice) readFrame(narration, next);
+    else setStep({ frame: next, mode: 'stepped' });
   };
   // Nobody knows how long the voice takes for a frame, so the line then shows how many are done
   const lineLength = mode === 'finished' ? 1 : isLedByVoice ? frame / animation.frames.length : undefined;
@@ -265,27 +196,13 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
         <i ref={timeline} style={lineLength === undefined ? undefined : { transform: `scaleX(${lineLength})` }} />
       </div>
       {model ? (
-        <Sentences
-          animation={animation}
-          frame={frame}
-          lesson={lesson}
-          isAsking={mode === 'asking'}
-          onAnswer={goOn}
-          onGoTo={moveTo}
-        />
+        <Sentences animation={animation} frame={frame} onGoTo={moveTo} />
       ) : scene ? (
         <Transcript animation={animation} frame={frame} onGoTo={moveTo} />
       ) : (
-        <>
-          {lesson?.whatNext && mode === 'asking' ? (
-            <WhatNextQuestion lesson={lesson} onAnswer={goOn} />
-          ) : (
-            <p className="caption" aria-live="polite" ref={captionLine}>
-              {caption}
-            </p>
-          )}
-          {lesson?.whatNext && frame === lesson.whatNext.frame && <WhatNextAnswer lesson={lesson} />}
-        </>
+        <p className="caption" aria-live="polite" ref={captionLine}>
+          {caption}
+        </p>
       )}
       <InBottomBar>
         <div className="player-controls">
