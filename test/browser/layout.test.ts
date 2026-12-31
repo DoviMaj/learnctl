@@ -65,6 +65,34 @@ for (const { name, width, ...options } of DEVICES) {
   });
 }
 
+test('the rows of the menu that are scrolled out of sight cover nothing, and a real overlap is still found', async () => {
+  const page = await openAt(320, { height: 568, isTouched: true });
+  const covering = async () => {
+    const problems = await page.evaluate(() => window.inside.brokenLayout());
+    return problems.filter((problem) => problem.includes(' covers '));
+  };
+  await page.locator('#menu').click();
+  assert.deepEqual(await covering(), []);
+
+  const close = page.locator('#menu-panel > .button-side');
+  await close.evaluate((button) => (button.style.marginTop = '-60px'));
+  assert.ok((await covering()).some((problem) => problem.endsWith('covers Close')));
+  await close.evaluate((button) => (button.style.marginTop = ''));
+
+  // Also between two rows that nobody sees before scrolling
+  const rows = page.locator('#menu-panel .tools > button');
+  await rows.filter({ hasText: 'Sound' }).evaluate((sound) => {
+    const voice = [...document.querySelectorAll('#menu-panel .tools > button')].find((row) =>
+      row.textContent?.startsWith('Voice'),
+    );
+    const from = sound.getBoundingClientRect();
+    const to = voice?.getBoundingClientRect() ?? from;
+    sound.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px)`;
+  });
+  assert.deepEqual(await covering(), ['Sound: off covers Voice: Heart']);
+  await page.context().close();
+});
+
 const isOneRow = (page: Page) =>
   page.evaluate(() => {
     const buttons = [...document.querySelectorAll('.action-bar button')].map((button) =>

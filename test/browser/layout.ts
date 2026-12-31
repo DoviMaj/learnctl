@@ -72,6 +72,20 @@ function labelBox(button: HTMLElement) {
 const visibleBox = (element: HTMLElement) =>
   (hasEdges(element) ? undefined : labelBox(element)) ?? element.getBoundingClientRect();
 
+/** Where the element can be seen. A list that scrolls, such as the menu, cuts off its rows, but not for each other. */
+function seenBox(element: HTMLElement, other: HTMLElement) {
+  let { left, top, right, bottom } = visibleBox(element);
+  for (let list = element.parentElement; list && !list.contains(other); list = list.parentElement) {
+    if (getComputedStyle(list).overflowY === 'visible') continue;
+    const edge = list.getBoundingClientRect();
+    left = Math.max(left, edge.left);
+    top = Math.max(top, edge.top);
+    right = Math.min(right, edge.right);
+    bottom = Math.min(bottom, edge.bottom);
+  }
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+}
+
 /** What lies on something else. The text that scrolls behind a bar may, and only that. */
 function covering(elements: HTMLElement[]) {
   const pieces = elements.filter((element) => isTarget(element) || element.matches('.page-number, .run-note, h1, h2'));
@@ -83,7 +97,7 @@ function covering(elements: HTMLElement[]) {
           !first.contains(second) &&
           !second.contains(first) &&
           barOf(first) === barOf(second) &&
-          doCover(visibleBox(first), visibleBox(second)),
+          doCover(seenBox(first, second), seenBox(second, first)),
       )
       .map((second) => `${nameOf(first)} covers ${nameOf(second)}`),
   );
