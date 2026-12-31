@@ -62,6 +62,27 @@ test('every level has five lessons, and every lesson enough questions for its qu
   for (const { name, questions: about } of lessons) assert.ok(about.length >= 2, `${name} has ${about.length}`);
 });
 
+/** What every lesson has, in every path. AGENTS.md says how long each part usually is. */
+const LESSON_PARTS = [
+  ['id', 'name', 'summary', 'example', 'diagram', 'steps'],
+  ['useWhen', 'avoidWhen', 'cost', 'interviewLine', 'questions'],
+].flat();
+/** An animation takes the place of the diagram, and says some of the steps. */
+const ANIMATION_PARTS = ['animation', 'stepsInAnimation'];
+/** Older levels have two to ten questions for each lesson. */
+const LAST_LEVEL_BEFORE_THE_STANDARD = 19;
+
+test('every lesson in every path has the same parts, and nothing else', () => {
+  for (const lesson of lessons) {
+    const parts = Object.keys(lesson).filter((part) => !ANIMATION_PARTS.includes(part));
+    assert.deepEqual(parts.toSorted(), LESSON_PARTS.toSorted(), lesson.name);
+    const { id: _, questions: about, steps, ...texts } = lesson;
+    for (const [part, text] of Object.entries(texts)) assert.ok(text.length > 0, `${lesson.name}: ${part} is empty`);
+    assert.ok(steps.length >= 4, `${lesson.name} has ${steps.length} steps`);
+    if (levelOfLesson(lesson.id).id > LAST_LEVEL_BEFORE_THE_STANDARD) assert.equal(about.length, 4, lesson.name);
+  }
+});
+
 test('every named animation exists, only names its own nodes and rows, and is used', () => {
   const named = [...lessons, ...questions].flatMap(({ animation }) => animation ?? []);
   for (const name of named) {
@@ -79,14 +100,6 @@ test('every named animation exists, only names its own nodes and rows, and is us
     ANIMATION_NAMES.filter((name) => !named.includes(name)),
     [],
   );
-});
-
-test('related lessons exist and are in another level', () => {
-  for (const level of LEVELS) {
-    for (const { name, related = [] } of level.lessons) {
-      for (const id of related) assert.notEqual(levelOfLesson(id).id, level.id, name);
-    }
-  }
 });
 
 test('only a path that isn’t finished may have levels without a bigger quiz', () => {

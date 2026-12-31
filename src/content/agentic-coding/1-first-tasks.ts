@@ -7,15 +7,8 @@ export const level: Level = {
     {
       id: 400,
       name: 'What to hand over',
-      opening: {
-        question:
-          'You ask an agent for two things: sort the notes by date, and make the page nicer. Which one takes more of your time?',
-        right: 'Making the page nicer',
-        wrong: ['Sorting the notes', 'Both take the same time'],
-        why: 'You can check a sorted list in seconds. But nothing can tell you that a page is “nicer”, so you go back and forth.',
-      },
       summary:
-        'Hand over work that you can check quickly. Choose by how easy the result is to check, not by how hard the work looks.',
+        'In agentic coding, an AI agent plans and writes the code, and you check it. So hand over work that you can check quickly, even if it looks hard.',
       example:
         'You ask a new kitchen helper to set the table first. One look tells you if a fork is missing. The wedding cake can wait.',
       diagram: 'Small task > AI agent > quick check* > done',
@@ -26,21 +19,13 @@ export const level: Level = {
         'Think about the damage, too. Don’t start where a mistake is expensive, such as payments or logins.',
       ],
       useWhen:
-        'Words such as “nicer”, “cleaner” or “faster” in your task are a warning. Each one needs a number or an example before anyone can aim at it.',
+        'Give it work with a quick check: a bug that you can repeat, a list with the wrong order, or a new name in 80 files that tests cover.',
       avoidWhen:
-        'When you only want ideas, nothing has to be right. Let the agent try three designs, look at them, and throw the code away.',
-      cost: 'It’s tempting to give away the biggest job first. Then you get hundreds of changed lines back, and you can’t tell if they’re right.',
-      whyItMatters:
-        'An agent can write code faster than you can check it. So checking is the slow part, and you decide how slow when you choose the task. Agentic coding means that an agent plans and does the coding work towards your goal. Many say “vibe coding” when nobody really reviews that code, and “agentic engineering” when a person owns the design, the tests and the quality.',
-      related: [92],
+        'Wait with tasks such as “nicer”, “cleaner” or “faster”. Each of these words needs a number or an example before anyone can aim at it.',
+      cost: 'Checking costs your time. If you give away the biggest job first, you get hundreds of changed lines back, and you can’t tell if they’re right.',
+      interviewLine:
+        'An agent writes code faster than I can check it, so I choose its tasks by how quickly I can check the result.',
       animation: 'what-to-hand-over',
-      whatNext: {
-        frame: 3,
-        question: 'The agent makes the page “nicer” and sends it back. What happens next?',
-        right: 'You ask for one change after another',
-        wrong: ['A test says that it’s nicer now', 'The agent sees by itself what you like'],
-        why: 'Only your taste can decide here, and the agent doesn’t know your taste.',
-      },
       stepsInAnimation: [2],
       questions: [
         {
@@ -100,6 +85,7 @@ export const level: Level = {
           deeper: [
             '“Finished” is what the agent **says**. The total is something that you can **see**.',
             'Code can look professional and still count wrong. Looks tell you little about whether it works.',
+            'You may hear two more names. Many say **vibe coding** when nobody really reviews the code, and **agentic engineering** when a person owns the design, the tests and the quality.',
             'A check helps the agent, too. If it can run the check itself, it notices its own mistake and tries again. The lesson “Inside a coding agent” in the LLM path shows how.',
           ],
         },
@@ -108,12 +94,6 @@ export const level: Level = {
     {
       id: 401,
       name: 'A safe place to start',
-      opening: {
-        question: 'An agent deletes the wrong folder in your project. What decides how bad that is?',
-        right: 'If you saved everything before it started',
-        wrong: ['How good its model is', 'How politely you asked it to be careful'],
-        why: 'With a saved version, you get the folder back in seconds. Without one, a better model doesn’t bring it back, and neither does a polite request.',
-      },
       summary:
         'Before an agent runs for the first time, make its mistakes cheap. Save the project in Git, and keep secrets and real data out of its reach.',
       example:
@@ -126,21 +106,13 @@ export const level: Level = {
         'Set it so that it has to ask before it reaches outside the project, for example to send something or to use a real database.',
       ],
       useWhen:
-        'Some things Git can’t bring back: a sent email, a deleted row in a database, a file outside the project, or a file that you never saved in Git.',
+        'Do this before an agent’s first run in a project. After that, let it try things in the files that you saved in Git, because you can get those back.',
       avoidWhen:
-        'Files in your project that are saved in Git can break without harm. So you can let the agent try things there.',
-      cost: 'A new branch feels like a wall, but it isn’t one. An agent’s commands often run with your own rights. Then they can reach your other folders, your keys and the internet.',
-      whyItMatters:
-        'Every agent makes a wrong move at some point. If you can undo it in a minute, you can let it work. If you can’t, you have to watch every step.',
-      related: [40, 92],
+        'Don’t rely on Git for what it never saved: a sent email, a deleted row in a database, or a file outside the project.',
+      cost: 'It takes a few minutes before the first task. And a branch isn’t a wall: commands often run with your own rights, so they can reach your other folders, your keys and the internet.',
+      interviewLine:
+        'Before an agent runs, I make its mistakes cheap: the work is in Git, secrets are out of reach, and it has to ask before it leaves the project.',
       animation: 'a-safe-place-to-start',
-      whatNext: {
-        frame: 4,
-        question: 'Now the agent sends an email to a customer by mistake. What can Git do about it?',
-        right: 'Nothing, because the email is gone',
-        wrong: ['Bring it back, like the deleted file', 'Stop it, because you work on a branch'],
-        why: 'Git knows only the files that you saved in it.',
-      },
       questions: [
         {
           id: '40-4',
@@ -211,12 +183,6 @@ export const level: Level = {
     {
       id: 402,
       name: 'A task with a finish line',
-      opening: {
-        question: 'You send the same short task to three agents: “Add a search.” What do you get?',
-        right: 'Probably three different searches',
-        wrong: ['The same search three times', 'Nothing, because the task is too short'],
-        why: 'Many results fit these three words. Where you say nothing, each agent has to guess.',
-      },
       summary:
         'A good task says three things: what must be true at the end, what must stay the same, and where to look.',
       example:
@@ -229,22 +195,13 @@ export const level: Level = {
         'If you know where to look, say it: the file, the command that starts the program, or a similar part that already works.',
       ],
       useWhen:
-        'Small words such as “recent”, “all” or “simple” can mean many things. Would a stranger understand the same as you?',
+        'Write every task for code like this. Look twice at words such as “recent”, “all” or “simple”: would a stranger understand the same as you?',
       avoidWhen:
-        'You don’t have to list every line to change. Say what you want, and leave the way to the agent, unless the way matters to you.',
-      cost: 'Without a finish line, the agent finishes anyway. It fills the gaps with guesses, and you may find them only weeks later.',
-      whyItMatters:
-        'The examples in your task are also your test. You write them once, the agent aims at them, and you use them to check the result.',
-      related: [49],
+        'Don’t list every line to change. Say what you want, and leave the way to the agent, unless the way matters to you.',
+      cost: 'You have to think before you start. If you don’t, the agent fills the gaps with guesses, and you may find them only weeks later.',
+      interviewLine:
+        'I give an agent an example with the expected result, so it has something to aim at, and I have something to check.',
       animation: 'a-task-with-a-finish-line',
-      whatNext: {
-        frame: 2,
-        question:
-          'You add an example: searching for “tea” must show 2 notes. In one of them, “tea” is only in the text. Which result no longer fits?',
-        right: 'The search in the titles',
-        wrong: ['The search in titles and text', 'All three of them'],
-        why: 'It looks only at the titles, so it misses one of the two notes.',
-      },
       questions: [
         {
           id: '40-8',
@@ -311,12 +268,6 @@ export const level: Level = {
     {
       id: 403,
       name: 'Look first, then plan',
-      opening: {
-        question: 'An agent has misunderstood something about your project. When is that easiest to fix?',
-        right: 'While it’s only a sentence in a plan',
-        wrong: ['After the first changed file', 'At the end, when you can see everything'],
-        why: 'In a plan, you correct one sentence. Later, you correct all the code that was built on it.',
-      },
       summary:
         'Let the agent read the project and write a plan before it changes anything. Then you correct a sentence, not code.',
       example:
@@ -329,21 +280,13 @@ export const level: Level = {
         'Correct it in a sentence or two. Then let the agent build the first step.',
       ],
       useWhen:
-        'Three things in a plan should make you stop: something untrue about your project, a new package, and a file that has nothing to do with the task.',
+        'Ask for one when a wrong guess would spread, for example when the way you save data changes. Stop at anything untrue about your project, and at every new package.',
       avoidWhen:
         'A small change needs no plan. If a misunderstanding would be easy to see and quick to undo, just ask for the change.',
-      cost: 'A plan can sound good and still be wrong. If you say yes without reading it, it only costs time.',
-      whyItMatters:
-        'You know things about your project that the agent can’t see. While it’s still planning, you can tell it with one sentence.',
-      related: [92],
+      cost: 'The agent has to write the plan, and you have to read it. A plan can sound good and still be wrong, so a yes without reading helps nobody.',
+      interviewLine:
+        'I let an agent read the project and plan first, because a wrong idea is easier to correct in a sentence than in code.',
       animation: 'look-first-then-plan',
-      whatNext: {
-        frame: 3,
-        question: 'Now the same task without a plan. Where does the wrong idea end up?',
-        right: 'In every file that uses the notes',
-        wrong: ['Only in the first file', 'Nowhere, because the code is new'],
-        why: 'Nobody has seen the wrong idea, so all the code is built on it.',
-      },
       questions: [
         {
           id: '40-12',
@@ -416,12 +359,6 @@ export const level: Level = {
     {
       id: 404,
       name: 'Small steps and starting over',
-      opening: {
-        question: 'An agent has failed at a problem several times in a long chat. Why can a new chat still solve it?',
-        right: 'It doesn’t read the failed tries again',
-        wrong: ['It gets a better model', 'It has read the whole old chat'],
-        why: 'The old conversation isn’t in the new chat. So tell it the one thing you learned.',
-      },
       summary:
         'Save every small step that works. If two corrections don’t help, go back to the last good step and start a new chat.',
       example:
@@ -434,21 +371,13 @@ export const level: Level = {
         'If two corrections don’t help, go back to the last commit. Open a new chat, and give it the task and what you learned.',
       ],
       useWhen:
-        'You’re stuck when the same mistake comes back, the agent says “fixed” again and it isn’t, or each fix breaks something else.',
+        'Start over when the same mistake comes back, when “fixed” isn’t fixed, or when each fix breaks something else.',
       avoidWhen:
-        'Two is a rule of thumb, not a law. If the last try was almost right and you know exactly what’s missing, say it once more.',
-      cost: '“It’s nearly there” is the trap. An hour later, the code is full of half fixes, and nobody knows which ones matter.',
-      whyItMatters:
-        'Going back feels like losing work. But if you save small steps, you lose only a little, and you keep what you learned.',
-      related: [86],
+        'Two is only a rule of thumb. If the last try was almost right and you know exactly what’s missing, say it once more.',
+      cost: 'You lose the last try, but with small saved steps, that isn’t much. Going on can cost more: the code fills up with half fixes, and nobody knows which ones matter.',
+      interviewLine:
+        'I save every step that works. If two corrections fail, I go back to the last good step and start a new chat with what I learned.',
       animation: 'small-steps-and-starting-over',
-      whatNext: {
-        frame: 2,
-        question: 'You write one more correction in the same chat. What does the agent read now?',
-        right: 'The whole chat, with all three tries',
-        wrong: ['Only your new correction', 'Only its last try'],
-        why: 'A model doesn’t remember your last message by itself. So it gets the whole chat each time, wrong tries included.',
-      },
       questions: [
         {
           id: '40-16',

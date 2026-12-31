@@ -9,55 +9,23 @@ import '../../src/styles/animation.css';
 import '../../src/styles/motion.css';
 import { AnimationPlayer } from '../../src/components/AnimationPlayer.tsx';
 import { animations } from '../../src/content/computer-science/animations.ts';
-import type { AskingLesson } from '../../src/content/types.ts';
-import { useSession } from '../../src/session.ts';
 import './preview.css';
 
-const SHOWN: { name: string; title: string; about: string; lesson: AskingLesson }[] = [
+const SHOWN: { name: string; title: string; about: string }[] = [
   {
     name: 'cs-binary',
     title: 'Binary and bytes',
     about: 'Shows cells that change their value.',
-    lesson: {
-      id: 200,
-      whatNext: {
-        frame: 3,
-        question: 'We have 12 and want 13. Which bit becomes 1 next?',
-        right: 'The one worth 1',
-        wrong: ['The one worth 2', 'The one worth 16'],
-        why: '12 plus 2 would be 14, and that’s too much. Only 1 is missing.',
-      },
-    },
   },
   {
     name: 'cs-stack',
     title: 'The stack',
     about: 'Shows boxes and arrows that come and go.',
-    lesson: {
-      id: 206,
-      whatNext: {
-        frame: 3,
-        question: 'The call sum(1) now has its result, 1. What happens next?',
-        right: 'It returns 1 to sum(2)',
-        wrong: ['Your program gets 1 and is done', 'It calls sum(0) again'],
-        why: 'Each call returns to the one below it, and sum(2) is still waiting to add its own number.',
-      },
-    },
   },
   {
     name: 'cs-collisions',
     title: 'Collisions and growing',
     about: 'Shows an arrow that turns, signs under the cells, and a row that takes the place of another.',
-    lesson: {
-      id: 214,
-      whatNext: {
-        frame: 1,
-        question: 'Slot 2 is already taken. What does this table do with “bird”?',
-        right: 'It puts it in the next free slot',
-        wrong: ['It replaces “cat” with it', 'It refuses it'],
-        why: 'Both keys must be kept, so the table looks for another place.',
-      },
-    },
   },
 ];
 
@@ -68,10 +36,7 @@ const setTheme = (theme: string) => {
 function Preview() {
   const [isPhone, setIsPhone] = useState(false);
   const [round, setRound] = useState(0);
-  const startAgain = () => {
-    useSession.setState({ guesses: {} });
-    setRound(round + 1);
-  };
+  const startAgain = () => setRound(round + 1);
   return (
     <main className={isPhone ? 'preview is-phone' : 'preview'}>
       <h1>Animations to look at</h1>
@@ -89,11 +54,11 @@ function Preview() {
           Dark
         </button>
       </div>
-      {SHOWN.map(({ name, title, about, lesson }) => (
+      {SHOWN.map(({ name, title, about }) => (
         <section key={`${name} ${round}`} id={name}>
           <h2>{title}</h2>
           <p>{about}</p>
-          <AnimationPlayer animation={animations[name]} lesson={lesson} />
+          <AnimationPlayer animation={animations[name]} />
         </section>
       ))}
     </main>

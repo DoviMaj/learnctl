@@ -110,7 +110,7 @@ test('all that a learner sees of a level is compared', () => {
   const [lesson] = level.lessons;
   const [question] = lesson.questions;
   const project = projectOfLevel(40);
-  const expected = [lesson.name, lesson.summary, lesson.opening?.why, lesson.whatNext?.right, question.setup];
+  const expected = [lesson.name, lesson.summary, lesson.interviewLine, lesson.steps[0], question.setup];
   for (const text of [...expected, ...question.deeper, project?.goal, project?.steps[0], PATHS[level.path].about])
     assert.ok(text !== undefined && texts.includes(text), text);
   assert.ok(texts.includes('Git still has it. One command brings it back.'), 'a caption of an animation');

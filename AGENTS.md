@@ -21,6 +21,20 @@ For every person and coding agent who adds or changes lessons, questions, animat
 - If sources disagree, or a fact depends on the tool or its version, say so.
 - A question asks only about what its lesson teaches.
 
+## The same format in every path
+
+Every lesson has the same four screens with the same headings, whatever it is about. The numbers are what most of the first 100
+lessons have.
+
+1. `summary` (15 to 28 words) and `example` from everyday life (15 to 34).
+2. An animation with 4 to 6 frames, or only the `diagram`. Then 4 to 6 `steps` (7 to 24 words each).
+3. `useWhen` (12 to 33), `avoidWhen` (13 to 38) and `cost` (17 to 42). They stand under "Use it", "Avoid it" and "What it costs".
+4. `interviewLine` (15 to 24): a sentence that you could say in an interview.
+
+- No questions inside a lesson. A level has five lessons, and its quiz at the end takes from four questions for each.
+- A question has a `setup` (8 to 16), a `why` (8 to 16) and three paragraphs of `deeper` (15 to 33 each).
+- Each level ends with one project: 5 or 6 `steps` (13 to 25 words each), 3 to 8 hours, and a `doneWhen` that people can check.
+
 ## Never in this repository
 
 - Passwords, keys or other secrets.
