@@ -109,7 +109,7 @@ const RULES: Rule[] = [
   { matches: /chat|webhook|feedback|\bask|“|post$|typing|instructions/i, color: '#be185d', icon: 'chat' },
   { matches: /internet|region|site|real page|your page|new page|network/i, color: '#0369a1', icon: 'globe' },
   {
-    matches: /photo|image|pdf|text|notes|example|language|english|file|docs?\b|summary|history/i,
+    matches: /photo|image|pdf|text|note|example|language|english|file|docs?\b|summary|history/i,
     color: '#a16207',
     icon: 'page',
   },

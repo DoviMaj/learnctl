@@ -204,6 +204,7 @@ export const level: Level = {
             'If the customer ID is an input, a trick question can make the model ask for another customer.',
             'With **no input**, your code takes the customer from the session. There’s nothing to trick.',
             'Small tools with one clear job are also easier for the model to choose correctly.',
+            'The lesson “Tools an agent uses well” shows how to write names, inputs and errors that a model understands.',
           ],
         },
       ],
