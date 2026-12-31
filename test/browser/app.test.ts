@@ -213,17 +213,17 @@ test('number keys, Backspace and Enter answer a question', async () => {
 
 test('in a lesson, all text is there from the start and the animation plays beside it', async () => {
   for (const viewport of [
-    { width: 393, height: 852 },
+    { width: 393, height: 700 },
     { width: 1280, height: 800 },
   ]) {
     const { page, problems } = await openApp({ viewport });
-    await page.evaluate(() => window.inside.showLesson(0, 1));
+    await page.evaluate(() => window.inside.showLesson(0, 0));
     const sentences = page.locator('.told');
     const last = sentences.last();
     const lastBox = await last.boundingBox();
     const barBox = await page.locator('.action-bar').boundingBox();
     assert.ok(lastBox && barBox && lastBox.y + lastBox.height <= barBox.y, 'every sentence is on the first screen');
-    await page.getByRole('heading', { name: 'In more detail' }).waitFor();
+    await page.getByRole('heading', { name: 'In short' }).waitFor();
 
     const present = page.locator('.told[aria-current]');
     const textAt = async (step: number) => (await sentences.nth(step).textContent()) ?? '';
@@ -251,7 +251,7 @@ test('on a phone turned sideways, the drawing and the present sentence are both 
   const viewport = { width: 852, height: 393 };
   const { page } = await openApp({ viewport, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   for (const lesson of [0, 2, 402]) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
+    await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
     const sentences = page.locator('.told');
     const isPresent = async (step: number) => {
       const caption = (await sentences.nth(step - 1).textContent()) ?? '';
@@ -291,18 +291,28 @@ test('Step does not move the page while the present sentence is in sight', async
   assert.equal(await page.evaluate(() => scrollY), 0);
 });
 
-test('with reduced motion the last step shows at once, and an animation is needed for a second heading', async () => {
+test('with reduced motion the last step shows at once', async () => {
   const { page } = await openApp({ reducedMotion: 'reduce' });
-  await page.evaluate(() => window.inside.showLesson(0, 1));
+  await page.evaluate(() => window.inside.showLesson(0, 0));
   await page.getByRole('button', { name: 'Play again' }).waitFor();
   const last = await page.locator('.told').last().textContent();
   assert.equal(await page.locator('.told[aria-current]').textContent(), last);
   await page.locator('.told').first().click();
   await page.locator('.told[aria-current]', { hasNotText: last ?? '' }).waitFor();
+});
 
-  await page.evaluate(() => window.inside.showDiagram(4));
-  await page.getByRole('heading', { name: 'How it works' }).waitFor();
-  assert.equal(await page.getByRole('heading', { name: 'In more detail' }).count(), 0);
+test('only the first page of a lesson has the drawing, and the second one the example and the details', async () => {
+  const { page } = await openApp();
+  await page.evaluate(() => window.inside.showLesson(0, 0));
+  await page.locator('.stage').waitFor();
+  assert.deepEqual(await page.locator('h3').allTextContents(), ['In short', 'How it works']);
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('heading', { name: 'An everyday example' }).waitFor();
+  assert.deepEqual(await page.locator('h3').allTextContents(), ['An everyday example', 'In more detail']);
+  for (let screen = 1; screen < 4; screen++) {
+    await page.evaluate((place) => window.inside.showLesson(0, place), screen);
+    assert.equal(await page.locator('.stage').count(), 0, `page ${screen + 1}`);
+  }
 });
 
 test('an animation in a quiz plays, waits and steps', async () => {
@@ -331,27 +341,22 @@ test('an animation in a quiz plays, waits and steps', async () => {
   assert.deepEqual(problems, []);
 });
 
-test('the voice leads the animation, and skips the steps that the captions say', async () => {
+test('the voice reads what the animation tells, and leads it', async () => {
   const { page, problems } = await openApp();
-  const { lesson, steps, captions } = await page.evaluate(() => {
+  const { lesson, captions } = await page.evaluate(() => {
     const { LEVELS, animationByName } = window.inside.content;
-    const found = LEVELS.flatMap((level) => level.lessons).find((each) => each.stepsInAnimation?.length);
-    if (!found?.animation) throw new Error('No lesson has steps in its animation');
-    window.inside.showLesson(found.id, 1);
+    const found = LEVELS.flatMap((level) => level.lessons).find((each) => each.animation);
+    if (!found?.animation) throw new Error('No lesson has an animation');
+    window.inside.showLesson(found.id, 0);
     const { frames } = animationByName(found.animation);
-    return { lesson: found, steps: found.steps, captions: frames.map(({ caption }) => caption) };
+    return { lesson: found, captions: frames.map(({ caption }) => caption) };
   });
   await page.locator('.stage').waitFor();
   const spoken = await page.evaluate(() => [true, false].map((isNarrated) => window.inside.spokenLines(isNarrated)));
   const [withAnimation, alone] = spoken.map((lines) => lines.map(({ text }) => text));
-  const notInCaptions = steps.filter((_, index) => !lesson.stepsInAnimation?.includes(index));
-  assert.deepEqual(withAnimation, [
-    'How it works',
-    ...captions,
-    ...(notInCaptions.length > 0 ? ['In more detail'] : []),
-    ...notInCaptions,
-  ]);
-  assert.deepEqual(alone, ['How it works', 'In more detail', ...steps]);
+  const start = [lesson.name, 'In short', lesson.summary, 'How it works'];
+  assert.deepEqual(withAnimation, [...start, ...captions]);
+  assert.deepEqual(alone, start);
 
   await page.locator('.told').first().click();
   await page.keyboard.press('l');
@@ -482,7 +487,7 @@ test('in a scene, no name covers another one or leaves a small phone, also while
   const lessons = await page.evaluate(() => window.inside.lessonsWithScene());
   assert.ok(lessons.length > 0);
   for (const lesson of lessons) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
+    await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
     await page.keyboard.press('Space');
     const sentences = page.locator('.told');
     for (let frame = 0; frame < (await sentences.count()); frame++) {

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
 import type { Animation, Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
@@ -14,15 +14,13 @@ import {
   type LessonPlace,
 } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
-import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
-import { sceneOf } from '../worlds/index.ts';
+import { speaks } from '../voice/lines.ts';
 import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { PlayerPlace } from './bottom-bar.tsx';
 import { Diagram } from './Diagram.tsx';
 import { Part } from './Part.tsx';
 import { ProgressPages } from './ProgressPieces.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
-import { SceneStage } from './scene/SceneStage.tsx';
 import { isStory, StoryPlayer } from './story/StoryPlayer.tsx';
 import { VoiceBox } from './VoiceBox.tsx';
 
@@ -38,34 +36,17 @@ function Place({ lesson, hasName }: { lesson: Lesson; hasName?: boolean }) {
   );
 }
 
-/** A moment of the lesson's own scene, standing still: the one that raises the question. A lesson without a scene has no picture. */
-function LessonPicture({ lesson }: { lesson: Lesson }) {
-  const root = useRef<HTMLDivElement>(null);
-  const animation = lesson.animation ? animationByName(lesson.animation) : undefined;
-  const scene = animation && sceneOf(animation);
-  if (!scene) return null;
-  const still = scene.still ?? { frame: 0, isSettled: true };
-  return (
-    <div className="lesson-picture" aria-hidden="true">
-      <SceneStage animation={animation} scene={scene} {...still} root={root} />
-    </div>
-  );
-}
-
 interface PageProps {
   lesson: Lesson;
-  title: ReactNode;
-  /** The title isn't the name of the lesson, so that stands below it. */
-  hasName?: boolean;
+  title: string;
   children: ReactNode;
 }
-/** A page of text. If the lesson has a picture, that stands beside it, or above it on a phone. */
-const Page = ({ lesson, title, hasName, children }: PageProps) => (
+/** A page of text. Its title isn't the name of the lesson, so that stands below it. */
+const Page = ({ lesson, title, children }: PageProps) => (
   <div className="lesson-page">
-    <LessonPicture lesson={lesson} />
     <div className="lesson-title">
-      {title}
-      <Place lesson={lesson} hasName={hasName} />
+      <Title text={title} />
+      <Place lesson={lesson} hasName />
     </div>
     <div className="lesson-text">{children}</div>
   </div>
@@ -73,63 +54,89 @@ const Page = ({ lesson, title, hasName, children }: PageProps) => (
 
 const Title = ({ text }: { text: string }) => <h2 ref={speaks(text)}>{text}</h2>;
 
-const InShort = ({ lesson }: { lesson: Lesson }) => (
-  <Page lesson={lesson} title={<Title text={lesson.name} />}>
-    <Part title="In short" text={lesson.summary} />
-    <Part title="An everyday example" text={lesson.example} />
-  </Page>
+/** Page 1, on top. */
+const NameAndPlace = ({ lesson }: { lesson: Lesson }) => (
+  <div className="lesson-title">
+    <Title text={lesson.name} />
+    <Place lesson={lesson} />
+  </div>
 );
 
-const LessonAnimation = ({ animation }: { animation: Animation }) =>
-  isStory(animation) ? <StoryPlayer animation={animation} /> : <AnimationPlayer animation={animation} />;
+const HowItWorks = () => (
+  <h3 className="steps-title">
+    <span ref={speaks('How it works')}>How it works</span>
+  </h3>
+);
 
-const Steps = ({ lesson: { steps, stepsInAnimation } }: { lesson: Lesson }) => (
+const Steps = ({ lesson }: { lesson: Lesson }) => (
   <ol className="steps">
-    {steps.map((step, index) => (
-      <li key={step} ref={stepsInAnimation?.includes(index) ? speaksWithoutNarration(step) : speaks(step)}>
+    {lesson.steps.map((step) => (
+      <li key={step} ref={speaks(step)}>
         {step}
       </li>
     ))}
   </ol>
 );
 
-const DETAILS = 'In more detail';
-/** What follows an animation. The voice only says its heading if it reads something below it. */
-function Details({ lesson }: { lesson: Lesson }) {
-  const isAllSaid = lesson.steps.every((_, index) => lesson.stepsInAnimation?.includes(index));
-  return (
-    <div className="lesson-details">
-      <h3 ref={isAllSaid ? speaksWithoutNarration(DETAILS) : speaks(DETAILS)}>{DETAILS}</h3>
+const LessonAnimation = ({ animation }: { animation: Animation }) =>
+  isStory(animation) ? <StoryPlayer animation={animation} /> : <AnimationPlayer animation={animation} />;
+
+/** Page 1 with an animation: the only page with the drawing, and what it tells. */
+const Told = ({ lesson, animation }: { lesson: Lesson; animation: string }) => (
+  <div className="lesson-how is-told">
+    <NameAndPlace lesson={lesson} />
+    <div className="lesson-summary">
+      <Part title="In short" text={lesson.summary} />
+    </div>
+    <HowItWorks />
+    <LessonAnimation animation={animationByName(animation)} />
+  </div>
+);
+
+/** Page 2 after an animation. */
+const ExampleAndDetails = ({ lesson }: { lesson: Lesson }) => (
+  <div className="lesson-page is-details">
+    <div className="lesson-title">
+      <h2>{lesson.name}</h2>
+    </div>
+    <div className="lesson-text">
+      <Part title="An everyday example" text={lesson.example} />
+      <h3 ref={speaks('In more detail')}>In more detail</h3>
       <Steps lesson={lesson} />
     </div>
-  );
-}
+  </div>
+);
 
-const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
+const SummaryAndExample = ({ lesson }: { lesson: Lesson }) => (
+  <div className="lesson-page">
+    <NameAndPlace lesson={lesson} />
+    <div className="lesson-text">
+      <Part title="In short" text={lesson.summary} />
+      <Part title="An everyday example" text={lesson.example} />
+    </div>
+  </div>
+);
+
+const DiagramAndSteps = ({ lesson }: { lesson: Lesson }) => (
   <div className="lesson-how">
     <div className="lesson-title">
       <h2>{lesson.name}</h2>
       <Place lesson={lesson} />
     </div>
-    <h3 className="steps-title">
-      <span ref={speaks('How it works')}>How it works</span>
-    </h3>
-    {lesson.animation ? (
-      <>
-        <LessonAnimation animation={animationByName(lesson.animation)} />
-        <Details lesson={lesson} />
-      </>
-    ) : (
-      <>
-        <Diagram text={lesson.diagram} />
-        <Steps lesson={lesson} />
-      </>
-    )}
+    <HowItWorks />
+    <Diagram text={lesson.diagram} />
+    <Steps lesson={lesson} />
   </div>
 );
 
+const FirstPage = ({ lesson }: { lesson: Lesson }) =>
+  lesson.animation ? <Told lesson={lesson} animation={lesson.animation} /> : <SummaryAndExample lesson={lesson} />;
+/** A diagram is small. With it, the first page would have too much and this one nearly nothing. */
+const SecondPage = ({ lesson }: { lesson: Lesson }) =>
+  lesson.animation ? <ExampleAndDetails lesson={lesson} /> : <DiagramAndSteps lesson={lesson} />;
+
 const WhenToUseIt = ({ lesson }: { lesson: Lesson }) => (
-  <Page lesson={lesson} title={<Title text="When to use it" />} hasName>
+  <Page lesson={lesson} title="When to use it">
     <Part title="Use it" text={lesson.useWhen} />
     <Part title="Avoid it" text={lesson.avoidWhen} />
     <Part title="What it costs" text={lesson.cost} />
@@ -170,7 +177,7 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
   const next = `Next: ${lessonById(lessonAfter(lesson.id)).name}`;
   const ending = `You’ve reached the end of level ${level.number}`;
   return (
-    <Page lesson={lesson} title={<Title text="Remember" />} hasName>
+    <Page lesson={lesson} title="Remember">
       <p className="remember" ref={speaks(lesson.remember)}>
         {lesson.remember}
       </p>
@@ -194,7 +201,7 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
   );
 }
 
-const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [InShort, HowItWorks, WhenToUseIt, TheEnd];
+const SCREENS: (({ lesson }: { lesson: Lesson }) => ReactNode)[] = [FirstPage, SecondPage, WhenToUseIt, TheEnd];
 
 function PageProgress({ screen }: { screen: number }) {
   return (

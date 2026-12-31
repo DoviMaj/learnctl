@@ -1,4 +1,4 @@
-/* A lesson: four pages. The second one has the animation. */
+/* A lesson: four pages. The first one has the animation: see story.css. */
 .lesson {
   flex: 1;
 }
@@ -14,11 +14,8 @@
   font-size: 16px;
   color: var(--soft);
 }
-/* Room for the names above the drawing */
-.lesson-picture {
-  padding: 12px 0 20px;
-}
-.lesson-page:not(:has(.lesson-picture)) {
+/* A page of text */
+.lesson-page {
   padding-top: 14px;
 }
 .lesson-text {
@@ -31,6 +28,24 @@
 .lesson-text .text {
   margin-top: 4px;
   font-size: 18px;
+  color: var(--ink);
+}
+/* The example and the steps. The page before had the name of the lesson in large */
+.is-details .lesson-title h2 {
+  font-size: 18px;
+  color: var(--soft);
+}
+.is-details .lesson-title + .lesson-text h3:first-child {
+  margin-top: 12px;
+}
+.is-details .steps {
+  margin: 2px 0 0;
+}
+.is-details .steps li {
+  margin: 0;
+  padding: 6px 0;
+  font-size: 18px;
+  line-height: 1.35;
   color: var(--ink);
 }
 .remember {
@@ -46,30 +61,16 @@
   color: var(--soft);
 }
 
-/* How it works. On a phone the picture stays in sight while the text scrolls below it */
+/* A drawing or a diagram, and how it works */
 .lesson-how {
   display: flex;
   flex-direction: column;
 }
-.lesson-how .is-scene {
-  display: contents;
-}
-.lesson-how .stage.scene {
-  position: sticky;
-  top: var(--top-bar);
-  z-index: 3;
-  order: -1;
-}
 .lesson-how :is(.transcript, .steps, .steps-title) {
   margin-inline: var(--gap);
 }
-.lesson-how > .animation:not(.is-scene) {
+.lesson-how > .animation {
   margin-inline: var(--gap);
-}
-/* Room for the names above the drawing */
-.lesson-how .stage.scene {
-  box-sizing: content-box;
-  border-top: 12px solid var(--sky);
 }
 .steps-title {
   order: 1;
@@ -199,17 +200,6 @@
     padding-inline: 8px;
   }
 }
-@media (min-height: 621px) and (max-width: 1099px) {
-  /* The picture above the text stays, and the sentences go behind it */
-  .told {
-    scroll-margin-top: 262px;
-  }
-}
-@media (max-height: 620px) {
-  .lesson-how .stage.scene {
-    position: static;
-  }
-}
 @media (min-width: 700px) and (max-width: 1099px) {
   .lesson {
     width: 100%;
@@ -231,52 +221,15 @@
     font-size: 18px;
   }
   .lesson-page {
+    /* Text alone stands in the middle, a little above it */
     display: grid;
-    grid-template: auto 1fr / minmax(0, 1fr) 600px;
-    gap: 0 64px;
+    grid-template-columns: minmax(0, 740px);
+    place-content: center;
     min-height: calc(var(--page-height) - 186px);
-    padding: 16px var(--gap) 20px;
+    padding: 16px var(--gap) 90px;
   }
   .lesson-page > * {
     padding: 0;
-  }
-  .lesson-page:not(:has(.lesson-picture)) {
-    /* Text alone stands in the middle, a little above it */
-    grid-template: auto auto / 0 minmax(0, 740px);
-    place-content: center;
-    padding-block: 16px 90px;
-  }
-  .lesson-title {
-    grid-area: 1 / 1;
-  }
-  .lesson-page:not(:has(.lesson-picture)) .lesson-title {
-    grid-area: 1 / 2;
-  }
-  .lesson-picture {
-    grid-area: 2 / 1;
-    align-self: center;
-  }
-  .lesson-picture .stage.scene {
-    width: 100%;
-    min-width: 0;
-  }
-  .lesson-picture :is(.scene-label, .van-name) {
-    font-size: 16px;
-  }
-  .lesson-picture .scene-label span {
-    font-size: 15px;
-  }
-  .lesson-text {
-    grid-area: 1 / 2 / 3 / 3;
-    align-self: center;
-    padding: 20px 0;
-  }
-  .lesson-page:not(:has(.lesson-picture)) .lesson-text {
-    grid-area: 2 / 2;
-    align-self: start;
-  }
-  .lesson-page:not(:has(.lesson-picture)) .text {
-    font-size: 23px;
   }
   .lesson-text h3 {
     margin-top: 28px;
@@ -284,8 +237,22 @@
   }
   .lesson-text .text {
     margin-top: 6px;
-    font-size: 21px;
+    font-size: 23px;
     line-height: 1.45;
+  }
+  .lesson-page.is-details {
+    padding-bottom: 20px;
+  }
+  .is-details .lesson-title h2 {
+    font-size: 20px;
+  }
+  .is-details .lesson-text {
+    padding-bottom: 0;
+  }
+  .is-details .lesson-text .text,
+  .is-details .steps li {
+    font-size: 20px;
+    line-height: 1.4;
   }
   .remember {
     margin: 8px 0 44px;
@@ -306,7 +273,7 @@
   }
   .lesson-how > *,
   .lesson-how :is(.transcript, .steps, .steps-title),
-  .lesson-how > .animation:not(.is-scene) {
+  .lesson-how > .animation {
     margin-inline: 0;
   }
   .steps-title {
@@ -330,16 +297,7 @@
     font-size: 17px;
     line-height: 1.4;
   }
-  .lesson-how .stage.scene {
-    position: relative;
-    top: 0;
-    order: 0;
-    grid-area: 2 / 1;
-    border-top: 0;
-    align-self: center;
-    justify-self: center;
-  }
-  .lesson-how > .animation:not(.is-scene) {
+  .lesson-how > .animation {
     grid-area: 2 / 1 / 4 / 2;
     align-self: start;
     margin-top: 20px;

@@ -154,5 +154,4 @@ export const cache: Scene = {
   driveMs: { 'node>redis': 1000, 'node>postgres': 2100 },
   focus: [['node'], ['redis'], ['node', 'postgres'], ['redis', 'shopper'], ['shopper', 'node'], ['redis', 'shopper']],
   // The next shopper asks, and the copy is there: which way will Node go?
-  still: { frame: 4, isSettled: true },
 };

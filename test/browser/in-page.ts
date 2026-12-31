@@ -183,7 +183,7 @@ const inside = {
   showAnimation(name: string) {
     const lesson = content.lessonById(0);
     lesson.animation = name;
-    inside.showLesson(0, 1);
+    inside.showLesson(0, 0);
   },
 
   signIn: (email: string) => useAccount.setState({ email }),

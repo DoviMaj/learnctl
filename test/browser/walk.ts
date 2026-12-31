@@ -96,7 +96,7 @@ async function visitLessons(page: Page, visit: Visit) {
 
   const next = page.getByRole('button', { name: 'Step on' });
   for (const lesson of await page.evaluate(() => window.inside.lessonsWithScene())) {
-    await page.evaluate((id) => window.inside.showLesson(id, 1), lesson);
+    await page.evaluate((id) => window.inside.showLesson(id, 0), lesson);
     // Without motion it opens with the last step
     await page.locator('.told').first().click();
     for (let step = 2; await next.isEnabled(); step++) {
@@ -105,7 +105,7 @@ async function visitLessons(page: Page, visit: Visit) {
     }
   }
 
-  await page.evaluate(() => window.inside.showLesson(0, 1));
+  await page.evaluate(() => window.inside.showLesson(0, 0));
   await page.getByRole('switch', { name: 'Read aloud' }).click();
   await visit('lesson with the voice on');
   await page.getByRole('switch', { name: 'Read aloud' }).click();

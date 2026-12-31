@@ -9,7 +9,7 @@ import { PlayerPlace } from './bottom-bar.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 import { VoiceBox } from './VoiceBox.tsx';
 
-/** An animation of a path that has no lessons yet. It looks like the second page of a lesson. */
+/** An animation of a path that has no lessons yet. It looks like the first page of a lesson. */
 export function SampleScreen({ place }: { place: number }) {
   const samples = useProgress((progress) => PATHS[progress.path].samples) ?? [];
   const [playerPlace, setPlayerPlace] = useState<HTMLElement | null>(null);

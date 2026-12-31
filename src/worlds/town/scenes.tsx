@@ -101,7 +101,6 @@ const howARequestTravels: Scene = {
   },
   routes: { 'browser>node-api': LEFT_TO_MIDDLE, 'node-api>postgres': MIDDLE_TO_RIGHT },
   // Nothing is on its way yet, and the browser is empty
-  still: { frame: 0, isSettled: false },
 };
 
 export const scenes: Record<string, Scene> = {
