@@ -94,6 +94,8 @@ export interface Lesson {
   whatNext?: WhatNext;
   /** Which steps the captions of the animation already say, counted from 0. The voice then skips them. */
   stepsInAnimation?: number[];
+  /** Ids of lessons that go deeper into something here, also in other paths. */
+  related?: number[];
   questions: Question[];
 }
 
@@ -193,7 +195,10 @@ export interface Path {
   /** What it is about. pathSummary() adds how it is built. */
   about?: string;
   sections: Section[];
-  /** One quiz on the whole path. Without it, every section ends with a bigger quiz. Never change or reuse an id. */
+  /**
+   * One quiz on the whole path. Without it, every section with a quizId ends with a bigger quiz. A path with moreToCome
+   * may have neither yet. Never change or reuse an id.
+   */
   finalQuiz?: { id: number; name: string };
   /** For a path that isn't finished: what is still missing. */
   moreToCome?: string;

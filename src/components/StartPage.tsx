@@ -2,6 +2,7 @@ import { bigQuizLength, hoursText, pathSummary, quizTitle, shortAboutBigQuiz } f
 import {
   BIG_QUIZZES,
   PATHS,
+  bigQuizAfter,
   bigQuizById,
   lessonById,
   lessonsOfPath,
@@ -161,6 +162,7 @@ function PathLevels({ next }: { next: NextStep }) {
     <div className="path-levels">
       {sections.map((section) => {
         const inSection = levels.filter((level) => level.section === section.name);
+        const sectionQuiz = finalQuiz ? undefined : inSection.map(bigQuizAfter).find(Boolean);
         return (
           <section key={section.name}>
             <h2>{section.name}</h2>
@@ -168,7 +170,7 @@ function PathLevels({ next }: { next: NextStep }) {
             {inSection.map((level) => (
               <LevelCard key={level.id} level={level} next={next} />
             ))}
-            {!finalQuiz && <BigQuizCard quiz={bigQuizById(inSection[0].bigQuiz)} next={next} />}
+            {sectionQuiz && <BigQuizCard quiz={sectionQuiz} next={next} />}
           </section>
         );
       })}

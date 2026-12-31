@@ -46,6 +46,9 @@ export function pathSummary(path: number) {
   const levelCount = levelsOfPath(path).length;
   const count = COUNT_WORDS[levelCount] ?? String(levelCount);
   if (finalQuiz) return `${about} ${count} levels with five lessons and a quiz each, then one quiz on everything.`;
+  if (moreToCome && levelCount === 1) {
+    return `${about} One level so far, with five lessons and a quiz. More levels are on the way.`;
+  }
   if (moreToCome) {
     return `${about} ${count} levels so far, with five lessons and a quiz each. More levels are on the way.`;
   }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
+import { PATHS, animationByName, lessonById, levelOfLesson } from '../content/index.ts';
 import type { Guess, Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
 import { unreadLessons } from '../progress/status.ts';
@@ -140,6 +140,22 @@ function UnreadLessons({ lessons }: { lessons: Lesson[] }) {
   );
 }
 
+/** Not read aloud: the texts name these lessons where they matter. */
+function RelatedLessons({ lessons }: { lessons: number[] }) {
+  return (
+    <>
+      <h3>Related lessons</h3>
+      <div className="lesson-links">
+        {lessons.map((id) => (
+          <button key={id} className="button-side" type="button" onClick={() => openLesson(id)}>
+            {lessonById(id).name} ({PATHS[levelOfLesson(id).path].name})
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const ABOUT_LEVEL_QUIZ = 'The quiz has 10 questions on the five lessons you just read. It takes about 5 minutes.';
 
 function TheEnd({ lesson }: { lesson: Lesson }) {
@@ -167,6 +183,7 @@ function TheEnd({ lesson }: { lesson: Lesson }) {
           {next}
         </p>
       )}
+      {lesson.related && <RelatedLessons lessons={lesson.related} />}
     </>
   );
 }

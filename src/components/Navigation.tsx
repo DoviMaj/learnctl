@@ -1,7 +1,14 @@
 // A sidebar on wide screens, a top bar with a menu on small ones.
 import { useEffect, useRef } from 'react';
 import { bigQuizLength } from '../content/course-text.ts';
-import { bigQuizById, levelOfLesson, levelsOfPath, projectOfLevel, type CourseLevel } from '../content/index.ts';
+import {
+  bigQuizAfter,
+  bigQuizById,
+  levelOfLesson,
+  levelsOfPath,
+  projectOfLevel,
+  type CourseLevel,
+} from '../content/index.ts';
 import { useProgress } from '../progress/progress.ts';
 import { isRead, missedInPath, nextStep, unreadLessons } from '../progress/status.ts';
 import { openLesson, openProject, openStart, startQuiz, useSession } from '../session.ts';
@@ -157,12 +164,12 @@ export function Sidebar() {
       </div>
       {levels.map((level, position) => {
         const isFirstOfSection = levels[position - 1]?.section !== level.section;
-        const isLastOfQuiz = bigQuizById(level.bigQuiz).levels.at(-1)?.id === level.id;
+        const bigQuiz = bigQuizAfter(level);
         return (
           <div key={level.id}>
             {isFirstOfSection && <h4>{level.section}</h4>}
             <LevelLinks level={level} isOpen={level.id === openLevel} />
-            {isLastOfQuiz && <BigQuizLink id={level.bigQuiz} />}
+            {bigQuiz && <BigQuizLink id={bigQuiz.id} />}
           </div>
         );
       })}

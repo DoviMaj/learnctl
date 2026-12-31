@@ -7,10 +7,12 @@ import {
   PATHS,
   animationByName,
   levelById,
+  levelOfLesson,
   projectOfLevel,
 } from '../../src/content/index.ts';
 import { aboutBigQuiz, bigQuizLength, levelNumbers, pathSummary } from '../../src/content/course-text.ts';
 import type { Question } from '../../src/content/types.ts';
+import { readPlace } from '../../src/motion/stage.ts';
 import { blanksOf, openQuestion } from '../../src/quiz/question.ts';
 import { sentencesOfApp } from '../../tools/sentences.ts';
 
@@ -60,19 +62,35 @@ test('every level has five lessons, and every lesson enough questions for its qu
   for (const { name, questions: about } of lessons) assert.ok(about.length >= 2, `${name} has ${about.length}`);
 });
 
-test('every named animation exists, only names its own nodes, and is used', () => {
+test('every named animation exists, only names its own nodes and rows, and is used', () => {
   const named = [...lessons, ...questions].flatMap(({ animation }) => animation ?? []);
   for (const name of named) {
-    const { nodes, frames } = animationByName(name);
-    for (const { moves, states } of frames) {
-      const used = [...moves.flatMap(({ from, to }) => [from, to]), ...Object.keys(states)];
-      for (const node of used) assert.ok(nodes[node], `${name} has no node ${node}`);
+    const { nodes, rows, frames } = animationByName(name);
+    for (const { moves, states, rows: changes = {}, appear = [], vanish = [] } of frames) {
+      for (const node of Object.keys(states)) assert.ok(nodes[node], `${name} has no node ${node}`);
+      for (const row of Object.keys(changes)) assert.ok(rows?.[row], `${name} has no row ${row}`);
+      for (const place of [...moves.flatMap(({ from, to }) => [from, to]), ...appear, ...vanish]) {
+        const { name: box, cell = 0 } = readPlace(place);
+        assert.ok(nodes[box] || cell < (rows?.[box]?.cells.length ?? 0), `${name} has no place ${place}`);
+      }
     }
   }
   assert.deepEqual(
     ANIMATION_NAMES.filter((name) => !named.includes(name)),
     [],
   );
+});
+
+test('related lessons exist and are in another level', () => {
+  for (const level of LEVELS) {
+    for (const { name, related = [] } of level.lessons) {
+      for (const id of related) assert.notEqual(levelOfLesson(id).id, level.id, name);
+    }
+  }
+});
+
+test('only a path that isn’t finished may have levels without a bigger quiz', () => {
+  for (const { name, path, bigQuiz } of LEVELS) assert.ok(bigQuiz !== undefined || PATHS[path].moreToCome, name);
 });
 
 test('no path takes the name of an animation or the level of a project from another one', () => {
@@ -122,6 +140,11 @@ test('the texts about a quiz follow the number of lessons', () => {
   assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 4) }), /^20 questions, one for each lesson/);
   assert.match(aboutBigQuiz({ ...quiz, levels: LEVELS.slice(0, 2) }), /^20 questions, two for each lesson/);
   assert.equal(levelNumbers({ ...quiz, levels: LEVELS.slice(0, 3) }), 'Levels 1, 2 and 3');
+  const unfinished = PATHS.findIndex(({ name }) => name === 'Coding with agents');
+  assert.match(
+    pathSummary(unfinished),
+    /One level so far, with five lessons and a quiz\. More levels are on the way\.$/,
+  );
   for (const path of PATHS.keys()) assert.match(pathSummary(path), /^[A-Z].*\.$/);
 });
 
