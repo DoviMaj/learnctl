@@ -3,17 +3,26 @@ import { lessonOfQuestion } from '../content/index.ts';
 import { asSentence } from '../content/plain-text.ts';
 import type { Question } from '../content/types.ts';
 import { animate } from '../motion/motion.ts';
-import { TYPE_NAMES, blanksOf, canCheck, headingOf, textAroundBlanks, type OpenQuestion } from '../quiz/question.ts';
+import {
+  TYPE_NAMES,
+  answersAtOnce,
+  blanksOf,
+  canCheck,
+  headingOf,
+  textAroundBlanks,
+  type OpenQuestion,
+} from '../quiz/question.ts';
 import { isRepeat, type Quiz } from '../quiz/quiz.ts';
 import { checkAnswer, pick, typeAnswer, unpick } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { speaks } from '../voice/lines.ts';
 import { QuizFrame } from './QuizScreen.tsx';
 import { classes } from './style.ts';
+import { useSecondTap } from './useSecondTap.ts';
 
 const KEY_NOTES: Record<Question['type'], string> = {
-  choice: 'Press 1, 2 or 3, then Enter',
-  'true-false': 'Press 1 or 2, then Enter',
+  choice: 'Press 1, 2 or 3',
+  'true-false': 'Press 1 or 2',
   pick: 'Press the numbers, then Enter',
   fill: 'Press the numbers. Backspace removes one',
   order: 'Press the numbers. Backspace removes one',
@@ -26,6 +35,7 @@ const keyOfOption = (position: number) => String((position + 1) % 10);
 
 function Choices({ open }: { open: OpenQuestion }) {
   const isTrueFalse = open.question.type === 'true-false';
+  const isAtOnce = answersAtOnce(open.question);
   return (
     <div className="options">
       {open.options.map(({ text }, position) => {
@@ -36,8 +46,9 @@ function Choices({ open }: { open: OpenQuestion }) {
             ref={isTrueFalse ? speaks(text) : speaks(`Option ${position + 1}:`, text)}
             className={classes('option', isPicked && 'is-selected')}
             type="button"
-            aria-pressed={isPicked}
+            aria-pressed={isAtOnce ? undefined : isPicked}
             data-option={position}
+            data-answers={isAtOnce || undefined}
             onClick={() => pick(position)}
             {...silentShortcut(keyOfOption(position))}
           >
@@ -103,6 +114,7 @@ function useFlight() {
 
 function WordBank({ open, onPick }: { open: OpenQuestion; onPick: (position: number, button: Element) => void }) {
   const isOrder = open.question.type === 'order';
+  const isAtOnce = answersAtOnce(open.question);
   const texts = open.options.map(({ text }) => text);
   return (
     <div className="word-bank" ref={speaks(isOrder ? 'The steps are:' : 'Your words are:', ...texts)}>
@@ -115,6 +127,7 @@ function WordBank({ open, onPick }: { open: OpenQuestion; onPick: (position: num
             type="button"
             hidden={isOrder && isUsed}
             data-option={position}
+            data-answers={isAtOnce || undefined}
             onClick={({ currentTarget }) => {
               if (!isUsed) onPick(position, currentTarget);
             }}
@@ -257,11 +270,13 @@ export function QuestionForm({ quiz, open }: { quiz: Quiz; open: OpenQuestion })
   const again = isRepeat(quiz) ? 'Try this one again' : '';
   const typeName = TYPE_NAMES[question.type];
   const heading = headingOf(question);
+  const isAtOnce = answersAtOnce(question);
+  const isSecondTap = useSecondTap();
   return (
     <QuizFrame
       quiz={quiz}
-      keyNote={KEY_NOTES[question.type]}
-      mainLabel="Check"
+      keyNote={isAtOnce && question.type === 'fill' ? 'Press a number' : KEY_NOTES[question.type]}
+      mainLabel={isAtOnce ? undefined : 'Check'}
       isMainDisabled={!canCheck(open)}
       onMain={checkAnswer}
     >
@@ -273,7 +288,13 @@ export function QuestionForm({ quiz, open }: { quiz: Quiz; open: OpenQuestion })
       <p className="text" ref={speaks(question.setup)}>
         {question.setup}
       </p>
-      <AnswerForm open={open} />
+      <div
+        onClickCapture={(event) => {
+          if (isSecondTap()) event.stopPropagation();
+        }}
+      >
+        <AnswerForm open={open} />
+      </div>
     </QuizFrame>
   );
 }

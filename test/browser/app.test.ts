@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
+import { SECOND_TAP_MS } from '../../src/components/useSecondTap.ts';
 import { freePort, launchBrowser, openPage, silenceDeviceVoice, VOICES } from './setup.ts';
 
 const PORT = await freePort();
@@ -32,6 +33,10 @@ async function openApp(options: BrowserContextOptions = {}) {
 }
 const readingAt = (page: Page, line: number) =>
   page.waitForFunction((wanted) => window.inside.isReading() && window.inside.currentLine() >= wanted, line);
+/** A screen of a quiz that has just appeared takes no tap yet. */
+const untilTapsCount = (page: Page) => page.waitForTimeout(SECOND_TAP_MS + 100);
+/** The silent recording of one line and the pause after it, with much to spare. */
+const LONGER_THAN_READING_MS = 9000;
 const heading = (page: Page) => page.locator('#app h1, #app h2').first().textContent();
 
 test('the app is called learnctl and starts with system design', async () => {
@@ -160,13 +165,14 @@ test('a whole level goes by keyboard: lessons, quiz, a mistake that comes back, 
   await takeInside(page);
   await page.keyboard.press('Enter');
   for (let count = 1; count <= 10; count++) {
-    await page.locator('.action-bar', { hasText: 'Check' }).waitFor();
+    await page.waitForFunction(() => window.inside.question()?.isAnswered === false);
     if (count === 10) {
       assert.equal(await page.evaluate(() => window.inside.question().question.id), missed);
       assert.match((await page.locator('.kicker').textContent()) ?? '', /Try this one again/);
     }
     await page.evaluate(() => window.inside.answer(true));
     await page.getByText('Here’s why.').waitFor();
+    await untilTapsCount(page);
     await page.keyboard.press('Enter');
   }
   assert.equal(await heading(page), '9 of 10 right the first time');
@@ -182,23 +188,54 @@ test('number keys, Backspace and Enter answer a question', async () => {
       const questions = LEVELS.flatMap((level) => level.lessons).flatMap((lesson) => lesson.questions);
       return questions.find((question) => question.type === wanted)?.id ?? '';
     }, type);
+  const gaps = page.evaluate(() => {
+    const questions = window.inside.content.LEVELS.flatMap((level) => level.lessons).flatMap(
+      (lesson) => lesson.questions,
+    );
+    return questions.find((each) => each.type === 'fill' && each.sentence.split('{').length > 2)?.id ?? '';
+  });
   const main = page.locator('.action-bar .button-main');
 
   await page.evaluate((id) => window.inside.ask(id), await idOf('choice'));
-  assert.equal(await main.isDisabled(), true);
+  assert.equal(await main.count(), 0, 'one answer needs no Check');
   await page.keyboard.press('2');
-  assert.equal(await page.locator('.option.is-selected').getAttribute('data-option'), '1');
+  assert.equal(await page.locator('.result').count(), 0, 'a key right after the question came is for the one before');
+  await untilTapsCount(page);
+  await page.keyboard.press('2');
+  await page.locator('.result').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.inside.question().picked), [1]);
+
+  await page.evaluate((id) => window.inside.ask(id), await idOf('choice'));
+  await untilTapsCount(page);
+  await page.locator('.option').first().focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.locator('.option:focus').getAttribute('data-option'), '1');
+  assert.equal(await page.locator('.result').count(), 0, 'arrows only move the focus');
   await page.keyboard.press('Enter');
+  await page.locator('.result').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.inside.question().picked), [1]);
+
+  await page.evaluate((id) => window.inside.ask(id), await idOf('pick'));
+  await untilTapsCount(page);
+  assert.equal(await main.isDisabled(), true);
+  await page.keyboard.press('1');
+  await page.keyboard.press('2');
+  assert.equal(await page.locator('.option.is-selected').count(), 2);
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
   await page.locator('.result').waitFor();
 
   await page.evaluate((id) => window.inside.ask(id), await idOf('order'));
+  await untilTapsCount(page);
   await page.keyboard.press('1');
   await page.keyboard.press('2');
   assert.equal(await page.locator('.order-slots button').count(), 2);
   await page.keyboard.press('Backspace');
   assert.equal(await page.locator('.order-slots button').count(), 1);
 
-  await page.evaluate((id) => window.inside.ask(id), await idOf('fill'));
+  await page.evaluate((id) => window.inside.ask(id), await gaps);
+  await untilTapsCount(page);
   await page.keyboard.press('1');
   assert.notEqual(await page.locator('.blank').first().textContent(), '');
   await page.keyboard.press('Backspace');
@@ -209,6 +246,66 @@ test('number keys, Backspace and Enter answer a question', async () => {
   assert.equal(await page.locator('#answer').inputValue(), 'lpc 1', 'letters are not shortcuts while typing');
   await page.keyboard.press('Enter');
   await page.getByText('You answered: lpc 1').waitFor();
+});
+
+test('two quick taps give one answer and skip neither the explanation nor the next question', async () => {
+  const { page } = await openApp({ viewport: { width: 393, height: 852 } });
+  await page.evaluate(() => window.inside.session.startQuiz({ kind: 'mixed' }));
+  const position = () => page.evaluate(() => window.inside.quizPosition());
+  await page.evaluate((id) => window.inside.ask(id), '12-1');
+  await untilTapsCount(page);
+  await page.locator('[data-option]').first().focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.locator('.result').waitFor();
+  assert.equal(await position(), 1);
+
+  await page.evaluate(() => window.inside.session.startQuiz({ kind: 'mixed' }));
+  await page.evaluate(() => window.inside.answer(true));
+  await untilTapsCount(page);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('1');
+  assert.deepEqual(await page.evaluate(() => window.inside.question().picked), []);
+  await page.reload();
+  await takeInside(page);
+  assert.equal(await position(), 1, 'the first answer is kept');
+  await page.context().close();
+});
+
+test('nothing opens the next lesson, question or project by itself, also when the voice has read everything', async () => {
+  const { page } = await openApp();
+  const watched = async (name: string) => {
+    const screen = await page.evaluate(() => window.inside.openScreen());
+    await page.waitForTimeout(LONGER_THAN_READING_MS);
+    assert.equal(await page.evaluate(() => window.inside.openScreen()), screen, name);
+  };
+  for (const isWithVoice of [false, true]) {
+    const name = isWithVoice ? 'with the voice' : 'without the voice';
+    const maybeRead = async () => {
+      if (!isWithVoice) return;
+      await page.evaluate(() => window.inside.readFromLastLine());
+      await readingAt(page, 0);
+    };
+    // Not the last lesson of its level: another one follows
+    await page.evaluate(() => window.inside.showLesson(1, 3));
+    await maybeRead();
+    await watched(`the end of a lesson ${name}`);
+    assert.equal(await page.evaluate(() => window.inside.isReading()), false, 'the voice stops with the lesson');
+    for (const isRight of [true, false]) {
+      await page.evaluate((right) => {
+        window.inside.session.startQuiz({ kind: 'mixed' });
+        window.inside.answer(right);
+      }, isRight);
+      await maybeRead();
+      await watched(`${isRight ? 'a right' : 'a wrong'} answer ${name}`);
+      if (isWithVoice) await page.keyboard.press('l');
+    }
+    await page.evaluate(() => window.inside.session.openProject(0));
+    await maybeRead();
+    await watched(`a project ${name}`);
+    if (isWithVoice) await page.keyboard.press('l');
+  }
+  await page.context().close();
 });
 
 test('in a lesson, scrolling moves the animation forwards and backwards, and Step and Play take the page along', async () => {

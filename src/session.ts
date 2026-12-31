@@ -12,7 +12,15 @@ import {
 } from './content/index.ts';
 import { updateProgress, useProgress } from './progress/progress.ts';
 import { unreadLessons } from './progress/status.ts';
-import { canCheck, isAnswerRight, openQuestion, pickOption, takeBack, type OpenQuestion } from './quiz/question.ts';
+import {
+  answersAtOnce,
+  canCheck,
+  isAnswerRight,
+  openQuestion,
+  pickOption,
+  takeBack,
+  type OpenQuestion,
+} from './quiz/question.ts';
 import { newQuiz, readQuiz, recordAnswer, recordResult, type Quiz, type QuizKind } from './quiz/quiz.ts';
 import { readSaved, writeSaved } from './saved.ts';
 import { playTone } from './voice/tone.ts';
@@ -211,13 +219,15 @@ export function openLessonPage(screen: number) {
   showLesson({ ...place, screen }, { direction: screen > place.screen ? 1 : -1 });
 }
 
-/** Reading goes on to the next lesson screen. In a quiz it waits for the person. False: a level ends here, so it stops. */
+/**
+ * Reading turns the pages of a lesson. At its end it stops: only the person opens what comes next. False: it stops here.
+ * A quiz stays where it is, and its next screen is read once the person opens it.
+ */
 export function moveAfterReading() {
   const { view, place } = get();
   if (view === 'sample') return false;
   if (view !== 'lesson' || !place) return true;
-  const isLast = place.screen === LAST_LESSON_SCREEN;
-  if (isLast && (place.isFromQuiz || isEndOfLevel(levelOfLesson(place.lesson), place.lesson))) return false;
+  if (place.screen === LAST_LESSON_SCREEN) return false;
   moveInLesson(1);
   return true;
 }
@@ -260,6 +270,10 @@ export function pick(position: number) {
   const question = pickOption(before, position);
   if (question === before) return;
   useSession.setState({ question, hasActed: true });
+  if (answersAtOnce(question.question) && canCheck(question)) {
+    checkAnswer();
+    return;
+  }
   if (question.matched.length > before.matched.length) {
     playTone(true);
     if (canCheck(question)) checkAnswer();

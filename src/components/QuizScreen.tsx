@@ -15,7 +15,8 @@ interface FrameProps {
   quiz: Quiz;
   className?: string;
   keyNote: string;
-  mainLabel: string;
+  /** Without it there is no main button: the answers are the buttons. */
+  mainLabel?: string;
   isMainDisabled?: boolean;
   onMain: () => void;
   children: ReactNode;
@@ -38,15 +39,17 @@ export function QuizFrame({ quiz, className, keyNote, mainLabel, isMainDisabled,
             {quiz.position < 0 ? 'Back' : 'Lesson'}
           </button>
           {hasKeyHints && <span className="key-note">{keyNote}</span>}
-          <button
-            className="button-main"
-            type="button"
-            disabled={isMainDisabled}
-            onClick={onMain}
-            {...silentShortcut('Enter')}
-          >
-            {mainLabel}
-          </button>
+          {mainLabel && (
+            <button
+              className="button-main"
+              type="button"
+              disabled={isMainDisabled}
+              onClick={onMain}
+              {...silentShortcut('Enter')}
+            >
+              {mainLabel}
+            </button>
+          )}
         </div>
       </div>
     </>

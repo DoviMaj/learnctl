@@ -144,6 +144,12 @@ export function takeBack(open: OpenQuestion, place: number): OpenQuestion {
   return { ...open, picked };
 }
 
+/** One answer is all there is to give, so giving it is enough. For the others the app can't know when somebody is done. */
+export function answersAtOnce(question: Question) {
+  if (question.type === 'fill') return blanksOf(question.sentence).length === 1;
+  return question.type === 'choice' || question.type === 'true-false';
+}
+
 export function canCheck({ question, options, picked, typed, matched }: OpenQuestion) {
   switch (question.type) {
     case 'fill':

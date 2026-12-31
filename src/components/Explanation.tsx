@@ -9,6 +9,7 @@ import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { Deeper } from './Deeper.tsx';
 import { QuizFrame } from './QuizScreen.tsx';
 import { classes } from './style.ts';
+import { useSecondTap } from './useSecondTap.ts';
 
 const CHECK = 'M8 12.3l2.8 2.8L16 9.5';
 const EXCLAMATION = 'M12 7.5v5.5M12 16.2v.1';
@@ -118,13 +119,16 @@ function YourAnswer({ open }: { open: OpenQuestion }) {
 
 export function Explanation({ quiz, open }: { quiz: Quiz; open: OpenQuestion }) {
   const { question } = open;
+  const isSecondTap = useSecondTap();
   return (
     <QuizFrame
       quiz={quiz}
       className="explanation"
       keyNote="Press Enter to continue"
       mainLabel="Continue"
-      onMain={continueQuiz}
+      onMain={() => {
+        if (!isSecondTap()) continueQuiz();
+      }}
     >
       <Verdict open={open} />
       <h2>{headingOf(question)}</h2>

@@ -4,6 +4,7 @@ import { BIG_QUIZZES, LEVELS, lessonOfQuestion } from '../../src/content/index.t
 import type { Question } from '../../src/content/types.ts';
 import {
   answerGiven,
+  answersAtOnce,
   canCheck,
   isAnswerRight,
   isCloseEnough,
@@ -29,6 +30,14 @@ const pickTexts = (state: OpenQuestion, texts: string[]) =>
       ),
     state,
   );
+
+test('a question with one answer is answered by giving it, and all others wait for Check', () => {
+  const kinds = questions.map((question) => ({ question, isAtOnce: answersAtOnce(question) }));
+  for (const { question, isAtOnce } of kinds) {
+    const gaps = question.type === 'fill' ? question.sentence.split('{').length - 1 : undefined;
+    assert.equal(isAtOnce, ['choice', 'true-false'].includes(question.type) || gaps === 1, question.id);
+  }
+});
 
 test('one choice replaces the other, and only the right one is right', () => {
   const { question, state } = open('choice');

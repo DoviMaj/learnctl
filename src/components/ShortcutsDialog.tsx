@@ -5,7 +5,8 @@ import { Dialog } from './Dialog.tsx';
 const SHORTCUTS: [keys: string[], action: string][] = [
   [['Enter'], 'Main button: start, check, continue'],
   [['←', '→'], 'Previous or next screen. In a quiz, ← opens the lesson'],
-  [['1', '9'], 'Pick an answer, or a path on the start page'],
+  [['1', '9'], 'Answer, or pick a path on the start page'],
+  [['↑', '↓'], 'Move between the answers'],
   [['Backspace'], 'Take back the last word'],
   [['Space', ',', '.'], 'Animation: play, back, step'],
   [['L'], 'Voice on or off'],

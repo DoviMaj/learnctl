@@ -8,7 +8,7 @@ import { EMPTY_PROGRESS } from '../../src/progress/types.ts';
 import { useSession } from '../../src/session.ts';
 import * as session from '../../src/session.ts';
 import { linesOnScreen } from '../../src/voice/lines.ts';
-import { currentLine, useReader } from '../../src/voice/reader.ts';
+import { currentLine, readScreen, useReader } from '../../src/voice/reader.ts';
 import { isPlayingRecording } from '../../src/voice/recording-player.ts';
 import { clipOf, useVoices } from '../../src/voice/voices.ts';
 import { sceneOf } from '../../src/worlds/index.ts';
@@ -60,6 +60,13 @@ const inside = {
   currentLine,
   isReading: () => useReader.getState().isReading && isPlayingRecording(),
   question: () => useSession.getState().question as OpenQuestion,
+  openScreen: () => session.screenKey(useSession.getState(), 0),
+  /** Reads only the last line of the screen, so that what follows it comes soon. */
+  readFromLastLine() {
+    useReader.setState({ isReading: true, note: '' });
+    void readScreen(linesOnScreen({ isNarrated: true }).length - 1);
+  },
+  quizPosition: () => useSession.getState().quiz?.position,
 
   async spokenParts() {
     await wasDrawn();

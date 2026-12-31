@@ -37,6 +37,15 @@ function moveInList(step: 1 | -1) {
   return true;
 }
 
+/** From answer to answer. It never gives one. */
+function moveInAnswers(step: 1 | -1) {
+  const answers = [...document.querySelectorAll<HTMLButtonElement>('.option:not(:disabled), .word:not(.is-used)')];
+  const current = answers.indexOf(document.activeElement as HTMLButtonElement);
+  if (current < 0) return false;
+  answers[current + step]?.focus();
+  return true;
+}
+
 function changeRate(key: string) {
   if (!useReader.getState().isReading) return false;
   const step = key === '-' || key === '_' ? -RATE_STEP : RATE_STEP;
@@ -50,13 +59,15 @@ function belongsToFocus(key: string, focus: Element | null) {
   if (key === 'Space') return focus?.matches('button, summary') ?? false;
   if (key === 'ArrowLeft' || key === 'ArrowRight') return Boolean(focus?.closest('nav'));
   if (key !== 'Enter') return false;
-  // Enter on an answer checks it. On any other button it presses that button.
-  return focus?.matches('summary, button:not([data-option])') ?? false;
+  // Enter on one of several answers checks them all. On any other button it presses that button.
+  return focus?.matches('summary, button:not([data-option]), button[data-answers]') ?? false;
 }
 
 function handleKey(key: string) {
   if (key === 'J') return moveInList(1);
   if (key === 'K') return moveInList(-1);
+  if (key === 'ArrowDown') return moveInAnswers(1);
+  if (key === 'ArrowUp') return moveInAnswers(-1);
   if ('-_+='.includes(key)) return changeRate(key);
   const button = buttonFor(key);
   button?.click();
