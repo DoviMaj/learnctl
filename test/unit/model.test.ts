@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { animations } from '../../src/content/computer-science/animations.ts';
-import type { Animation, Model, Point } from '../../src/content/types.ts';
-import { fitInto, outlineAround, project, toPixels } from '../../src/motion/isometric.ts';
+import type { Animation, Model, ModelRow, Point } from '../../src/content/types.ts';
+import { boundsAround, fitInto, outlineOf, project, toPixels } from '../../src/motion/isometric.ts';
 import {
-  fitModel,
+  cargoOf,
+  cornerOf,
+  crateSizeOf,
   footprintOf,
-  footprintsOf,
-  isCrateMove,
+  laneOf,
+  PIECES,
+  routeOf,
   rowsFromBack,
   rowsInUse,
   topOf,
   wayOfWire,
 } from '../../src/motion/pieces.ts';
+import { between, modelAt, sceneAt } from '../../src/motion/scene.ts';
 import { readPlace } from '../../src/motion/stage.ts';
 
 const NO_ROOM = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -46,27 +50,25 @@ test('a model fills its stage and stays inside, also with room for labels', () =
 });
 
 test('a board goes around all pieces, and its corners are cut off', () => {
-  const outline = outlineAround([{ x: 0, y: 0, width: 4, depth: 4 }], 1);
+  const outline = outlineOf(boundsAround([{ x: 0, y: 0, width: 4, depth: 4 }], 1));
   assert.equal(outline.length, 8);
   for (const [x, y] of outline) assert.ok(x >= -1 && x <= 5 && y >= -1 && y <= 5);
   // A piece in only one corner doesn't make the board bigger than needed
-  const slanted = outlineAround(
-    [
-      { x: 0, y: 0, width: 8, depth: 1 },
-      { x: 0, y: 4, width: 1, depth: 1 },
-    ],
-    0.5,
-  );
+  const pieces = [
+    { x: 0, y: 0, width: 8, depth: 1 },
+    { x: 0, y: 4, width: 1, depth: 1 },
+  ];
+  const slanted = outlineOf(boundsAround(pieces, 0.5));
   assert.ok(slanted.every(([x, y]) => x + y < 10));
 });
 
 test('a cell of a row and a layer of a pile have their own places', () => {
-  const [x, y] = topOf(model, 'back[1]');
-  assert.deepEqual([x.toFixed(2), y.toFixed(2)], ['6.10', '0.70']);
-  assert.equal(footprintOf(model.rows.back).width, 1.4 * 3);
+  const [first, , third] = [0, 1, 2].map((cell) => topOf(model, `back[${cell}]`));
+  assert.equal(first[1], third[1]);
+  assert.ok(Math.abs(footprintOf(model.rows.back).width - (third[0] - first[0] + 1.5)) < 0.001);
   assert.equal(footprintOf(model.rows.calls).width, 3, 'a slab is one block, whatever its cells say');
-  const [first, second] = [topOf(model, 'calls[1]'), topOf(model, 'second[1]')];
-  assert.ok(second[2] > first[2] && first[0] === second[0] && first[1] === second[1]);
+  const [below, above] = [topOf(model, 'calls[1]'), topOf(model, 'second[1]')];
+  assert.ok(above[2] > below[2] && below[0] === above[0] && below[1] === above[1]);
 });
 
 test('what stands in front or higher is drawn later', () => {
@@ -81,11 +83,53 @@ test('a wire goes straight, or turns between the rows', () => {
   assert.equal(wayOfWire(model, ['back[0]', 'front[0]']).length, 4);
 });
 
+test('crates next to each other never touch on the screen, whatever their size', () => {
+  for (const width of [0.8, 1, 1.5, 2.2]) {
+    const row: ModelRow = { piece: 'slot', at: [0, 0], cells: ['a', 'b'], cellSize: [width, width] };
+    const crate = crateSizeOf(row);
+    const gap = cornerOf(row, 1)[0] - cornerOf(row, 0)[0] - crate.width;
+    // Something as high as h hides what is up to h further back
+    assert.ok(gap > crate.height, `cells of ${width}`);
+    const laneCrateFrom = laneOf(row) - crate.depth / 2 - crate.height;
+    assert.ok(laneCrateFrom > width, 'a crate in the lane hides nothing of the row');
+  }
+});
+
 const collisions = animations['cs-collisions'];
-test('a value that moves to another place is a crate, and a question about it is a card', () => {
-  assert.equal(isCrateMove(collisions, 0, 0), true);
-  assert.equal(isCrateMove(collisions, 2, 0), false);
+const collisionsModel = collisions.model as Model;
+test('what moves goes around the rows, over free board', () => {
+  const built = modelAt(collisions, collisionsModel, 3);
+  const lane = laneOf(built.rows.small);
+  const route = routeOf(built, collisions.frames[3].moves[0], 'crate');
+  assert.deepEqual(
+    route.slice(1, -1).map(([, y, z]) => [y, z]),
+    [
+      [lane, 0],
+      [lane, 0],
+    ],
+  );
+  assert.ok(lane < built.rows.large.at[1]);
+  const search = routeOf(modelAt(collisions, collisionsModel, 2), collisions.frames[2].moves[0], 'search');
+  assert.equal(search.length, 2);
+  assert.ok(search.every(([, y]) => y === laneOf(collisionsModel.rows.small)));
+});
+
+test('a value that moves to another place is a crate, and a search is not', () => {
+  assert.equal(cargoOf(collisions, 0, 0), 'crate');
+  assert.equal(cargoOf(collisions, 2, 0), 'search');
+  assert.equal(cargoOf(animations['cs-stack'], 2, 0), 'card');
   assert.deepEqual([...rowsInUse(collisions, 2)], ['small']);
+});
+
+test('a scene keeps no space for rows that come later, and changes step by step', () => {
+  const stage = { width: 322, height: 290 };
+  const [before, after] = [2, 3].map((frame) => sceneAt(collisions, collisionsModel, frame, stage));
+  assert.deepEqual(Object.keys(before.model.rows), ['small', 'lane']);
+  assert.deepEqual(Object.keys(after.model.rows), ['small', 'large']);
+  assert.ok(before.fit.unit > after.fit.unit, 'fewer slots are bigger');
+  const middle = between(before, after, 0.5);
+  assert.deepEqual(middle.model.rows.small.at, [1.5, 0, 0]);
+  assert.equal(middle.fit.unit, (before.fit.unit + after.fit.unit) / 2);
 });
 
 const placesOf = ({ model: built, frames }: Animation) => [
@@ -101,18 +145,33 @@ test('every place in a model exists, and nothing stands in something else', () =
       assert.ok(built.rows[row]?.cells[cell] !== undefined, `${name}: ${place}`);
     }
     for (const frame of animation.frames) {
-      const named = [...Object.keys(frame.rows ?? {}), ...(frame.appear ?? []), ...(frame.vanish ?? [])];
+      const named = [
+        ...Object.keys(frame.rows ?? {}),
+        ...(frame.appear ?? []),
+        ...(frame.vanish ?? []),
+        ...Object.keys(frame.places ?? {}),
+      ];
       for (const row of named) assert.ok(built.rows[row], `${name}: ${row}`);
     }
   }
 });
 
-test('a model of a phone is big enough to read', () => {
-  const phone = { width: 322, height: 310 };
-  for (const [name, { model: built }] of Object.entries(animations)) {
-    assert.ok(built);
-    const { unit } = fitModel(built, phone);
-    assert.ok(unit >= 23, `${name} has only ${unit} pixels for a unit`);
-    assert.ok(footprintsOf(built).length > 0);
+test('on a phone every value has room on its piece', () => {
+  const phone = { width: 322, height: 290 };
+  const SMALLEST_LETTER_PX = 7.5;
+  for (const [name, animation] of Object.entries(animations)) {
+    assert.ok(animation.model);
+    for (const frame of animation.frames.keys()) {
+      const { model: built, fit } = sceneAt(animation, animation.model, frame, phone);
+      for (const [row, { cells }] of Object.entries(built.rows)) {
+        const { piece } = built.rows[row];
+        if (PIECES[piece].isOneBlock) continue;
+        const { width } = footprintOf({ ...built.rows[row], cells: [''] });
+        const depth = footprintOf(built.rows[row]).depth;
+        const longest = Math.max(...cells.map((text) => text.length));
+        const room = (width + depth) * 0.866 * fit.unit;
+        assert.ok(room > longest * SMALLEST_LETTER_PX, `${name}, step ${frame + 1}: ${row}`);
+      }
+    }
   }
 });

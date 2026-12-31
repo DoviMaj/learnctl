@@ -1,5 +1,5 @@
 // What an animation shows after each frame, and where its nodes stand. No drawing in here.
-import type { Animation, CellTone, NodeState, StagePlace } from '../content/types.ts';
+import type { Animation, CellTone, RowChange, NodeState, StagePlace } from '../content/types.ts';
 
 /** Nodes have a name under them, so they stand a little higher than their place says. */
 export const nodeTop = (y: number) => y * 0.91 - 2.5;
@@ -36,6 +36,17 @@ const withoutNulls = <T>(values: Record<string, T | null>) =>
 
 const rowsOf = ({ rows, model }: Animation) => model?.rows ?? rows ?? {};
 
+/** What a move that has already arrived changes in the cell it went to. */
+function landIn(row: ShownRow, change: RowChange | undefined, cell: number): ShownRow {
+  const text = change?.cells?.[cell];
+  const tone = change?.tones?.[cell];
+  return {
+    ...row,
+    cells: row.cells.map((before, index) => (index === cell && text !== undefined ? text : before)),
+    tones: tone ? { ...row.tones, [cell]: tone } : row.tones,
+  };
+}
+
 function rowAfter(animation: Animation, name: string, settled: number): ShownRow {
   const { frames } = animation;
   const cells = [...rowsOf(animation)[name].cells];
@@ -57,18 +68,27 @@ function hiddenAt({ frames }: Animation, frame: number, settled: number) {
   return hidden;
 }
 
-const NOTHING: ReadonlySet<string> = new Set();
-
 /**
  * What stands on the stage during a frame: with its results once the moves are done, before that without.
- * A row in landed has already got everything that was on its way to it, so it shows its result earlier.
+ * In a model, the first moves of a frame can have landed before the others: their cells already show the result.
  */
-export function pictureAt(animation: Animation, frame: number, isSettled: boolean, landed = NOTHING): Picture {
+export function pictureAt(animation: Animation, frame: number, isSettled: boolean, landed = 0): Picture {
   const settled = isSettled ? frame : frame - 1;
   const tellsAgainFrom = animation.frames.findLastIndex(({ startsOver }, index) => startsOver && index <= frame);
   const done = animation.frames.slice(Math.max(0, tellsAgainFrom), settled + 1);
   const names = Object.keys(rowsOf(animation));
-  const rows = names.map((name) => [name, rowAfter(animation, name, landed.has(name) ? frame : settled)]);
+  const places = isSettled ? [] : animation.frames[frame].moves.slice(0, landed).map(({ to }) => readPlace(to));
+  const change = animation.frames[frame].rows;
+  const rows = names.map((name) => {
+    const own = places.filter((place) => place.name === name);
+    const before = rowAfter(animation, name, settled);
+    // A sign that goes does so before anything moves
+    for (const [pointer, cell] of Object.entries(change?.[name]?.pointers ?? {})) {
+      if (cell === null) delete before.pointers[pointer];
+    }
+    const row = own.reduce((shown, { cell = 0 }) => landIn(shown, change?.[name], cell), before);
+    return [name, row];
+  });
   return {
     states: Object.assign({}, ...done.map(({ states }) => states)),
     rows: Object.fromEntries(rows),
@@ -76,12 +96,36 @@ export function pictureAt(animation: Animation, frame: number, isSettled: boolea
   };
 }
 
-/** Cells that are empty after a frame because their value goes somewhere else. It's on its way, so it isn't there. */
-export function leavingCells({ frames }: Animation, frame: number): Set<StagePlace> {
+/**
+ * Rows that can be seen at some time between two frames that build the scene, around this frame. With the frame that
+ * built it.
+ */
+export function chapterAt(animation: Animation, frame: number) {
+  const { frames } = animation;
+  const isStart = (index: number) => index === 0 || frames[index]?.places !== undefined;
+  let first = frame;
+  while (!isStart(first)) first--;
+  let next = frame + 1;
+  while (next < frames.length && !isStart(next)) next++;
+  const names = Object.keys(animation.model?.rows ?? {});
+  const hiddenOnes = Array.from({ length: next - first }, (_, index) => {
+    const each = first + index;
+    return hiddenAt(animation, each, each - 1);
+  });
+  return { first, names: names.filter((name) => hiddenOnes.some((hidden) => !hidden.has(name))) };
+}
+
+/** Cells that are empty after a frame because their value goes somewhere else, with one of its first moves. */
+export function leavingCells({ frames }: Animation, frame: number, started = Infinity): Set<StagePlace> {
   const { moves, rows } = frames[frame];
   const isEmptied = (place: StagePlace) => {
     const { name, cell = 0 } = readPlace(place);
     return rows?.[name]?.cells?.[cell] === '';
   };
-  return new Set(moves.map(({ from }) => from).filter(isEmptied));
+  return new Set(
+    moves
+      .slice(0, started)
+      .map(({ from }) => from)
+      .filter(isEmptied),
+  );
 }

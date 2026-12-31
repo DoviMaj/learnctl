@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { Animation, AnimationMove } from '../content/types.ts';
-import { carry, clearCargo } from '../motion/carry.ts';
+import { carry, clearCargo, timeMoves } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
-import { scheduleMoves, type ScheduledMove } from '../motion/schedule.ts';
-import { readPlace } from '../motion/stage.ts';
+import { scheduleMoves } from '../motion/schedule.ts';
 import { shortcut } from '../shortcuts.ts';
 import { narrates, type Narration } from '../voice/lines.ts';
 import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
@@ -38,9 +37,6 @@ interface Step {
   whenArrived?: () => void;
 }
 
-const scheduleOf = (animation: Animation, frame: number) =>
-  scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
-
 const APPEAR = [
   { opacity: 0, transform: 'translateY(7px)' },
   { opacity: 1, transform: 'none' },
@@ -66,15 +62,12 @@ function narrationFor(animation: Animation, setStep: Dispatch<SetStateAction<Ste
   };
 }
 
-const nameOf = (place: string) => readPlace(place).name;
-/** Rows whose last delivery of this frame has come in by a certain time. */
-function rowsReachedBy(moves: ScheduledMove[], time: number) {
-  const isComplete = (name: string) =>
-    moves.every(({ move, start, moveMs }) => nameOf(move.to) !== name || start + moveMs <= time);
-  return new Set(moves.map(({ move }) => nameOf(move.to)).filter(isComplete));
+/** When each move starts and ends. In a model that depends on what moves and on the scene that was there before. */
+function timesOf(animation: Animation, frame: number, frameBefore: number) {
+  if (animation.model) return timeMoves(animation, frame, frameBefore);
+  const { moves, end } = scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
+  return { moves: moves.map(({ move, start, moveMs }) => ({ move, start, end: start + moveMs })), end };
 }
-
-const NO_ROWS: ReadonlySet<string> = new Set();
 
 export function AnimationPlayer({ animation }: { animation: Animation }) {
   const lastFrame = animation.frames.length - 1;
@@ -91,7 +84,8 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
   const narration = useMemo(() => narrationFor(animation, setStep), [animation]);
   // The step whose moves have all arrived. Until then the results of the frame before stand under the nodes.
   const [settled, setSettled] = useState<Step | null>(null);
-  const [landing, setLanding] = useState<{ step: Step; rows: ReadonlySet<string> } | null>(null);
+  const [progress, setProgress] = useState<{ step: Step; started: number; landed: number } | null>(null);
+  const frameBefore = useRef(0);
   const { frame, mode } = step;
   const isSettled = settled === step || mode === 'paused' || mode === 'finished';
   const { caption } = animation.frames[frame];
@@ -110,22 +104,26 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
       const arrivalMs = Object.keys(animation.nodes).length * 70 + 350;
       later(() => setStep({ frame: 0, mode: 'playing' }), arrivalMs);
     } else if (mode === 'playing' || mode === 'stepped' || mode === 'narrated') {
-      const { moves, end } = scheduleOf(animation, frame);
+      const { moves, end } = timesOf(animation, frame, frameBefore.current);
       const isStill = hasReducedMotion();
-      const send = (move: AnimationMove, index: number) => {
+      const send = (move: AnimationMove, index: number, durationMs: number) => {
         const way = scene && wayOf(scene, move.from, move.to);
-        if (animation.model) carry(element, animation, frame, index, MOVE_MS);
+        if (animation.model) carry(element, animation, frame, index, durationMs);
         else if (way) {
           const goesIn = isGoneAfter(animation.frames[frame].moves, index);
-          drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs: DRIVE_MS });
+          drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs });
         } else timers.push(sendMove(element, animation, move));
       };
       if (!isStill)
-        moves.forEach(({ move, start, moveMs }, index) => {
-          later(() => send(move, index), start);
-          later(() => setLanding({ step, rows: rowsReachedBy(moves, start + moveMs) }), start + moveMs);
+        moves.forEach(({ move, start, end: arrival }, index) => {
+          later(() => {
+            setProgress({ step, started: index + 1, landed: index });
+            send(move, index, arrival - start);
+          }, start);
+          later(() => setProgress({ step, started: index + 1, landed: index + 1 }), arrival);
         });
       const arrive = () => {
+        frameBefore.current = frame;
         setSettled(step);
         step.whenArrived?.();
       };
@@ -184,7 +182,8 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
           model={model}
           frame={frame}
           isSettled={isSettled}
-          landed={landing?.step === step ? landing.rows : NO_ROWS}
+          started={progress?.step === step ? progress.started : 0}
+          landed={progress?.step === step ? progress.landed : 0}
           root={stage}
         />
       ) : scene ? (

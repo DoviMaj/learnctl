@@ -12,22 +12,22 @@ export const animations: AnimationSet = {
           piece: 'plate',
           at: [0, 0],
           cells: ['128', '64', '32', '16', '8', '4', '2', '1'],
-          label: { text: 'What each bit is worth', at: [-0.75, -0.75] },
+          label: { text: 'What each bit is worth', at: [-0.5, -0.5] },
         },
-        bits: { piece: 'bit', at: [0, 2.3], cells: EMPTY_BITS, label: { text: 'One byte', at: [0, 3.5, 0.95] } },
+        bits: { piece: 'bit', at: [0, 3.1], cells: EMPTY_BITS, label: { text: 'One byte', at: [0, 0.9, 0.7] } },
         total: {
           piece: 'display',
-          at: [2.2, 4.8],
+          at: [3, 6],
           cells: ['0'],
-          label: { text: 'The number', at: [6.45, 5.95, -0.65] },
+          label: { text: 'The number', at: [2.6, 1.9], side: 'below' },
         },
       },
       wires: [0, 1, 2, 3, 4, 5, 6, 7].map((bit) => [`worth[${bit}]`, `bits[${bit}]`]),
-      room: { top: 46 },
+      room: { top: 42, bottom: 28 },
     },
     frames: [
       {
-        caption: 'These 8 cells are the bits of one byte. Above each bit you see what it’s worth.',
+        caption: 'These 8 cells are the bits of one byte. Behind each bit you see what it’s worth.',
         moves: [],
         states: {},
       },
@@ -76,7 +76,7 @@ export const animations: AnimationSet = {
         first: { piece: 'slab', at: [0, 0, 2.7], cells: ['sum(1)', '1 + ?'] },
         base: { piece: 'slab', at: [0, 0, 4.05], cells: ['sum(0)', '0'] },
       },
-      room: { right: 135 },
+      room: { right: 150 },
     },
     frames: [
       {
@@ -123,42 +123,42 @@ export const animations: AnimationSet = {
       rows: {
         small: {
           piece: 'slot',
-          at: [1.6, 0],
+          at: [0, 0],
           cells: ['', '', 'cat', ''],
           hasIndexes: true,
-          label: { text: '4 slots', at: [1.6, 0.7, 0.9] },
+          label: { text: '4 slots', at: [0, 0.4, 0.7] },
         },
-        // Where a key waits that finds its slot taken
-        above: { piece: 'held', at: [4.4, 0, 2.3], cells: [''] },
-        key: { piece: 'belt', at: [2.6, 3.3], cells: ['', 'bird'], cellSize: [1.4, 1.5] },
+        // The free board in front of the slots, where a new key comes in
+        lane: { piece: 'held', at: [1.905, 2.6], cells: ['bird', '', ''] },
         large: {
           piece: 'slot',
           at: [0, 3.3],
           cells: ['', '', '', '', '', '', '', ''],
           hasIndexes: true,
-          cellSize: [1.15, 1.4],
-          label: { text: '8 slots', at: [0, 4, 0.9] },
+          cellSize: [1.1, 1.1],
+          label: { text: '8 slots', at: [0, 0.4, 0.7] },
         },
       },
+      room: { top: 30 },
     },
     frames: [
       {
         caption: '“cat” is in slot 2. Now “bird” comes, and its slot is 2 as well.',
-        moves: [{ from: 'key[1]', to: 'above[0]', label: 'bird' }],
+        moves: [{ from: 'lane[0]', to: 'lane[1]', label: 'bird' }],
         states: {},
-        rows: { key: { cells: { 1: '' } }, above: { cells: { 0: 'bird' } }, small: { tones: { 2: 'bad' } } },
+        rows: { lane: { cells: { 0: '', 1: 'bird' } }, small: { tones: { 2: 'bad' } } },
       },
       {
         caption: 'Slot 2 is taken, so “bird” goes into the next free slot.',
-        moves: [{ from: 'above[0]', to: 'small[3]', label: 'bird' }],
+        moves: [{ from: 'lane[1]', to: 'small[3]', label: 'bird' }],
         states: {},
-        rows: { above: { cells: { 0: '' } }, small: { cells: { 3: 'bird' }, tones: { 3: 'marked' } } },
+        rows: { lane: { cells: { 1: '' } }, small: { cells: { 3: 'bird' }, tones: { 3: 'marked' } } },
+        vanish: ['lane'],
       },
       {
         caption: 'To find “bird”, the table starts at slot 2 again, sees “cat”, and looks one slot further.',
-        moves: [{ from: 'small[2]', to: 'small[3]', label: 'bird?' }],
+        moves: [{ from: 'small[2]', to: 'small[3]', label: 'bird', isSearch: true }],
         states: {},
-        vanish: ['key'],
         rows: { small: { tones: { 3: 'good' }, pointers: { '1st': 2, '2nd': 3 } } },
       },
       {
@@ -169,6 +169,8 @@ export const animations: AnimationSet = {
         ],
         states: {},
         appear: ['large'],
+        // The old row moves back and gets smaller, so that the new one has room
+        places: { small: { at: [3, 0], cellSize: [1, 1] } },
         vanish: ['small'],
         rows: {
           small: { cells: { 2: '', 3: '' }, pointers: { '1st': null, '2nd': null } },
@@ -178,6 +180,7 @@ export const animations: AnimationSet = {
       {
         caption: '“cat” is now in slot 6, and “bird” in slot 2. They don’t collide any more.',
         moves: [],
+        places: {},
         states: {},
         rows: { large: { tones: { 6: 'good', 2: 'good' } } },
       },
