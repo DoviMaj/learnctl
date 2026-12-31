@@ -12,7 +12,6 @@ import '../../src/styles/shortcuts.css';
 import '../../src/styles/motion.css';
 import { AnimationPlayer } from '../../src/components/AnimationPlayer.tsx';
 import { ScreenBar } from '../../src/components/ScreenBar.tsx';
-import { useSession } from '../../src/session.ts';
 import { listenForShortcuts } from '../../src/shortcuts.ts';
 import { speaks } from '../../src/voice/lines.ts';
 import { stopReading } from '../../src/voice/reader.ts';
@@ -33,7 +32,6 @@ function Preview() {
   const sample = SAMPLES.find((each) => each.name === name) ?? SAMPLES[0];
   const show = (next: string) => {
     stopReading();
-    useSession.setState({ guesses: {} });
     history.replaceState(null, '', `#${next}`);
     setName(next);
     setRound(round + 1);
@@ -70,7 +68,7 @@ function Preview() {
       <section key={`${sample.name} ${round}`} id={sample.name}>
         <h2 ref={speaks(sample.title)}>{sample.title}</h2>
         <p ref={speaks(sample.about)}>{sample.about}</p>
-        <AnimationPlayer animation={animationOf(sample)} lesson={sample.lesson} />
+        <AnimationPlayer animation={animationOf(sample)} />
       </section>
     </main>
   );

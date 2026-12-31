@@ -261,7 +261,7 @@ g.model-row.is-further-back {
   background: var(--no);
 }
 
-/* The sentences, the question and the answer share one place, as high as the highest of them */
+/* Every step of the sentences lies in one place, unseen, so that it is as high as the highest of them */
 .sentences {
   display: grid;
   padding: 14px 16px 6px;
@@ -275,8 +275,7 @@ g.model-row.is-further-back {
 .sentences .space {
   visibility: hidden;
 }
-.sentence-link,
-.sentences .soon {
+.sentence-link {
   display: block;
   width: 100%;
   padding: 5px 0 5px 12px;
@@ -296,18 +295,8 @@ g.model-row.is-further-back {
   font-size: 1.06em;
   font-weight: 700;
 }
-.sentences b {
-  color: var(--ink);
-  font-weight: 700;
-}
 .sentence-link:hover {
   color: var(--ink);
-}
-.sentences .what-next {
-  padding: 0 0 8px;
-}
-.sentences p + .what-next {
-  padding-top: 10px;
 }
 .only-heard {
   position: absolute;

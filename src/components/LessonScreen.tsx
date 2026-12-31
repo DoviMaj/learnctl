@@ -1,69 +1,39 @@
 import type { ReactNode } from 'react';
 import { animationByName, lessonById, levelOfLesson } from '../content/index.ts';
-import type { Guess, Lesson } from '../content/types.ts';
+import type { Lesson } from '../content/types.ts';
 import { useProgress } from '../progress/progress.ts';
 import { unreadLessons } from '../progress/status.ts';
 import {
   LAST_LESSON_SCREEN,
-  answerGuess,
   isEndOfLevel,
-  isOpeningAsked,
   lessonAfter,
   moveInLesson,
   openLesson,
-  openingKey,
   resumeQuiz,
-  skipOpening,
-  useSession,
   type LessonPlace,
 } from '../session.ts';
 import { shortcut, silentShortcut } from '../shortcuts.ts';
 import { speaks, speaksWithoutNarration } from '../voice/lines.ts';
 import { AnimationPlayer } from './AnimationPlayer.tsx';
 import { Diagram } from './Diagram.tsx';
-import { GuessAnswer, GuessOptions } from './Guess.tsx';
 import { Part } from './Part.tsx';
 import { ScreenBar } from './ScreenBar.tsx';
 
 const Title = ({ text }: { text: string }) => <h2 ref={speaks(text)}>{text}</h2>;
 
-function OpeningQuestion({ lesson, opening }: { lesson: Lesson; opening: Guess }) {
-  return (
-    <>
-      <Title text={lesson.name} />
-      <Part title="Take a guess" text={opening.question} />
-      <GuessOptions guess={opening} onAnswer={(answer) => answerGuess(openingKey(lesson.id), opening, answer)} />
-    </>
-  );
-}
-
-function InShort({ lesson }: { lesson: Lesson }) {
-  const isAsked = useSession((session) => isOpeningAsked(session));
-  const answer = useSession(({ guesses }) => guesses[openingKey(lesson.id)]);
-  const { name, opening, summary, example } = lesson;
-  if (opening && isAsked) return <OpeningQuestion lesson={lesson} opening={opening} />;
-  const isAnswered = opening !== undefined && answer !== undefined;
-  return (
-    <>
-      {/* The voice said the name with the question */}
-      <h2 ref={isAnswered ? undefined : speaks(name)}>{name}</h2>
-      {isAnswered && (
-        <>
-          <p className="text">{opening.question}</p>
-          <GuessAnswer guess={opening} answer={answer} />
-        </>
-      )}
-      <Part title="In short" text={summary} />
-      <Part title="An everyday example" text={example} />
-    </>
-  );
-}
+const InShort = ({ lesson }: { lesson: Lesson }) => (
+  <>
+    <Title text={lesson.name} />
+    <Part title="In short" text={lesson.summary} />
+    <Part title="An everyday example" text={lesson.example} />
+  </>
+);
 
 const HowItWorks = ({ lesson }: { lesson: Lesson }) => (
   <>
     <Title text="How it works" />
     {lesson.animation ? (
-      <AnimationPlayer animation={animationByName(lesson.animation)} lesson={lesson} />
+      <AnimationPlayer animation={animationByName(lesson.animation)} />
     ) : (
       <Diagram text={lesson.diagram} />
     )}
@@ -179,11 +149,8 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
   const number = level.lessons.findIndex(({ id }) => id === lesson.id) + 1;
   const isLast = place.screen === LAST_LESSON_SCREEN;
   const Screen = SCREENS[place.screen];
-  const isAsked = useSession((session) => isOpeningAsked(session));
   const nextLabel = !isLast
-    ? isAsked
-      ? 'Skip the question'
-      : 'Next'
+    ? 'Next'
     : isEndOfLevel(level, lesson.id)
       ? `Take the level ${level.number} quiz`
       : 'Next lesson';
@@ -226,7 +193,7 @@ export function LessonScreen({ place }: { place: LessonPlace }) {
             <button
               className="button-main"
               type="button"
-              onClick={() => (isAsked ? skipOpening() : moveInLesson(1))}
+              onClick={() => moveInLesson(1)}
               {...shortcut('Enter', 'ArrowRight')}
             >
               {nextLabel}

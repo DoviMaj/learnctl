@@ -64,9 +64,9 @@ const inside = {
   },
   /** What the voice says on this screen, with or without leading the animation. */
   spokenLines: (isNarrated: boolean) =>
-    linesOnScreen({ isNarrated }).map(({ parts, narrated }) => ({
+    linesOnScreen({ isNarrated }).map(({ parts, frame }) => ({
       text: parts.join(' '),
-      frame: narrated?.line.frame,
+      frame: frame?.index,
     })),
   hasClip: (part: string) => clipOf(part) !== undefined,
 

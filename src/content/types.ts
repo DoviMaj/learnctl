@@ -58,25 +58,10 @@ export interface TypeQuestion extends QuestionBase {
 export type Question =
   ChoiceQuestion | TrueFalseQuestion | PickQuestion | FillQuestion | OrderQuestion | MatchQuestion | TypeQuestion;
 
-/** Something to guess before it's explained. Nobody has to, and it doesn't count for any score. */
-export interface Guess {
-  question: string;
-  right: string;
-  wrong: string[];
-  why: string;
-}
-/** Stops the animation of the lesson and asks what happens next. */
-export interface WhatNext extends Guess {
-  /** The frame that shows the answer, counted from 0. The animation stops before it. */
-  frame: number;
-}
-
 export interface Lesson {
   /** Never change or reuse an id: saved progress points to it. */
   id: number;
   name: string;
-  /** Asked before the lesson says anything. */
-  opening?: Guess;
   summary: string;
   example: string;
   /** Boxes with arrows: "Browser > Node* > Postgres". * marks the one it is about, < points back, · starts a new row. */
@@ -91,14 +76,10 @@ export interface Lesson {
   whyItMatters?: string;
   /** A name from the animations.ts of this path. Shown instead of the diagram. */
   animation?: string;
-  whatNext?: WhatNext;
   /** Which steps the captions of the animation already say, counted from 0. The voice then skips them. */
   stepsInAnimation?: number[];
   questions: Question[];
 }
-
-/** What an animation needs to know about its lesson to ask what happens next. */
-export type AskingLesson = Pick<Lesson, 'id' | 'whatNext'>;
 
 /** Something to build after a level. Nobody has to. */
 export interface Project {
