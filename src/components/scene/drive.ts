@@ -34,14 +34,14 @@ function sharesOf(way: Point[]) {
 
 /** Every stretch has its own drawing of the van. Only the one of the stretch it is on can be seen. */
 function turnVan(van: Element, shares: number[], timing: KeyframeAnimationOptions) {
-  van.querySelectorAll('[data-stretch]').forEach((drawing, stretch) => {
+  return [...van.querySelectorAll('[data-stretch]')].map((drawing, stretch) => {
     const isOn = (share: number) => share >= shares[stretch] && share < shares[stretch + 1];
     const keyframes = shares.flatMap((share, index) => {
       const isLast = index === shares.length - 1;
       const isShown = isLast ? stretch === shares.length - 2 : isOn(share);
       return [{ opacity: isShown ? 1 : 0, offset: share, easing: 'steps(1, end)' }];
     });
-    drawing.animate(keyframes, timing);
+    return drawing.animate(keyframes, timing);
   });
 }
 
@@ -57,28 +57,32 @@ interface Drive {
   goesIn: boolean;
   durationMs: number;
 }
-export function drive(stage: HTMLElement, { scene, move, way, isLost, goesIn, durationMs }: Drive) {
+/** Starts everything that belongs to the drive, so all of it can be wound to any moment. */
+export function drive(stage: HTMLElement, { scene, move, way, isLost, goesIn, durationMs }: Drive): Animation[] {
   const van = stage.querySelector(`[data-van="${move}"]`);
   const name = stage.querySelector(`[data-van-name="${move}"]`);
   const shares = sharesOf(way);
   const isGone = isLost || goesIn;
   const timing = { duration: durationMs, easing: EASE, fill: 'both' } as const;
-  van?.animate(
-    way.map((stop, index) => ({ transform: vanSpot(stop), offset: shares[index] })),
-    timing,
-  );
-  name?.animate(
-    way.map((stop, index) => ({ ...nameSpot(scene, stop), offset: shares[index] })),
-    timing,
-  );
+  const running = [
+    van?.animate(
+      way.map((stop, index) => ({ transform: vanSpot(stop), offset: shares[index] })),
+      timing,
+    ),
+    name?.animate(
+      way.map((stop, index) => ({ ...nameSpot(scene, stop), offset: shares[index] })),
+      timing,
+    ),
+  ];
   const appearance = [
     { opacity: 0 },
     { opacity: 1, offset: FADE_SHARE },
     { opacity: 1, offset: 1 - 2 * FADE_SHARE },
     { opacity: isGone ? 0 : 1 },
   ];
-  for (const element of [van, name]) element?.animate(appearance, { duration: durationMs, fill: 'both' });
-  if (van) turnVan(van, shares, timing);
+  for (const element of [van, name]) running.push(element?.animate(appearance, { duration: durationMs, fill: 'both' }));
+  if (van) running.push(...turnVan(van, shares, timing));
+  return running.filter((each) => each !== undefined);
 }
 
 /** Vans that are still on their way stop being shown, because another step is open now. */

@@ -162,6 +162,17 @@ export function readFrame(narration: Narration, frame: number) {
   if (line >= 0) void readScreen(line);
 }
 
+/** Someone turns the voice on in the middle of an animation: it goes on from there. */
+function lineToStart() {
+  const { lines } = chooseVoiceFor(true) ?? { lines: [] };
+  const frame = narrationsOnScreen()[0]?.frameToStart?.();
+  if (frame === undefined) return 0;
+  const lastNarrated = lines.findLastIndex(({ narrated }) => narrated);
+  const line = lines.findIndex(({ narrated }) => narrated?.line.frame === frame);
+  if (line >= 0) return line;
+  return Math.max(0, Math.min(lines.length - 1, lastNarrated + 1));
+}
+
 export const canListen = () => useVoices.getState().recordings !== null || hasDeviceVoice;
 
 export function toggleReading() {
@@ -172,7 +183,7 @@ export function toggleReading() {
   if (!canListen()) return;
   allowSound();
   useReader.setState({ isReading: true, note: '' });
-  void readScreen();
+  void readScreen(lineToStart());
 }
 
 export function setReadingRate(rate: number) {

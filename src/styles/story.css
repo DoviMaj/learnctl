@@ -1,0 +1,134 @@
+/* The animation of a lesson, moved by scrolling: components/story. The scene stays in sight, the sentences pass by. */
+.lesson-how:has(.is-story) {
+  --stage-top: var(--top-bar);
+  /* Where a sentence stays while its step happens: right under the scene */
+  --sentence-top: calc(var(--stage-top) + var(--stage-height, 0px) + 16px);
+}
+.lesson-how > .animation.is-story {
+  display: contents;
+}
+.lesson-how .is-story .stage {
+  z-index: 3;
+  order: -1;
+  top: var(--stage-top);
+  scroll-margin-top: var(--stage-top);
+}
+.lesson-how .is-story:not(.is-scrolled) .stage {
+  position: relative;
+  top: auto;
+}
+.lesson-how .is-scrolled .stage {
+  position: sticky;
+}
+.lesson-how .is-story .stage:not(.scene) {
+  border-bottom: 1px solid var(--line);
+}
+/* Two rows of things don't need the height of three */
+.lesson-how .is-story .stage.is-two-rows {
+  height: 270px;
+}
+.lesson-how:has(.is-story) .steps-title {
+  order: 0;
+  padding-top: 0;
+  border: 0;
+}
+.lesson-how:has(.is-story) .steps {
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+}
+/* So that the page can scroll until the last step is done */
+.lesson-how:has(.is-scrolled) .steps {
+  min-height: calc(100lvh - var(--sentence-top) - 130px);
+}
+.story {
+  margin-top: 8px;
+}
+.is-scrolled .story li {
+  min-height: var(--distance);
+  padding-bottom: 28px;
+}
+.story .told {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  font-size: 21px;
+  font-weight: 500;
+  text-align: left;
+  text-wrap: pretty;
+  transition: color 0.25s;
+  scroll-margin-top: var(--sentence-top);
+}
+.story .told[aria-current] {
+  font-size: 21px;
+  font-weight: 700;
+}
+.is-scrolled .story .told {
+  position: sticky;
+}
+.story .told {
+  top: var(--sentence-top);
+}
+@media (max-height: 740px) and (max-width: 1099px) {
+  /* Three rows of things and a sentence under them, on a small phone */
+  .lesson-how .is-story .stage:not(.scene, .is-one-row, .is-two-rows) {
+    height: 348px;
+  }
+  .lesson-how .is-story .icon-tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .lesson-how .is-story .icon-tile svg {
+    width: 23px;
+    height: 23px;
+  }
+  .lesson-how .is-story .node {
+    transform: translate(-50%, -21px);
+  }
+}
+@media (min-width: 1100px) {
+  /* The scene stands on the left, and the sentences pass on the right */
+  .lesson-how:has(.is-story) {
+    /* In the middle between the two bars */
+    --stage-top: max(var(--top-bar) + 12px, (100vh - 98px + var(--top-bar) - var(--stage-height, 0px)) / 2);
+    --sentence-top: calc(var(--stage-top) + 6px);
+    grid-template: auto auto 1fr / minmax(0, 1fr) 350px;
+  }
+  .lesson-how:has(.is-story) .steps-title {
+    align-self: end;
+    margin: 0;
+  }
+  .lesson-how .is-story .stage,
+  .lesson-how .is-story .stage.scene {
+    top: var(--stage-top);
+    order: 0;
+    grid-area: 2 / 1 / 4 / 2;
+    align-self: start;
+    justify-self: center;
+  }
+  .lesson-how .is-scrolled .stage,
+  .lesson-how .is-scrolled .stage.scene {
+    position: sticky;
+  }
+  .lesson-how .is-story .stage:not(.scene) {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .lesson-how .is-story .stage:not(.scene).is-two-rows {
+    height: 420px;
+  }
+  .lesson-how .is-story .story {
+    grid-area: 2 / 2;
+    margin-top: 18px;
+  }
+  .lesson-how:has(.is-story) .steps {
+    grid-area: 3 / 2;
+    margin: 0;
+  }
+  .story .told,
+  .story .told[aria-current] {
+    font-size: 24px;
+    line-height: 1.32;
+  }
+}

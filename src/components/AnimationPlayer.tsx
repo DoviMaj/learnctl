@@ -7,13 +7,11 @@ import { scheduleMoves, type ScheduledMove } from '../motion/schedule.ts';
 import { readPlace } from '../motion/stage.ts';
 import { SKIPPED, spokenGuess } from '../quiz/guess.ts';
 import { answerGuess, useSession, whatNextKey } from '../session.ts';
-import { shortcut } from '../shortcuts.ts';
 import { narrates, type NarratedLine, type Narration } from '../voice/lines.ts';
 import { continueReading, pauseReading, readFrame } from '../voice/reader.ts';
 import { sceneOf } from '../worlds/index.ts';
-import { InBottomBar } from './bottom-bar.tsx';
 import { ModelStage } from './model/ModelStage.tsx';
-import { PlayerIcon } from './PlayerIcon.tsx';
+import { PlayerControls } from './PlayerControls.tsx';
 import { clearRoads, drive, wayOf } from './scene/drive.ts';
 import { isGoneAfter, SceneStage } from './scene/SceneStage.tsx';
 import { Sentences } from './Sentences.tsx';
@@ -50,7 +48,7 @@ function enter(frame: number, mode: 'playing' | 'stepped', stop: Stop | undefine
   return isAsked ? { frame: frame - 1, mode: 'asking', goesOnAs: mode } : { frame, mode };
 }
 
-const scheduleOf = (animation: Animation, frame: number) =>
+export const scheduleOf = (animation: Animation, frame: number) =>
   scheduleMoves(animation.frames[frame].moves, sceneOf(animation) ? DRIVE_MS : MOVE_MS);
 
 const APPEAR = [
@@ -172,7 +170,7 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
         else if (way) {
           const goesIn = isGoneAfter(animation.frames[frame].moves, index);
           drive(element, { scene, move: index, way, isLost: move.isLost === true, goesIn, durationMs: DRIVE_MS });
-        } else timers.push(sendMove(element, animation, move));
+        } else sendMove(element, animation, move);
       };
       if (!isStill)
         moves.forEach(({ move, start, moveMs }, index) => {
@@ -238,7 +236,6 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
   };
   // Nobody knows how long the voice takes for a frame, so the line then shows how many are done
   const lineLength = mode === 'finished' ? 1 : isLedByVoice ? frame / animation.frames.length : undefined;
-  const playLabel = isRunning ? 'Pause' : isAtEnd ? 'Play again' : 'Play';
   return (
     <div
       className={classes('animation', model && 'is-model', scene && 'is-scene')}
@@ -287,43 +284,16 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           {lesson?.whatNext && frame === lesson.whatNext.frame && <WhatNextAnswer lesson={lesson} />}
         </>
       )}
-      <InBottomBar>
-        <div className="player-controls">
-          <button
-            type="button"
-            className="button-side"
-            aria-label="Previous step"
-            disabled={frame === 0}
-            onClick={() => moveTo(frame - 1)}
-            {...shortcut(',')}
-          >
-            <PlayerIcon name="back" />
-            <b>Back</b>
-          </button>
-          <button
-            type="button"
-            className="button-side"
-            aria-label={playLabel}
-            onClick={togglePlay}
-            {...shortcut('Space')}
-          >
-            <PlayerIcon name={isRunning ? 'pause' : isAtEnd ? 'again' : 'play'} />
-            <b>{playLabel}</b>
-          </button>
-          <button
-            type="button"
-            className={model ? 'button-main' : 'button-side'}
-            aria-label="Next step"
-            disabled={isAtEnd}
-            onClick={() => moveTo(frame + 1)}
-            {...shortcut('.')}
-          >
-            <PlayerIcon name="step" />
-            <b>Step</b>
-          </button>
-          <span>{`${frame + 1} of ${animation.frames.length}`}</span>
-        </div>
-      </InBottomBar>
+      <PlayerControls
+        frame={frame}
+        count={animation.frames.length}
+        isRunning={isRunning}
+        isOver={isAtEnd}
+        isStepMain={model !== undefined}
+        onBack={() => moveTo(frame - 1)}
+        onPlay={togglePlay}
+        onStep={() => moveTo(frame + 1)}
+      />
     </div>
   );
 }

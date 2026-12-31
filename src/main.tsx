@@ -17,6 +17,7 @@ import './styles/dialogs.css';
 import './styles/shortcuts.css';
 import './styles/motion.css';
 import './styles/lesson.css';
+import './styles/story.css';
 import { App } from './App.tsx';
 import { markKeyHints } from './key-hints.ts';
 import { connectAccount } from './progress/account.ts';

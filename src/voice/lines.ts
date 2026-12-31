@@ -23,6 +23,8 @@ export interface Narration {
   skipQuestion: () => void;
   /** The voice has read every line. */
   finish: () => void;
+  /** Where the voice begins if someone turns it on now. After the last frame: with what comes next. undefined: at the top. */
+  frameToStart?: () => number | undefined;
   /** The voice stopped for good: the animation belongs to the person again. */
   release: () => void;
 }
