@@ -384,7 +384,7 @@ export const level: Level = {
           right: 'The budget wasn’t in its task',
           wrong: ['It forgot the budget while reading', 'It didn’t look at enough hotels'],
           setup: 'You told the main agent your budget an hour ago.',
-          why: 'You told the main agent, not the helper. The helper starts with its task and nothing else.',
+          why: 'You told the main agent, not the helper. A helper usually can’t see your chat, only its task.',
           deeper: [
             'It can’t forget what it never got. And it doesn’t know that something is missing, so it won’t ask.',
             'Let it write into the report what it assumed, for example: “No budget was given, so I took all prices.” Then the main agent notices the gap.',
