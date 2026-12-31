@@ -280,7 +280,7 @@ export const level: Level = {
       useWhen: 'Ask for a second factor on admin accounts, payments and changes to an account.',
       avoidWhen: 'Avoid text messages as the only second factor if you can. Phone numbers can be taken over.',
       cost: 'People lose devices, so you need a safe way to recover an account.',
-      remember: 'A code can still be phished, and a passkey can’t. So ask admins for a passkey.',
+      remember: 'A code can still be phished, and a passkey can’t. So make passkeys a must for admins.',
       animation: 'phishing-and-passkeys',
       stepsInAnimation: [2],
       questions: [

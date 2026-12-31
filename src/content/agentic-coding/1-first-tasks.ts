@@ -111,7 +111,7 @@ export const level: Level = {
         'Don’t rely on Git for what it never saved: a sent email, a deleted row in a database, or a file outside the project.',
       cost: 'It takes a few minutes before the first task. And a branch isn’t a wall: commands often run with your own rights, so they can reach your other folders, your keys and the internet.',
       remember:
-        'Git brings back only what it saved. So make the agent ask before it touches anything outside the project.',
+        'Git brings back only what you saved in it. So make the agent ask before it touches anything outside the project.',
       animation: 'a-safe-place-to-start',
       questions: [
         {
