@@ -71,27 +71,49 @@ function cut(outline: Point[], side: Side): Point[] {
   });
 }
 
-/** A board with eight sides, or fewer, that leaves this much free around all pieces. */
-export function outlineAround(footprints: Footprint[], margin: number): Point[] {
+/** How far a board reaches in eight directions: x, y, x + y and x - y, each from its smallest to its largest. */
+export type Bounds = [number, number, number, number, number, number, number, number];
+const DIRECTIONS: Side[] = [(x) => x, (_, y) => y, (x, y) => x + y, (x, y) => x - y];
+/** A slanted side is as far away as the others, measured straight across. */
+const isSlanted = (direction: number) => direction >= 2;
+
+export function widen(bounds: Bounds, margin: number) {
+  return bounds.map((bound, index) => {
+    const distance = isSlanted(Math.floor(index / 2)) ? margin * Math.SQRT2 : margin;
+    return index % 2 === 0 ? bound - distance : bound + distance;
+  }) as Bounds;
+}
+
+/** What a board has to reach to leave this much free around all pieces. */
+export function boundsAround(footprints: Footprint[], margin: number): Bounds {
   const corners = footprints.flatMap(({ x, y, width, depth }) => [
     [x, y],
     [x + width, y],
     [x + width, y + depth],
     [x, y + depth],
   ]);
-  const smallest = (side: Side) => Math.min(...corners.map(([x, y]) => side(x, y))) - margin;
-  const [firstX, firstY] = [smallest((x) => x), smallest((_, y) => y)];
-  const [lastX, lastY] = [-smallest((x) => -x), -smallest((_, y) => -y)];
+  const reach = DIRECTIONS.flatMap((side) => {
+    const values = corners.map(([x, y]) => side(x, y));
+    return [Math.min(...values), Math.max(...values)];
+  });
+  return widen(reach as Bounds, margin);
+}
+
+/** The corners of a board with eight sides, or fewer. */
+export function outlineOf(bounds: Bounds): Point[] {
+  const [firstX, lastX, firstY, lastY] = bounds;
   const square: Point[] = [
     [firstX, firstY],
     [lastX, firstY],
     [lastX, lastY],
     [firstX, lastY],
   ];
-  const slants: Side[] = [(x, y) => x + y, (x, y) => -x - y, (x, y) => x - y, (x, y) => y - x];
-  return slants.reduce((outline, slant) => {
-    // A slanted side is as far away as the others, measured straight across
-    const end = -smallest((x, y) => -slant(x, y)) + margin * (Math.SQRT2 - 1);
-    return cut(outline, (x, y) => slant(x, y) - end);
-  }, square);
+  const [, , sum, difference] = DIRECTIONS;
+  const slants: Side[] = [
+    (x, y) => bounds[4] - sum(x, y),
+    (x, y) => sum(x, y) - bounds[5],
+    (x, y) => bounds[6] - difference(x, y),
+    (x, y) => difference(x, y) - bounds[7],
+  ];
+  return slants.reduce(cut, square);
 }

@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { Animation, AnimationMove, AskingLesson } from '../content/types.ts';
-import { carry, clearCargo } from '../motion/carry.ts';
+import { carry, clearCargo, timeMoves } from '../motion/carry.ts';
 import { clearStage, sendMove } from '../motion/flight.ts';
 import { animate, hasReducedMotion } from '../motion/motion.ts';
-import { readPlace } from '../motion/stage.ts';
 import { SKIPPED, spokenGuess } from '../quiz/guess.ts';
 import { answerGuess, useSession, whatNextKey } from '../session.ts';
 import { shortcut } from '../shortcuts.ts';
@@ -122,15 +121,12 @@ function narrationFor(
   };
 }
 
-const nameOf = (place: string) => readPlace(place).name;
-/** Rows whose last delivery of this frame has come in by a certain time. */
-function rowsReachedBy(moves: ReturnType<typeof schedule>['moves'], time: number) {
-  const isComplete = (name: string) =>
-    moves.every(({ move, start }) => nameOf(move.to) !== name || start + MOVE_MS <= time);
-  return new Set(moves.map(({ move }) => nameOf(move.to)).filter(isComplete));
+/** When each move starts and ends. In a model that depends on what moves and on the scene that was there before. */
+function timesOf(animation: Animation, frame: number, frameBefore: number) {
+  if (animation.model) return timeMoves(animation, frame, frameBefore);
+  const { moves, end } = schedule(animation, frame);
+  return { moves: moves.map(({ move, start }) => ({ move, start, end: start + MOVE_MS })), end };
 }
-
-const NO_ROWS: ReadonlySet<string> = new Set();
 
 /** With a lesson, its question "what happens next?" stops the animation once. */
 export function AnimationPlayer({ animation, lesson }: { animation: Animation; lesson?: AskingLesson }) {
@@ -148,7 +144,8 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
   const stop = useMemo(() => stopOf(lesson), [lesson]);
   // The step whose moves have all arrived. Until then the results of the frame before stand under the nodes.
   const [settled, setSettled] = useState<Step | null>(null);
-  const [landing, setLanding] = useState<{ step: Step; rows: ReadonlySet<string> } | null>(null);
+  const [progress, setProgress] = useState<{ step: Step; started: number; landed: number } | null>(null);
+  const frameBefore = useRef(0);
   const { frame, mode } = step;
   const isSettled = settled === step || mode === 'paused' || mode === 'finished' || mode === 'asking';
   const { caption } = animation.frames[frame];
@@ -167,18 +164,22 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
       const arrivalMs = Object.keys(animation.nodes).length * 70 + 350;
       later(() => setStep({ frame: 0, mode: 'playing' }), arrivalMs);
     } else if (mode === 'playing' || mode === 'stepped' || mode === 'narrated') {
-      const { moves, end } = schedule(animation, frame);
+      const { moves, end } = timesOf(animation, frame, frameBefore.current);
       const isStill = hasReducedMotion();
-      const send = (move: AnimationMove, index: number) => {
-        if (animation.model) carry(element, animation, frame, index, MOVE_MS);
+      const send = (move: AnimationMove, index: number, durationMs: number) => {
+        if (animation.model) carry(element, animation, frame, index, durationMs);
         else timers.push(sendMove(element, animation, move));
       };
       if (!isStill)
-        moves.forEach(({ move, start }, index) => {
-          later(() => send(move, index), start);
-          later(() => setLanding({ step, rows: rowsReachedBy(moves, start + MOVE_MS) }), start + MOVE_MS);
+        moves.forEach(({ move, start, end: arrival }, index) => {
+          later(() => {
+            setProgress({ step, started: index + 1, landed: index });
+            send(move, index, arrival - start);
+          }, start);
+          later(() => setProgress({ step, started: index + 1, landed: index + 1 }), arrival);
         });
       const arrive = () => {
+        frameBefore.current = frame;
         setSettled(step);
         step.whenArrived?.();
       };
@@ -250,7 +251,8 @@ export function AnimationPlayer({ animation, lesson }: { animation: Animation; l
           model={model}
           frame={frame}
           isSettled={isSettled}
-          landed={landing?.step === step ? landing.rows : NO_ROWS}
+          started={progress?.step === step ? progress.started : 0}
+          landed={progress?.step === step ? progress.landed : 0}
           root={stage}
         />
       ) : (

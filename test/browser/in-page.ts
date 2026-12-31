@@ -16,6 +16,39 @@ const doCover = (first: DOMRect, second: DOMRect) =>
   Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
   Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1;
 
+const OWNER = '.cell, .model-label, .cargo';
+const NEARLY_UNSEEN = 0.15;
+const canBeSeen = (part: Element) => {
+  const cargo = part.closest('.cargo');
+  return !part.closest('.is-gone') && (!cargo || Number(getComputedStyle(cargo).opacity) > NEARLY_UNSEEN);
+};
+/** A crate that leaves or arrives is there twice for a moment, at the same place. */
+const isSameCrate = (front: Element, word: Element) =>
+  !front.closest('.search-sign') && front.closest('.cargo')?.textContent === word.textContent;
+/** Words of a model with something else in front of them. Indexes don't count: a crate goes in over them. */
+function coveredWords() {
+  const words = [...document.querySelectorAll('.model .value, .model-label:not(.is-index)')].filter(
+    (word) => word.textContent && canBeSeen(word),
+  );
+  return words.flatMap((word) => {
+    const { left, right, top, bottom } = word.getBoundingClientRect();
+    const middle = (top + bottom) / 2;
+    const owner = word.closest(OWNER);
+    const covering = [left + 2, (left + right) / 2, right - 2].flatMap((x) => {
+      const front = document.elementsFromPoint(x, middle).find((part) => part.tagName !== 'svg' && canBeSeen(part));
+      return front && front.closest('.model') && front.closest(OWNER) && front.closest(OWNER) !== owner ? [front] : [];
+    });
+    return covering
+      .filter((front) => !isSameCrate(front, word))
+      .map((front) => `${front.closest(OWNER)?.textContent || 'something'} covers ${word.textContent}`);
+  });
+}
+
+const widthOf = (parts: Element[]) => {
+  const boxes = parts.map((part) => part.getBoundingClientRect()).filter(({ width }) => width > 0);
+  return Math.max(...boxes.map(({ right }) => right)) - Math.min(...boxes.map(({ left }) => left));
+};
+
 const inside = {
   content,
   session,
@@ -90,6 +123,32 @@ const inside = {
       ...outside.map(({ name }) => `${name} sticks out`),
       ...hidden.map(({ name }) => `something stands in front of ${name}`),
     ];
+  },
+
+  /** From now on notes every word that something covers, also while things move. Returns what it has seen until then. */
+  watchWords() {
+    const seen = new Set<string>();
+    let moments = 0;
+    // Things that move let taps through, so without this they couldn't be found at a point
+    const style = document.createElement('style');
+    style.textContent = '.model * { pointer-events: auto !important }';
+    document.head.append(style);
+    const timer = setInterval(() => {
+      if (document.querySelector('[data-move]')?.getAnimations().length) moments++;
+      for (const problem of coveredWords()) seen.add(problem);
+    }, 60);
+    inside.stopWatching = () => {
+      clearInterval(timer);
+      style.remove();
+      return { covered: [...seen], moments };
+    };
+  },
+  stopWatching: () => ({ covered: [] as string[], moments: 0 }),
+
+  /** How much of the width of the board the things of this step take. */
+  usedWidth() {
+    const cells = [...document.querySelectorAll('.model-row:not(.is-gone) .cell')];
+    return widthOf(cells) / widthOf([...document.querySelectorAll('.model .board')]);
   },
 
   showLesson: (lesson: number, screen: number) =>

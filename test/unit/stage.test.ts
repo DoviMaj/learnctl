@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Animation } from '../../src/content/types.ts';
-import { centreOf, leavingCells, pictureAt, readPlace } from '../../src/motion/stage.ts';
+import { centreOf, chapterAt, leavingCells, pictureAt, readPlace } from '../../src/motion/stage.ts';
 
 const animation: Animation = {
   nodes: { hash: { label: 'Hash', x: 20, y: 50 }, late: { label: 'Late', x: 80, y: 50 } },
@@ -49,18 +49,31 @@ test('cells and signs change once the moves of a frame are done, and stay', () =
   assert.deepEqual(pictureAt(animation, 2, true).rows.slots.pointers, {});
 });
 
-test('a row that got everything changes before the others', () => {
-  const { slots, other } = pictureAt(animation, 1, false, new Set(['other'])).rows;
+test('a cell shows what it got as soon as that move has landed', () => {
+  assert.equal(pictureAt(animation, 1, false, 0).rows.other.cells[0], '');
+  const { slots, other } = pictureAt(animation, 1, false, 1).rows;
   assert.deepEqual([slots.cells[0], other.cells[0]], ['a', 'a']);
 });
 
 test('a value is on its way only if its cell is empty afterwards', () => {
   assert.deepEqual([...leavingCells(animation, 1)], ['slots[0]']);
   assert.deepEqual([...leavingCells(animation, 0)], []);
+  assert.deepEqual([...leavingCells(animation, 1, 0)], [], 'before it starts, it’s still there');
 });
 
 const isLateHidden = (frame: number, isSettled: boolean) => pictureAt(animation, frame, isSettled).hidden.has('late');
 test('a box comes in when its frame starts, and goes when the moves are done', () => {
   assert.deepEqual([isLateHidden(0, true), isLateHidden(1, false), isLateHidden(1, true)], [true, false, false]);
   assert.deepEqual([isLateHidden(2, false), isLateHidden(2, true)], [false, true]);
+});
+
+test('a scene has only the rows that are seen until it is built again', () => {
+  const [first, second, third] = animation.frames;
+  const built: Animation = {
+    ...animation,
+    frames: [first, { ...second, appear: ['other'], vanish: ['slots'] }, { ...third, places: {} }],
+  };
+  assert.deepEqual(chapterAt(built, 0), { first: 0, names: ['slots', 'other'] });
+  assert.deepEqual(chapterAt(built, 1), chapterAt(built, 0));
+  assert.deepEqual(chapterAt(built, 2), { first: 2, names: ['other'] });
 });

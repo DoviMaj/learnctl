@@ -135,7 +135,7 @@ export interface Model {
   rows: Record<string, ModelRow>;
   /** Lines on the board between two places. They light up while something goes that way. */
   wires?: [from: StagePlace, to: StagePlace][];
-  /** Space in pixels for labels that stand next to the board. */
+  /** Space in pixels for signs next to the board. Those at the sides are bigger on a wide stage, and so is their space. */
   room?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
 }
 /** Cells with values, such as an array, the bits of a number, or one call on the stack. */
@@ -146,8 +146,8 @@ export interface ModelRow {
   at: Point;
   /** What the cells hold at the start. '' is an empty cell. */
   cells: string[];
-  /** The name on a sign, and the point it stands above. */
-  label?: { text: string; at: Point };
+  /** The name on a sign, above or below a point. The point is counted from the corner of the row, so it moves along. */
+  label?: { text: string; at: Point; side?: 'below' };
   /** Shows 0, 1, 2 … in front of the cells. */
   hasIndexes?: boolean;
   /** Width and depth of a cell, if not those of the piece. */
@@ -155,6 +155,7 @@ export interface ModelRow {
 }
 export type PieceName = 'plate' | 'bit' | 'slot' | 'belt' | 'display' | 'slab' | 'held';
 export type Point = [x: number, y: number, z?: number];
+export type RowPlace = Pick<ModelRow, 'at' | 'cellSize'>;
 export interface AnimationFrame {
   caption: string;
   moves: AnimationMove[];
@@ -166,6 +167,11 @@ export interface AnimationFrame {
   appear?: string[];
   /** Nodes and rows that go once the moves are done. */
   vanish?: string[];
+  /**
+   * In a model: builds the scene again before anything moves. The rows named here get a new place or size, and the board
+   * and the scale fit what is seen from here on. So nothing keeps space free for what comes later. {} only fits again.
+   */
+  places?: Record<string, RowPlace>;
 }
 /** A node, a row, or one cell of a row, such as "slots[2]". */
 export type StagePlace = string;
@@ -174,6 +180,8 @@ export interface AnimationMove {
   to: StagePlace;
   label: string;
   isLost?: boolean;
+  /** In a model: only looks at one cell after another, along the front of their row. */
+  isSearch?: boolean;
 }
 export interface RowChange {
   /** New values by the place of their cell. They stay. */

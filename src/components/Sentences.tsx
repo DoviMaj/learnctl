@@ -63,13 +63,16 @@ export function Sentences({ animation: { frames }, frame, lesson, isAsking, onAn
   const { caption } = frames[frame];
   return (
     <div className="sentences">
-      <Space>
-        {frames.map(({ caption: text }) => (
-          <b key={text} className="sentence-link">
-            {text}
-          </b>
-        ))}
-      </Space>
+      {frames.map((_, current) => (
+        // The current sentence is bigger, so each step can need another height
+        <Space key={current}>
+          {frames.map((each, index) => (
+            <span key={index} className={classes('sentence-link', index === current && 'is-current')}>
+              {each.caption}
+            </span>
+          ))}
+        </Space>
+      ))}
       {whatNext && (
         <>
           <Space>

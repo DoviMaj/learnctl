@@ -10,6 +10,8 @@ import { launchBrowser, openPage } from './setup.ts';
 const PORT = 5188;
 const ADDRESS = `http://localhost:${PORT}/tools/animation-preview/`;
 const STILL_FRAME_MS = 200;
+const MOST_OF_THE_BOARD = 0.7;
+const FEWEST_MOMENTS = 10;
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -39,6 +41,7 @@ const currentSentence = (page: Page) => page.locator('.sentence-link[aria-curren
 const SIZES = [
   { width: 320, height: 1000 },
   { width: 360, height: 1000 },
+  { width: 390, height: 1000 },
   { width: 768, height: 1000 },
   { width: 1280, height: 1000 },
 ];
@@ -55,6 +58,8 @@ for (const sample of SAMPLES) {
       for (;;) {
         await page.waitForTimeout(STILL_FRAME_MS);
         crowded.push(...(await page.evaluate(() => window.inside.crowdedModel())));
+        const used = await page.evaluate(() => window.inside.usedWidth());
+        assert.ok(used > MOST_OF_THE_BOARD, `only ${used} of the board is used`);
         assert.equal(await heightOf(page), height, 'the card keeps its height');
         if (!(await step.isEnabled())) break;
         await page.keyboard.press('.');
@@ -80,6 +85,32 @@ for (const sample of SAMPLES) {
     assert.deepEqual(problems, []);
   });
 }
+
+const watchSample = async (name: string, width: number) => {
+  const { page } = await openSample(name, { viewport: { width, height: 1100 } });
+  await page.evaluate(() => window.inside.watchWords());
+  const step = page.getByRole('button', { name: 'Next step' });
+  // The first step moves by itself, and each next one after a key
+  for (;;) {
+    await page.locator('.model[data-settled=true]').waitFor();
+    if (!(await step.isEnabled())) break;
+    await page.keyboard.press('.');
+    if (await page.getByRole('group', { name: 'What happens next?' }).count()) await page.keyboard.press('1');
+  }
+  const { covered, moments } = await page.evaluate(() => window.inside.stopWatching());
+  await page.context().close();
+  assert.ok(moments > FEWEST_MOMENTS, `${name} was watched while it moved`);
+  return covered.map((problem) => `${name} at ${width}: ${problem}`);
+};
+
+test('nothing covers a word at any moment of a movement', async () => {
+  const problems: string[] = [];
+  for (const width of [320, 390, 768, 1280]) {
+    const found = await Promise.all(SAMPLES.map(({ name }) => watchSample(name, width)));
+    problems.push(...found.flat());
+  }
+  assert.deepEqual(problems, []);
+});
 
 test('nothing plays by itself, and Play shows all until the question', async () => {
   const { page } = await openSample('cs-binary');
