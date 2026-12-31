@@ -72,8 +72,8 @@ function stateText(progress: Progress, level: CourseLevel) {
   const score = progress.levelScores[level.id];
   const built = progress.projects[level.id]?.isDone ? ', built' : '';
   if (score) return `Quiz ${score.best} of 10${built}`;
-  if (readCount === level.lessons.length) return `All ${readCount} on, quiz ready${built}`;
-  return readCount > 0 ? `${readCount} of ${level.lessons.length} on${built}` : '';
+  if (readCount === level.lessons.length) return `All ${readCount} read, quiz ready${built}`;
+  return readCount > 0 ? `${readCount} of ${level.lessons.length} read${built}` : '';
 }
 
 /** The quiz after the last level of its group. */
@@ -119,7 +119,7 @@ function LevelContent({ level, next }: { level: CourseLevel; next: NextStep }) {
                 onClick={() => openLesson(lesson.id)}
               >
                 <span>{lesson.name}</span>
-                <small>{isRead(progress, lesson) ? 'On' : isNext && 'Next'}</small>
+                <small>{isRead(progress, lesson) ? 'Read' : isNext && 'Next'}</small>
               </button>
             </li>
           );
@@ -224,7 +224,7 @@ function LevelNames({ overview, levels, open, onOpen }: Omit<LevelsProps, 'next'
     const { left, top } = placeInView(overview.view, overview.labelPoint(place));
     const readCount = lessons.filter(Boolean).length;
     const text =
-      state === 'current' ? `You are here, ${readCount} of ${lessons.length} on` : stateText(progress, level);
+      state === 'current' ? `You are here, ${readCount} of ${lessons.length} read` : stateText(progress, level);
     const style: CSSProperties = { left, top, maxWidth: `calc(100% - ${left})` };
     return (
       <button
@@ -263,7 +263,7 @@ function PathHeader({ name, title, readCount, count }: PathHeaderProps) {
           {name}
         </span>
       </span>
-      <span className="part-count">{`${readCount} of ${count} parts on`}</span>
+      <span className="part-count">{`${readCount} of ${count} parts read`}</span>
       <span className="header-tools">
         {missedCount > 0 && (
           <button type="button" onClick={() => startQuiz({ kind: 'review' })} {...shortcut('V')}>

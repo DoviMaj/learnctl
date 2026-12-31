@@ -38,7 +38,7 @@ function PathPicker() {
           >
             <span>
               <b>{name}</b>
-              <small>{`${readCount} of ${lessons.length} parts on`}</small>
+              <small>{`${readCount} of ${lessons.length} parts read`}</small>
             </span>
           </button>
         );
