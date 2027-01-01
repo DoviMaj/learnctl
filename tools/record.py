@@ -33,7 +33,7 @@ LOUDNESS = 0.08
 QUIET = 0.004
 EDGE_SAMPLES = SAMPLE_RATE // 25
 
-SAMPLE_TEXT = "Tell me how you’d design a link shortener. Start with the numbers, then the data, and say what you’d do first."
+SAMPLE_TEXT = "A cache keeps a copy of an answer in a fast place, so you don’t have to work it out again. If the data changes, the copy is old."
 
 # How to say what the model gets wrong: other words, or its sounds as [word](/sounds/) for American and British
 SAID = [
@@ -44,6 +44,7 @@ SAID = [
     (r"\b([Ii]dempotent)\b", r"[\1](/ˌIdəmpˈOtᵊnt/)", r"[\1](/ˌIdəmpˈQtᵊnt/)"),
     (r"\bJSON\b", "Jason", "Jason"),
     (r"\bPKCE\b", "pixy", "pixy"),
+    (r"\bOWASP\b", "[OWASP](/ˈOwˌɑsp/)", "[OWASP](/ˈQwˌɒsp/)"),
     (r"\bCAP\b", "cap", "cap"),
     (r"\bSHA\b", "shah", "shah"),
     (r"\bINCR\b", "increment", "increment"),
@@ -150,7 +151,7 @@ def main():
     unknown = set(options.voices) - set(known)
     if unknown:
         parser.error(f"not in voices/voices.json: {', '.join(unknown)}")
-    listed = subprocess.run(["node", ROOT / "tools" / "sentences.mjs"], capture_output=True, check=True, text=True)
+    listed = subprocess.run(["node", ROOT / "tools" / "sentences.ts"], capture_output=True, check=True, text=True)
     sentences = json.loads(listed.stdout)[: options.limit]
     model = KModel(repo_id=MODEL).to(options.device).eval()
     failed = [line for voice_id in options.voices or known for line in record(Voice(voice_id, model), sentences)]

@@ -1,0 +1,212 @@
+/* Every drawing is made of sides: the light comes from above left, so the top is the lightest and the right the darkest.
+   A tone sets all of them at once. Without one, things are white by day and blue grey at night. */
+:root {
+  --top: light-dark(#fff, #4a6478);
+  --left: light-dark(#e4ebf0, #3a5265);
+  --right: light-dark(#d2dde5, #2f4556);
+  --dark: light-dark(#bccad5, #263a4a);
+  --pale: light-dark(#f3f6f8, #567085);
+  --edge: light-dark(#a9bbc8, #0f1d2a);
+  --window: light-dark(#fff, #ffe28a);
+}
+.blue {
+  --top: #8cbcff;
+  --left: #3d7ee6;
+  --right: #2a5fb8;
+  --dark: #173f86;
+  --pale: light-dark(#e2eeff, #ffe28a);
+  --edge: #24529f;
+}
+.teal {
+  --top: #74d8c8;
+  --left: #25a392;
+  --right: #177a6d;
+  --dark: #0c5249;
+  --pale: light-dark(#dcf7f2, #ffe28a);
+  --edge: #14695e;
+}
+.gold {
+  --top: #ffdf7e;
+  --left: #f5b91f;
+  --right: #cf920a;
+  --dark: #7d5500;
+  --pale: light-dark(#fff6d8, #ffe28a);
+  --edge: #b17d08;
+}
+.rust {
+  --top: #ffab7a;
+  --left: #ef6f34;
+  --right: #c44f1a;
+  --dark: #7c2c08;
+  --pale: light-dark(#ffece0, #ffe28a);
+  --edge: #a84315;
+}
+.is-top {
+  fill: var(--top);
+}
+.is-left {
+  fill: var(--left);
+}
+.is-right {
+  fill: var(--right);
+}
+.is-dark {
+  fill: var(--dark);
+}
+.is-pale {
+  fill: var(--pale);
+}
+.is-window {
+  fill: var(--window);
+}
+polygon.is-top,
+ellipse.is-top,
+polygon.is-left,
+path.is-left,
+polygon.is-right,
+path.is-right {
+  stroke: var(--edge);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  transition: fill 0.6s;
+}
+path.is-seamless {
+  stroke: none;
+}
+.is-line {
+  fill: none;
+  stroke: var(--dark);
+  stroke-width: 2.4;
+}
+.is-on .is-line {
+  animation: signal 2.2s ease-in-out infinite;
+}
+@keyframes signal {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* The land */
+.ground {
+  --top: light-dark(#eef4f7, #22384a);
+  --left: light-dark(#c9d7e1, #182a39);
+  --right: light-dark(#b6c7d3, #12212e);
+}
+.ground.is-current .is-top {
+  stroke: var(--mark);
+  stroke-width: 4;
+}
+.is-chosen {
+  --left: light-dark(#ffe28a, #a37c1f);
+  --right: light-dark(#f2cb55, #7d5e14);
+  --edge: var(--mark);
+}
+.ground.is-later {
+  --top: light-dark(#e5eef4, #192b3a);
+  --left: light-dark(#d2e0e9, #142432);
+  --right: light-dark(#c9d8e2, #111f2c);
+  --edge: light-dark(#c5d3de, #0f1d2a);
+}
+.road {
+  fill: light-dark(#d6e1e9, #2c465b);
+}
+.lane {
+  fill: none;
+  stroke: light-dark(#fff, #7d97ab);
+  stroke-width: 2.2;
+  stroke-dasharray: 9 9;
+}
+.tree-shade {
+  fill: #12283a;
+  opacity: 0.1;
+}
+.trunk {
+  stroke: #a58a6c;
+  stroke-width: 2.4;
+}
+.leaves {
+  fill: light-dark(#8fd0aa, #2f6a55);
+}
+.leaves.is-light {
+  fill: light-dark(#b9e6c8, #43866c);
+}
+
+/* What comes later is only lines */
+.is-outline :is(.is-top, .is-left, .is-right) {
+  fill: light-dark(#e6eff4, #1a2c3b);
+  stroke: var(--soft);
+  stroke-opacity: 0.32;
+  stroke-width: 1.2;
+}
+.is-outline :is(.is-dark, .is-pale, .is-window) {
+  fill: none;
+}
+.is-outline .is-line {
+  stroke: var(--soft);
+  stroke-opacity: 0.25;
+  stroke-width: 1.6;
+}
+
+/* Vans */
+.cab {
+  --top: light-dark(#fff, #e8eff4);
+  --left: light-dark(#eef4f8, #b9c9d5);
+  --right: light-dark(#d5e1e9, #93a8b7);
+  --dark: light-dark(#3d5a70, #203546);
+  --edge: #8ea6b7;
+}
+.wheel {
+  fill: #2b4254;
+}
+.beam {
+  fill: light-dark(#0000, #ffe9a357);
+}
+.drive {
+  transform: translate(var(--still-x), var(--still-y));
+  animation: drive linear infinite;
+}
+.drive.is-delivering {
+  animation-name: deliver;
+}
+@keyframes drive {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
+    opacity: 0;
+  }
+  5%,
+  95% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--to-x), var(--to-y));
+    opacity: 0;
+  }
+}
+@keyframes deliver {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  38%,
+  95% {
+    transform: translate(var(--to-x), var(--to-y));
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--to-x), var(--to-y));
+    opacity: 0;
+  }
+}
+.next-sign {
+  fill: var(--ink);
+}
+.next-sign text {
+  fill: var(--sky);
+  font-size: 25px;
+  font-weight: 700;
+}

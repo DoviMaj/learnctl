@@ -1,0 +1,251 @@
+/* The states of a thing: see things/states.tsx */
+.is-missing :is(.is-top, .is-left, .is-right) {
+  fill: light-dark(#ffffff66, #ffffff0f);
+  stroke: light-dark(#6d8598, #8fa6b8);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.is-missing :is(.is-dark, .is-pale, .lamp) {
+  fill: none;
+}
+.is-missing path.is-seamless {
+  stroke: none;
+}
+.is-waiting {
+  filter: saturate(0.35) opacity(0.75);
+}
+.is-stopped {
+  --top: light-dark(#8b98a3, #55636f);
+  --left: light-dark(#6a7883, #3f4c57);
+  --right: light-dark(#53606a, #313c46);
+  --dark: light-dark(#333e47, #1a232b);
+  --pale: light-dark(#4b5862, #26313a);
+  --edge: light-dark(#3d4952, #0f1d2a);
+  transform: rotate(-7deg);
+}
+.is-stopped :is(.blue, .teal, .gold, .rust) {
+  --top: inherit;
+  --left: inherit;
+  --right: inherit;
+}
+.is-stopped .lamp {
+  fill: var(--dark);
+  animation: none;
+}
+.road-break {
+  fill: light-dark(#d6e1e9, #2c465b);
+}
+
+/* What comes in or changes during a step */
+.appearing,
+.moving {
+  transition:
+    transform 0.6s cubic-bezier(0.4, 0, 0.35, 1),
+    opacity 0.45s;
+}
+
+/* Danger, and what is refused */
+.alert {
+  --top: #ff9f8e;
+  --left: #e2432e;
+  --right: #b32c1a;
+  --dark: #6b1509;
+  --edge: #8f2112;
+}
+
+/* The scenes of the first level: see worlds/town/basics */
+.ground-sign {
+  fill: light-dark(#6f8798, #8fa9bc);
+  font-family: var(--font);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.sea {
+  --top: light-dark(#a8cfe8, #163a56);
+  --edge: light-dark(#8dbbd8, #0f2b40);
+}
+.wave {
+  fill: none;
+  stroke: light-dark(#e6f4fc, #3d6d8f);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bridge {
+  --top: light-dark(#eef4f7, #22384a);
+  --left: light-dark(#b3c4d0, #14232f);
+  --right: light-dark(#a0b4c2, #101d28);
+}
+.crowd {
+  stroke: none;
+}
+.is-crowded .is-top {
+  fill: url('#crowd-top');
+}
+.is-crowded .is-left {
+  fill: url('#crowd-left');
+}
+.is-crowded .is-right {
+  fill: url('#crowd-right');
+}
+.cut {
+  fill: none;
+  stroke: var(--top);
+  stroke-width: 1.6;
+}
+.slice {
+  --top: #ffdf7e;
+  --left: #f5b91f;
+  --right: #ffcb3d;
+  --edge: #b17d08;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.glass {
+  fill: var(--top);
+  fill-opacity: 0.13;
+  stroke: var(--left);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.glass-line {
+  fill: none;
+  stroke: var(--left);
+  stroke-width: 0.7;
+  stroke-opacity: 0.45;
+}
+.field {
+  fill: light-dark(#eaf1f5, #35505f);
+}
+.cell-text {
+  fill: light-dark(#12283a, #f1f6f9);
+  font-family: var(--font);
+  font-weight: 800;
+}
+.cell-text.is-on-dark {
+  fill: #fff;
+}
+.cell-text.is-on-tone {
+  fill: #12283a;
+}
+.table-head {
+  fill: light-dark(#3f5a6e, #0d1b27);
+}
+
+/* A shopping cart and what lies in it: see things/shopping.tsx */
+.wire-side {
+  fill: var(--top);
+  fill-opacity: 0.3;
+}
+.wire,
+.wire-edge,
+.cart-frame,
+.cart-handle {
+  fill: none;
+  stroke: var(--left);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wire {
+  stroke-width: 1.3;
+}
+.wire-edge {
+  stroke-width: 4;
+}
+.cart-frame {
+  stroke: var(--right);
+  stroke-width: 4;
+}
+.cart-handle {
+  stroke: var(--right);
+  stroke-width: 7.5;
+}
+.mug-handle {
+  fill: none;
+  stroke: var(--right);
+  stroke-width: 5;
+}
+.link-edge,
+.link {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: var(--edge);
+  stroke-width: 7;
+}
+.link {
+  stroke: var(--top);
+  stroke-width: 4;
+}
+.is-refused {
+  --edge: #e2432e;
+}
+.is-refused > g > polygon {
+  stroke-width: 2.4;
+}
+
+/* The question mark on a white van */
+.is-asking {
+  --edge: light-dark(#5f7a8d, #0f1d2a);
+}
+.question-plate {
+  fill: #fff;
+  stroke: #12283a;
+  stroke-width: 2;
+}
+.question {
+  fill: #12283a;
+  font-family: var(--font);
+  font-weight: 800;
+}
+
+.dome {
+  fill: var(--left);
+  stroke: var(--edge);
+}
+.dome-seam {
+  fill: none;
+  stroke: var(--dark);
+  stroke-width: 1.5;
+}
+.gift-card .sign.is-filled.is-front {
+  fill: #fff6f0;
+}
+.gift-card .sign.is-filled ~ .sign.is-mark {
+  stroke: var(--left);
+}
+
+.shoe-sole {
+  --top: #fff;
+  --left: #fff;
+  --right: #e3e9ed;
+}
+.shoe-opening {
+  fill: var(--dark);
+  stroke: none;
+}
+.shoe-laces {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+/* A row of a table that a step is about. It stays in its place, so that it covers no other row. */
+.is-marked .field {
+  fill: light-dark(#cfe3ff, #2b5488);
+}
+.is-beside {
+  opacity: 0.45;
+}
+/* Its words can still be read, also at night */
+.is-other-row {
+  opacity: 0.65;
+}
+.row-mark {
+  fill: none;
+  stroke: light-dark(#2a5fb8, #8cbcff);
+  stroke-width: 3.6;
+  stroke-linejoin: round;
+}

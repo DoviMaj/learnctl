@@ -1,0 +1,99 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  margin: auto;
+  padding: 0 18px 40px;
+}
+/* No longer lines than the eye can follow */
+.screen :is(p, li, dd),
+.lesson-text :is(p, .text),
+.steps li {
+  max-width: 34em;
+}
+.kicker {
+  margin-top: 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.screen h2 {
+  margin-top: 8px;
+  font-size: clamp(1.5625rem, 4.2vw, 2.25rem);
+  line-height: 1.15;
+}
+.text {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  color: var(--soft);
+}
+.quiz-lessons {
+  list-style: none;
+  padding: 0;
+  margin-top: 24px;
+}
+.quiz-lessons li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  /* As wide as the buttons below, and as high with a button as without one */
+  max-width: none;
+  min-height: 60px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 1.0625rem;
+}
+.quiz-lessons b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.screen > h3 {
+  margin-top: 24px;
+  font-size: 1.1875rem;
+}
+.screen > h3 + .text {
+  margin-top: 4px;
+}
+
+/* The buttons at the bottom stay there on a page with little text */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+#app > .screen {
+  flex: 1;
+  width: 100%;
+  margin-block: 0;
+}
+.link-button {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.level-heading {
+  margin-top: 24px;
+}
+.meter {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--mark);
+}
+.quiz-end .meter {
+  max-width: 340px;
+  margin-top: 16px;
+}

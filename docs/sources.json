@@ -1,0 +1,306 @@
+{
+  "levels": {
+    "40": [
+      "https://code.claude.com/docs/en/best-practices.md",
+      "https://code.claude.com/docs/en/permission-modes.md",
+      "https://code.claude.com/docs/en/sandboxing.md",
+      "https://code.claude.com/docs/en/memory.md",
+      "https://code.claude.com/docs/en/how-claude-code-works.md",
+      "https://code.claude.com/docs/en/data-usage.md",
+      "https://platform.claude.com/docs/en/build-with-claude/context-windows.md",
+      "https://learn.chatgpt.com/guides/best-practices.md",
+      "https://learn.chatgpt.com/docs/agent-approvals-security.md",
+      "https://www.cs.cmu.edu/~113/bestPractices.html",
+      "https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results",
+      "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository",
+      "https://cursor.com/blog/agent-best-practices",
+      "https://opencode.ai/docs/permissions/",
+      "https://git-scm.com/docs/git-restore",
+      "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things",
+      "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+      "https://missing.csail.mit.edu/2026/agentic-coding/",
+      "https://www.ibm.com/think/topics/agentic-engineering",
+      "https://addyosmani.com/blog/agentic-engineering/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/what-is-agentic-engineering/",
+      "https://arxiv.org/abs/2612.04613",
+      "https://arxiv.org/abs/2602.07962",
+      "https://arxiv.org/abs/2605.18583",
+      "https://arxiv.org/abs/2604.12147",
+      "https://arxiv.org/html/2512.14012"
+    ],
+    "41": [
+      "https://code.claude.com/docs/en/best-practices.md",
+      "https://learn.chatgpt.com/guides/best-practices.md",
+      "https://www.cs.cmu.edu/~113/bestPractices.html",
+      "https://missing.csail.mit.edu/2026/agentic-coding/",
+      "https://addyosmani.com/blog/agentic-engineering/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/agentic-manual-testing/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/anti-patterns/",
+      "https://stryker-mutator.io/docs/",
+      "https://stryker-mutator.io/docs/mutation-testing-elements/equivalent-mutants/",
+      "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+      "https://stryker-mutator.io/docs/stryker-js/incremental/",
+      "https://mutmut.readthedocs.io/en/latest/",
+      "https://arxiv.org/html/2506.02954v6",
+      "https://google.github.io/eng-practices/review/reviewer/navigate.html",
+      "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+      "https://git-scm.com/docs/git-diff",
+      "https://arxiv.org/abs/2406.10279",
+      "https://arxiv.org/abs/2605.17062",
+      "https://docs.npmjs.com/threats-and-mitigations/",
+      "https://docs.npmjs.com/cli/v12/using-npm/config/",
+      "https://arxiv.org/abs/2510.20270",
+      "https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report"
+    ],
+    "42": [
+      "https://code.claude.com/docs/en/memory.md",
+      "https://code.claude.com/docs/en/skills.md",
+      "https://code.claude.com/docs/en/hooks-guide.md",
+      "https://code.claude.com/docs/en/best-practices.md",
+      "https://code.claude.com/docs/en/permissions.md",
+      "https://code.claude.com/docs/en/sandboxing.md",
+      "https://code.claude.com/docs/en/common-workflows.md",
+      "https://agents.md/",
+      "https://learn.chatgpt.com/docs/build-skills.md",
+      "https://learn.chatgpt.com/docs/agent-configuration/agents-md.md",
+      "https://learn.chatgpt.com/guides/best-practices.md",
+      "https://learn.chatgpt.com/docs/agent-approvals-security.md",
+      "https://agentskills.io/home.md",
+      "https://agentskills.io/specification.md",
+      "https://agentskills.io/skill-creation/evaluating-skills.md",
+      "https://agentskills.io/skill-creation/best-practices.md",
+      "https://arxiv.org/abs/2602.11988",
+      "https://arxiv.org/abs/2602.12670",
+      "https://arxiv.org/abs/2602.06547",
+      "https://geminicli.com/docs/cli/skills/",
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md",
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview.md",
+      "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+      "https://simonwillison.net/guides/agentic-engineering-patterns/linear-walkthroughs/",
+      "https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/",
+      "https://git-scm.com/docs/githooks",
+      "https://git-scm.com/docs/git-blame",
+      "https://michaelfeathers.silvrback.com/characterization-testing"
+    ],
+    "44": [
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling",
+      "https://developers.openai.com/api/docs/guides/function-calling",
+      "https://developers.openai.com/api/docs/guides/conversation-state",
+      "https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling",
+      "https://huggingface.co/docs/transformers/main/en/chat_templating",
+      "https://huggingface.co/docs/transformers/main/en/chat_extras",
+      "https://huggingface.co/docs/smolagents/tutorials/secure_code_execution",
+      "https://docs.ollama.com/context-length",
+      "https://www.anthropic.com/research/writing-tools-for-agents",
+      "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "https://www.anthropic.com/research/code-execution-with-mcp",
+      "https://www.anthropic.com/research/multi-agent-research-system",
+      "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "https://www.anthropic.com/research/building-effective-agents",
+      "https://cognition.com/blog/multi-agents-working",
+      "https://arxiv.org/abs/2404.13208",
+      "https://arxiv.org/abs/2406.12045",
+      "https://arxiv.org/abs/2602.07150",
+      "https://arxiv.org/abs/2608.06370",
+      "https://arxiv.org/abs/2512.08296",
+      "https://arxiv.org/abs/2604.02460"
+    ],
+    "45": [
+      "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "https://arxiv.org/abs/2601.14277",
+      "https://huggingface.co/docs/hub/security-pickle",
+      "https://huggingface.co/docs/hub/gguf",
+      "https://arxiv.org/abs/2602.04653",
+      "https://github.com/ggml-org/llama.cpp/blob/master/SECURITY.md",
+      "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE",
+      "https://opensource.org/ai/open-source-ai-definition",
+      "https://docs.ollama.com/api/openai-compatibility",
+      "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md",
+      "https://docs.ollama.com/context-length",
+      "https://github.com/ollama/ollama/blob/main/server/prompt.go",
+      "https://docs.ollama.com/faq",
+      "https://developer.chrome.com/docs/ai/get-started",
+      "https://arxiv.org/abs/2403.02310",
+      "https://docs.ollama.com/api/usage",
+      "https://arxiv.org/abs/2610.34241",
+      "https://docs.ollama.com/api/authentication",
+      "https://www.sentinelone.com/labs/silent-brothers-ollama-hosts-form-anonymous-ai-network-beyond-platform-guardrails/",
+      "https://www.rapid7.com/blog/post/tr-self-hosted-ai-renting-compute-exposed-servers/",
+      "https://lmstudio.ai/docs/app/offline",
+      "https://arxiv.org/abs/2603.11513",
+      "https://arxiv.org/abs/2606.00683",
+      "https://arxiv.org/abs/2606.18782",
+      "https://arxiv.org/abs/2305.04388",
+      "https://arxiv.org/abs/2505.05410",
+      "https://arxiv.org/abs/2601.01828",
+      "https://docs.ollama.com/integrations/opencode",
+      "https://arxiv.org/abs/2610.32131",
+      "https://martinfowler.com/articles/exploring-gen-ai/local-models-for-coding-experiences.html"
+    ],
+    "0": [
+      "https://www.mongodb.com/docs/manual/reference/limits/",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://en.wikipedia.org/wiki/Cache_stampede"
+    ],
+    "1": [
+      "https://www.postgresql.org/docs/current/using-explain.html",
+      "https://redis.io/docs/latest/commands/geosearch/",
+      "https://github.com/graphql/dataloader",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    ],
+    "2": [
+      "https://docs.stripe.com/api/idempotent_requests",
+      "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "3": [
+      "https://martinfowler.com/bliki/CircuitBreaker.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"
+    ],
+    "4": [
+      "https://microservices.io/patterns/data/transactional-outbox.html",
+      "https://microservices.io/patterns/data/saga.html",
+      "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+      "https://en.wikipedia.org/wiki/CAP_theorem"
+    ],
+    "5": [
+      "https://www.postgresql.org/docs/current/continuous-archiving.html",
+      "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "https://martinfowler.com/articles/microservices.html"
+    ],
+    "6": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+      "https://datatracker.ietf.org/doc/html/rfc7519",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API"
+    ],
+    "7": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy",
+      "https://react.dev/reference/react-dom/components/common",
+      "https://github.com/cure53/DOMPurify",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html",
+      "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
+      "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    ],
+    "8": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/",
+      "https://docs.npmjs.com/cli/v11/commands/npm-ci/",
+      "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "https://datatracker.ietf.org/doc/html/rfc6749",
+      "https://datatracker.ietf.org/doc/html/rfc7636",
+      "https://datatracker.ietf.org/doc/html/rfc9700",
+      "https://openid.net/specs/openid-connect-core-1_0.html",
+      "https://developers.google.com/identity/openid-connect/openid-connect",
+      "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    ],
+    "11": [
+      "https://arxiv.org/abs/1706.03762",
+      "https://www.anthropic.com/research/building-effective-agents",
+      "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    ],
+    "12": [
+      "https://top10.owasp.org/2025/0x00_2025-Introduction/",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+      "https://zod.dev/"
+    ],
+    "13": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
+      "https://docs.stripe.com/webhooks",
+      "https://nodejs.org/api/crypto.html",
+      "https://datatracker.ietf.org/doc/html/rfc2104",
+      "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    ],
+    "15": [
+      "https://arxiv.org/abs/2307.03172",
+      "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "https://www.anthropic.com/research/multi-agent-research-system",
+      "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    ],
+    "16": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc5789.html",
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html",
+      "https://redis.io/docs/latest/develop/reference/eviction/"
+    ],
+    "17": [
+      "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+      "https://www.pgbouncer.org/features.html",
+      "https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules",
+      "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html",
+      "https://en.wikipedia.org/wiki/Consistent_hashing"
+    ],
+    "18": [
+      "https://martinfowler.com/bliki/CanaryRelease.html",
+      "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+      "https://martinfowler.com/articles/feature-toggles.html",
+      "https://martinfowler.com/bliki/ParallelChange.html",
+      "https://sre.google/sre-book/service-level-objectives/",
+      "https://sre.google/sre-book/embracing-risk/",
+      "https://www.postgresql.org/docs/current/sql-prepare-transaction.html",
+      "https://microservices.io/patterns/data/saga.html"
+    ],
+    "19": [
+      "https://arxiv.org/abs/2203.02155",
+      "https://arxiv.org/abs/2310.13548",
+      "https://arxiv.org/abs/2305.15425",
+      "https://arxiv.org/abs/2306.05685",
+      "https://arxiv.org/abs/2305.04388",
+      "https://www.anthropic.com/research/reasoning-models-dont-say-think",
+      "https://www.anthropic.com/research/building-effective-agents"
+    ]
+  },
+  "notCheckedYet": [9, 10, 14],
+  "fixedTerms": [
+    {
+      "words": "git restore --staged --worktree",
+      "reason": "A command. It works only in these words."
+    },
+    {
+      "words": "const [a, b] = await Promise.all",
+      "reason": "Standard JavaScript for starting calls together; it reads only in these words."
+    },
+    {
+      "words": "something you know",
+      "reason": "A standard name for a kind of authentication factor; it reads only in these words."
+    },
+    {
+      "words": "something you have",
+      "reason": "A standard name for a kind of authentication factor; it reads only in these words."
+    },
+    {
+      "words": "something you are",
+      "reason": "A standard name for a kind of authentication factor; it reads only in these words."
+    }
+  ]
+}

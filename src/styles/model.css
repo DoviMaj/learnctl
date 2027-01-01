@@ -1,0 +1,354 @@
+/* Models in 3D. A piece has three sides, always lit from above left, and one full colour once it's in use. */
+.animation.is-model {
+  --ink: light-dark(#12283a, #f1f6f9);
+  --mute: light-dark(#43523f, #bfcfbf);
+  --card: light-dark(#f8faf6, #1b2a1f);
+  --side: light-dark(#eaf0e6, #26392b);
+  --line: light-dark(#cbd6c4, #30463a);
+  --edge: light-dark(#a9b8a1, #4c6b53);
+  --ok: light-dark(#0d6b52, #7fdcbd);
+  --no: light-dark(#b3340f, #ffa27f);
+  color: var(--ink);
+}
+.model {
+  /* Not in use: white by day, grey at night */
+  --top: light-dark(#fff, #5c7463);
+  --left: light-dark(#e4ebf0, #475c4d);
+  --right: light-dark(#d2dde5, #394b3f);
+  --dark: light-dark(#bccad5, #223027);
+  --rim: light-dark(#a9bbc8, #1c2a20);
+  --lamp: light-dark(#fff, #ffe28a);
+  --dim: 0.95;
+  height: 290px;
+  overflow: hidden;
+  container: model / inline-size;
+}
+/* The world of computer science: a green circuit board */
+.model[data-world='computer'] {
+  --board-top: light-dark(#cfdac8, #26392b);
+  --board-left: light-dark(#aebca6, #1a281e);
+  --board-right: light-dark(#98a890, #142018);
+  --board-rim: light-dark(#7f9177, #4c6b53);
+  --trace: light-dark(#8fae82, #456a49);
+  --trace-live: light-dark(#4f9d25, #a6ee74);
+  background: light-dark(#dfe7da, #111b14);
+}
+.model .is-leaf {
+  --top: #c3ea9f;
+  --left: #6bb340;
+  --right: #4b882a;
+  --dark: #234a0e;
+  --rim: #3f7422;
+}
+.model .is-gold {
+  --top: #ffdf7e;
+  --left: #f5b91f;
+  --right: #cf920a;
+  --dark: #7d5500;
+  --rim: #b17d08;
+}
+.model .is-rust {
+  --top: #ffab7a;
+  --left: #ef6f34;
+  --right: #c44f1a;
+  --dark: #7c2c08;
+  --rim: #a84315;
+}
+.model polygon {
+  stroke: var(--rim);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.model .side-top {
+  fill: var(--top);
+  stroke-width: 1.3;
+}
+.model .side-left {
+  fill: var(--left);
+}
+.model .side-right {
+  fill: var(--right);
+}
+.model .board {
+  --top: var(--board-top);
+  --left: var(--board-left);
+  --right: var(--board-right);
+  --rim: var(--board-rim);
+}
+.model .side-front {
+  fill: color-mix(in srgb, var(--left), var(--right));
+}
+.model .contact {
+  fill: light-dark(#e9b93a, #c79a2c);
+  stroke: none;
+}
+.model .solder {
+  fill: light-dark(#e9b93a, #c79a2c);
+}
+.model .wire {
+  fill: none;
+  stroke: var(--trace);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: stroke 0.4s;
+}
+.model .wire.is-live {
+  stroke: var(--trace-live);
+  stroke-width: 3.4;
+}
+.model .inlay {
+  fill: var(--dark);
+  stroke: none;
+}
+.model .screen {
+  fill: #14271a;
+  stroke: #0c180f;
+}
+.model .slit {
+  fill: var(--dark);
+  stroke: none;
+}
+.model .lamp {
+  fill: var(--lamp);
+  stroke: none;
+}
+.model .belt-line {
+  stroke: #ffece0;
+  stroke-width: 3;
+  stroke-dasharray: 9 8;
+  stroke-linecap: round;
+}
+.model .value {
+  fill: var(--ink);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+.model :is(.is-gold, .is-leaf) .value {
+  fill: #12283a;
+}
+.model .value.on-screen {
+  fill: #a6ee74;
+}
+
+/* The part a sentence is about stands out, the others step back a little */
+.model .cell {
+  transition: filter 0.4s;
+}
+.model .cell:is(.is-marked, .is-good, .is-bad) {
+  filter: drop-shadow(0 4px 7px light-dark(#12283a66, #ffe9a38c));
+}
+.model .cell:is(.is-marked, .is-good) .side-top {
+  stroke: light-dark(#12283a, #ffe28a);
+  stroke-width: 2;
+}
+.model .cell.is-bad .side-top {
+  stroke: light-dark(#b3340f, #ffa27f);
+  stroke-width: 2.4;
+}
+.model-row {
+  transition:
+    opacity 0.35s calc(var(--order) * 0.45s),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--order) * 0.45s),
+    filter 0.4s;
+}
+g.model-row.is-further-back {
+  filter: brightness(var(--dim));
+}
+@starting-style {
+  .model-row {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+/* Comes down from above, and goes the same way */
+.model-row.is-gone {
+  opacity: 0;
+  transform: translateY(-34px);
+}
+.model .rises {
+  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0.3;
+  }
+}
+.search-sign rect {
+  fill: light-dark(#12283a, #f1f6f9);
+}
+.search-sign :is(circle, path) {
+  fill: none;
+  stroke: light-dark(#ffd45e, #a8480f);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.model .search-sign .value {
+  fill: light-dark(#fff, #12283a);
+  font-size: 14px;
+}
+.model .in-front {
+  pointer-events: none;
+}
+.cargo {
+  opacity: 0;
+  filter: drop-shadow(0 6px 7px light-dark(#12283a4d, #0009));
+}
+
+.model-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.model-label:is(.is-sign, .is-sign-below, .is-state-sign) {
+  padding: 3px 7px;
+  border: 1.4px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+}
+.model-label.is-sign {
+  transform: translate(-50%, -100%);
+}
+.model-label.is-sign-below {
+  margin-top: 6px;
+  transform: translate(-50%, 0);
+}
+.model-label.is-state-sign {
+  display: flex;
+  gap: 5px;
+  margin-left: 4px;
+  transform: translateY(-50%);
+}
+.is-state-sign b {
+  font-weight: 700;
+}
+.is-state-sign span {
+  color: var(--mute);
+  font-weight: 500;
+}
+.is-state-sign.is-marked {
+  border-color: light-dark(#3f7422, #a6ee74);
+}
+.is-state-sign:is(.is-marked, .is-good) span {
+  color: var(--ok);
+  font-weight: 700;
+}
+.model-label.is-pointer {
+  padding: 0 4px;
+  transform: translate(calc(-100% - 7px), -50%);
+  border-radius: 8px;
+  background: light-dark(#12283a, #ffd45e);
+  color: light-dark(#fff, #12283a);
+}
+.model-label.is-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  transform: translate(-15%, -60%);
+  border-radius: 50%;
+  background: var(--ok);
+  color: light-dark(#fff, #12283a);
+  font-size: 13px;
+  font-weight: 700;
+}
+.model-label.is-mark.is-bad {
+  background: var(--no);
+}
+
+/* Every step of the sentences lies in one place, unseen, so that it is as high as the highest of them */
+.sentences {
+  display: grid;
+  padding: 14px 16px 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.sentences > * {
+  grid-area: 1 / 1;
+}
+.sentences .space {
+  visibility: hidden;
+}
+.sentence-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  /* Longer lines are hard to follow on a tablet */
+  max-width: 38rem;
+  min-height: 44px;
+  /* The bar at the bottom can have two rows */
+  scroll-margin-bottom: 50px;
+  padding: 5px 0 5px 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: light-dark(#66745f, #93a694);
+  font: inherit;
+  font-size: 0.94em;
+  font-weight: 400;
+  text-align: left;
+}
+.sentence-link.is-current {
+  margin-block: 5px;
+  border-color: light-dark(#4f9d25, #a6ee74);
+  color: var(--ink);
+  font-size: 1.06em;
+  font-weight: 700;
+}
+.sentence-link:hover {
+  color: var(--ink);
+}
+.only-heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.is-model .timeline i {
+  background: light-dark(#4f9d25, #a6ee74);
+}
+@media (min-width: 620px) {
+  .model {
+    height: 400px;
+  }
+  .sentences {
+    padding: 18px 20px 8px;
+    font-size: 1.125rem;
+  }
+}
+/* The smallest phones */
+@container model (max-width: 315px) {
+  .model-label {
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .model-label:is(.is-sign, .is-sign-below, .is-state-sign) {
+    padding: 2px 5px;
+  }
+  .model-label.is-mark {
+    width: 14px;
+    height: 14px;
+    font-size: 11px;
+  }
+}
+@container model (min-width: 560px) {
+  .model-label {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .model-label.is-state-sign {
+    gap: 9px;
+    margin-left: 10px;
+    padding: 6px 13px;
+    font-size: 21px;
+    line-height: 26px;
+  }
+}

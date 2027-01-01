@@ -1,0 +1,365 @@
+/* A lesson: four pages. The first one has the animation: see story.css. */
+.lesson {
+  flex: 1;
+}
+.lesson-title,
+.lesson-text {
+  padding: 0 var(--gap);
+}
+.lesson-title h2 {
+  font-size: 1.625rem;
+}
+.lesson-place {
+  margin-top: 2px;
+  font-size: 1rem;
+  color: var(--soft);
+}
+/* A page of text */
+.lesson-page {
+  padding-top: 14px;
+}
+.lesson-text {
+  padding-bottom: 28px;
+}
+.lesson-text h3 {
+  margin-top: 20px;
+  font-size: 1.1875rem;
+}
+.lesson-text .text {
+  margin-top: 4px;
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+/* The example and the steps. The page before had the name of the lesson in large */
+.is-details .lesson-title h2 {
+  font-size: 1.125rem;
+  color: var(--soft);
+}
+.is-details .lesson-title + .lesson-text h3:first-child {
+  margin-top: 12px;
+}
+.is-details .steps {
+  max-width: 620px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.is-details .steps li {
+  margin: 0;
+  padding: 5px 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.remember {
+  /* What comes next is not a part of it */
+  margin: 18px 0 32px;
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.remember + .text {
+  color: var(--soft);
+}
+
+/* A drawing or a diagram, and how it works */
+.lesson-how {
+  display: flex;
+  flex-direction: column;
+}
+.lesson-how :is(.transcript, .steps, .steps-title) {
+  margin-inline: var(--gap);
+}
+.lesson-how > .animation {
+  margin-inline: var(--gap);
+}
+.steps-title {
+  order: 1;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+  font-size: 1.1875rem;
+}
+.lesson-how .steps {
+  order: 2;
+  margin-top: 0;
+  padding: 4px 0 24px;
+}
+.lesson-how .steps li {
+  margin: 0;
+  padding: 7px 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.transcript {
+  margin-top: 6px;
+}
+.told {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  border-radius: 6px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--soft);
+  cursor: pointer;
+}
+.told[aria-current] {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* An animation without the steps of a lesson beside it */
+.lesson-how.is-sample {
+  padding-bottom: 24px;
+}
+
+/* The bar at the bottom */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 10px var(--gap) calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--line);
+  background: var(--sky);
+}
+/* These bars are always in sight. Without this, the focus on a button in them would scroll the page to make room around
+   it (scroll-padding in base.css). */
+:is(.action-bar, .screen-bar) :is(button, select) {
+  scroll-margin: calc(-12px - var(--top-bar)) 0 -110px;
+}
+/* One row. Only if the text is very large, or there are two buttons to go on, those take a second one. */
+.action-bar.is-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.next-buttons {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 8px;
+  max-width: 100%;
+}
+.previous-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  font-weight: 700;
+}
+.previous-button svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.is-lesson .player-place:empty {
+  display: none;
+}
+/* One group */
+.is-lesson .player-controls {
+  gap: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--sheet);
+}
+.is-lesson .player-controls > span {
+  display: none;
+}
+.is-lesson .player-controls .button-side {
+  border: 0;
+}
+.next-buttons > :is(.button-main, .button-side) {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 52px;
+  padding-inline: 12px;
+}
+@media (max-width: 379px) {
+  /* Seven things in one row on a small phone */
+  .action-bar.is-lesson,
+  .next-buttons {
+    gap: 4px;
+  }
+  .action-bar.is-lesson {
+    padding-inline: 12px;
+  }
+  .is-lesson .player-controls .button-side {
+    min-width: 44px;
+  }
+  .next-buttons > :is(.button-main, .button-side) {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  .lesson {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+}
+@media (min-width: 1100px) {
+  .lesson {
+    display: grid;
+    align-content: center;
+  }
+  .lesson-title h2 {
+    font-size: 2.5rem;
+    line-height: 1.1;
+  }
+  .lesson-place {
+    margin-top: 8px;
+    font-size: 1.125rem;
+  }
+  .lesson-page {
+    /* Text alone stands in the middle, a little above it */
+    display: grid;
+    grid-template-columns: minmax(0, 740px);
+    place-content: center;
+    min-height: calc(var(--page-height) - 186px);
+    padding: 16px var(--gap) 90px;
+  }
+  .lesson-page > * {
+    padding: 0;
+  }
+  .lesson-text h3 {
+    margin-top: 28px;
+    font-size: 1.375rem;
+  }
+  .lesson-text .text {
+    margin-top: 6px;
+    font-size: 1.4375rem;
+    line-height: 1.45;
+  }
+  .lesson-page.is-details {
+    padding-bottom: 20px;
+  }
+  .is-details .lesson-title h2 {
+    font-size: 1.25rem;
+  }
+  .is-details .lesson-text {
+    padding-bottom: 0;
+  }
+  .is-details .steps {
+    max-width: none;
+  }
+  .is-details .lesson-text .text,
+  .is-details .steps li {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .remember {
+    margin: 8px 0 44px;
+    font-size: 2rem;
+    line-height: 1.3;
+  }
+
+  .lesson-how {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) 300px;
+    gap: 0 48px;
+    min-height: calc(var(--page-height) - 186px);
+    padding: 16px var(--gap) 12px;
+  }
+  .lesson-how .lesson-title {
+    grid-area: 1 / 1;
+    padding: 0;
+  }
+  .lesson-how > *,
+  .lesson-how :is(.transcript, .steps, .steps-title),
+  .lesson-how > .animation {
+    margin-inline: 0;
+  }
+  .steps-title {
+    align-self: start;
+    grid-area: 1 / 2;
+    order: 0;
+    margin: 14px 0 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.25rem;
+  }
+  .lesson-how .steps {
+    /* Beside the sentences too: many steps don't push them down */
+    grid-area: 2 / 2 / 4 / 3;
+    order: 0;
+    margin: -14px 0 0;
+    padding: 0;
+  }
+  .lesson-how .steps li {
+    padding: 9px 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  .lesson-how > .animation {
+    grid-area: 2 / 1 / 4 / 2;
+    align-self: start;
+    margin-top: 20px;
+  }
+  .lesson-how.is-sample {
+    grid-template: auto 1fr / minmax(0, 1fr);
+  }
+  /* The model with its sentences beside it, so that both are in sight */
+  .is-sample > .animation.is-model {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-area: 2 / 1;
+    width: 100%;
+  }
+  .is-sample .stage.model {
+    height: min(560px, calc(var(--page-height) - 310px));
+  }
+  .is-sample .timeline {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .is-sample .sentences {
+    align-content: center;
+    padding: 18px 28px;
+  }
+  .transcript {
+    grid-area: 3 / 1;
+    max-width: 1000px;
+    margin: 0;
+  }
+  .told {
+    display: inline;
+    padding: 0;
+    font-size: 1.6875rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .told[aria-current] {
+    font-size: 1.6875rem;
+  }
+  .told:hover {
+    color: var(--ink);
+  }
+
+  .action-bar {
+    padding: 12px var(--gap) var(--end);
+    border: 0;
+  }
+  .action-bar.is-lesson,
+  .next-buttons {
+    gap: 20px;
+  }
+  .next-buttons {
+    flex: none;
+    margin-left: auto;
+  }
+  .next-buttons > :is(.button-main, .button-side) {
+    padding-inline: 24px;
+  }
+}

@@ -1,0 +1,330 @@
+/* The row on top of every page, and the menu */
+.path-header,
+.screen-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: calc(6px + env(safe-area-inset-top)) var(--gap) 4px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--sky);
+}
+/* On the page of a path: the logo, until the big title is behind the bar. Then the title stands there, small. */
+.bar-start {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+.bar-start > * {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s;
+}
+.bar-title {
+  overflow: hidden;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.path-header:not(.is-title-gone) .bar-title,
+.path-header.is-title-gone .logo {
+  opacity: 0;
+}
+.path-header.is-title-gone .part-count {
+  display: none;
+}
+/* The line, once something is behind the bar. It takes no room. */
+.path-header.is-title-under-bar,
+.path-header.is-title-gone {
+  box-shadow: 0 2px var(--line);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.logo svg {
+  width: 34px;
+  height: 34px;
+}
+.part-count,
+.page-number,
+.run-note {
+  white-space: nowrap;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+#menu,
+.leave-button,
+.header-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#menu svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.header-tools,
+.screen-bar .theme-switch,
+.on-wide {
+  display: none;
+}
+/* The middle of the row is the middle of the screen, whatever stands beside it */
+.screen-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.leave-button {
+  justify-self: start;
+  gap: 6px;
+}
+.leave-button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.bar-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.bar-middle {
+  position: relative;
+}
+.run-note {
+  position: absolute;
+  top: calc(50% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.progress-track {
+  --track: color-mix(in srgb, var(--soft) 45%, var(--sky));
+  display: flex;
+  /* The same room on both sides, enough for the cross and its word, also when the text is large */
+  width: min(240px, 100vw - 112px - 5.4em);
+}
+/* High enough for a thumb. The line in it is thin. */
+.progress-piece {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  height: 44px;
+  padding: 0 2px;
+}
+.progress-piece > span,
+.progress-track[role='progressbar'] {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+.progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--go);
+  transition: width 0.3s;
+}
+
+#menu-panel {
+  position: fixed;
+  z-index: 9;
+  inset: auto 0 0;
+  --side: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100svh - 24px);
+  padding: 22px var(--side) calc(18px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: var(--sheet);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.35s;
+}
+.menu-open #menu-panel {
+  transform: none;
+  visibility: visible;
+}
+#shade {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  border-radius: 0;
+  background: var(--veil);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.menu-open #shade {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Only this part scrolls, so that Close stays in sight. As wide as the panel: the focus ring isn't cut off. */
+.menu-content {
+  display: grid;
+  gap: 12px;
+  margin: -22px calc(-1 * var(--side)) 0;
+  padding: 22px var(--side) 0;
+  overflow-y: auto;
+}
+#menu-panel > .button-side {
+  flex: none;
+}
+#menu-panel h2 {
+  font-size: 1.375rem;
+}
+.path-picker {
+  display: grid;
+}
+.path-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  line-height: 1.3;
+}
+.path-picker [aria-pressed='true'] {
+  border-color: var(--mark);
+}
+.path-picker small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.stats {
+  color: var(--soft);
+  font-size: 1rem;
+}
+.stats b {
+  color: var(--ink);
+}
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.tools > button,
+.tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tools .account-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-note {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.status-note:empty {
+  display: none;
+}
+.screen-bar + .status-note {
+  padding: 0 var(--gap) 8px;
+  text-align: right;
+}
+/* In rem, so that it also goes when larger text needs its room */
+@media (max-width: 23.375rem) {
+  .part-count {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .path-header .logo {
+    font-size: 1.125rem;
+  }
+}
+@media (min-width: 1100px) {
+  /* It comes and goes, and must not push the lesson down */
+  .screen-bar + .status-note {
+    margin-bottom: -30px;
+  }
+  .path-header,
+  .screen-bar {
+    gap: 30px;
+    padding-block: 18px 12px;
+  }
+  .logo {
+    font-size: 1.375rem;
+  }
+  .bar-title {
+    font-size: 1.375rem;
+  }
+  .logo svg {
+    width: 40px;
+    height: 40px;
+  }
+  .header-tools {
+    display: flex;
+    gap: 30px;
+  }
+  .bar-end {
+    gap: 30px;
+  }
+  .progress-track {
+    width: 320px;
+  }
+  .screen-bar .theme-switch {
+    display: inline-grid;
+  }
+  #menu,
+  .header-tools button {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .part-count,
+  .on-phone {
+    display: none;
+  }
+  .on-wide {
+    display: inline;
+  }
+  #menu-panel {
+    inset: 84px var(--gap) auto auto;
+    width: 460px;
+    max-height: calc(100vh - 96px);
+    --side: 28px;
+    padding: 26px var(--side) 28px;
+    border-radius: 18px;
+    transform: translateY(-14px);
+    opacity: 0;
+    transition:
+      transform 0.25s,
+      opacity 0.2s,
+      visibility 0.25s;
+  }
+  .menu-open #menu-panel {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,33 @@
+/* The key of a button stands on it, where keys are shown at all: key-hints.ts decides that. */
+[data-shows-keys] {
+  [data-hint]::after {
+    content: attr(data-hint);
+    /* Not for screen readers, which would read it as a part of the name */
+    content: attr(data-hint) / '';
+    flex: none;
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: 26px;
+    padding: 5px 6px 4px;
+    border: 1px solid;
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    font: 600 0.875rem/1 var(--font);
+    text-align: center;
+    opacity: 0.82;
+  }
+  .deeper > summary[data-hint]::after {
+    float: right;
+  }
+  /* Text on the left, its key on the right */
+  .pairs .option {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .option kbd {
+    border: 1px solid;
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    font-size: 0.875rem;
+    opacity: 0.82;
+  }
+}

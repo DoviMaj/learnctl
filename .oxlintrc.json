@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc", "jsx-a11y", "import"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "env": { "browser": true, "node": true },
+  "rules": {
+    // The JSX runtime of React 17 and later needs no import
+    "react/react-in-jsx-scope": "off",
+    // Styles and fonts are imported for their effect
+    "import/no-unassigned-import": "off",
+    // Its suggestions don't fit here: <output> is for results of a form, <progress> can't be styled the same everywhere
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "react/no-danger": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      // A click beside the dialog closes it. For the keyboard, the browser answers Escape with "cancel".
+      "files": ["src/components/Dialog.tsx"],
+      "rules": {
+        "jsx-a11y/click-events-have-key-events": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["dist"]
+}

@@ -1,0 +1,59 @@
+/* Reading aloud */
+.voice-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.voice-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.voice-name svg {
+  width: 12px;
+  height: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.speed-select {
+  appearance: none;
+  width: 56px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: 600 1rem var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-align-last: center;
+  color: var(--soft);
+  cursor: pointer;
+}
+.speed-select option {
+  background: var(--sheet);
+  color: var(--ink);
+}
+/* On a phone these two are in the menu. Next to the buttons of an animation there is no room for the speed either. */
+@media (max-width: 1099px) {
+  .voice-name,
+  .screen-bar .speed-select,
+  .is-lesson:has(.player-controls) .speed-select {
+    display: none;
+  }
+}
+[data-reading] {
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--sheet);
+  background-color: var(--sheet) !important;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.option[data-reading],
+.result[data-reading] {
+  box-shadow: 0 0 0 2px var(--focus);
+}

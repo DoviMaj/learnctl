@@ -10,3 +10,4 @@ __pycache__/
 .dev.vars
 .vercel
 .env*
+!.env.example

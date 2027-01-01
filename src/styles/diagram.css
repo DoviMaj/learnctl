@@ -1,0 +1,205 @@
+/* The small diagram of a lesson. On a phone the pieces stand below each other in one column, with their labels in a
+   second one, so everything lines up however many there are. */
+.diagram {
+  margin: 14px var(--gap) 0;
+}
+.diagram ol + ol {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--line);
+}
+.part {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: center;
+}
+.part-piece {
+  width: 84px;
+  height: 88px;
+}
+.part-label {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.part.is-main .part-label {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.part.is-main .ground {
+  --top: light-dark(#ffeeb8, #574a22);
+  --left: #f5b91f;
+  --right: #cf920a;
+  --edge: #b17d08;
+}
+.part-arrow {
+  grid-column: 1 / -1;
+  width: 24px;
+  height: 24px;
+  margin: 0 30px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.part-arrow.is-back {
+  transform: rotate(180deg);
+}
+
+/* The solid signs */
+.sign {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign.is-border {
+  stroke: var(--edge);
+}
+.sign.is-side {
+  stroke: var(--right);
+}
+.sign.is-front {
+  stroke: var(--left);
+}
+.sign.is-filled.is-border {
+  fill: var(--edge);
+}
+.sign.is-filled.is-side {
+  fill: var(--right);
+}
+.sign.is-filled.is-front {
+  fill: var(--left);
+}
+.sign.is-mark {
+  stroke: var(--dark);
+}
+.sign.is-filled ~ .sign.is-mark {
+  stroke: #fff;
+}
+.ball {
+  fill: var(--left);
+  stroke: var(--edge);
+  stroke-width: 0.8;
+}
+.ball-light {
+  fill: var(--top);
+}
+.globe-lines {
+  fill: none;
+  stroke: var(--pale);
+  stroke-width: 1.8;
+}
+.hoop {
+  fill: none;
+  stroke: var(--top);
+  stroke-width: 7;
+}
+.hoop.is-low {
+  stroke: var(--right);
+}
+.is-metal {
+  --top: light-dark(#dfe8ee, #a9bccb);
+  --left: light-dark(#b9c8d3, #7f95a6);
+  --right: light-dark(#9fb1be, #677d8e);
+  --edge: light-dark(#8297a6, #3f5364);
+}
+/* No light in front of a van that stands on a plate */
+.part .beam {
+  display: none;
+}
+
+/* Next to each other. Each piece has its room, and the diagram is as wide as its pieces need */
+.lesson-how:has(.diagram) {
+  --columns: 4;
+  --column: 172px;
+}
+.lesson-how:has([data-columns='2']) {
+  --columns: 2;
+  --column: 190px;
+}
+.lesson-how:has([data-columns='3']) {
+  --columns: 3;
+  --column: 190px;
+}
+.lesson-how:has([data-columns='5']) {
+  --columns: 5;
+  --column: 138px;
+}
+.lesson-how:has([data-columns='6']) {
+  --columns: 6;
+  --column: 118px;
+}
+@media (min-width: 700px) {
+  .diagram {
+    width: min(100% - 2 * var(--gap), var(--columns) * var(--column));
+    margin-top: 24px;
+  }
+  .diagram ol {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+  .diagram ol + ol {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .part {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    padding: 0 8px;
+    text-align: center;
+  }
+  .part-piece {
+    width: min(100%, 132px);
+    height: auto;
+    aspect-ratio: 144 / 150;
+  }
+  .part-label {
+    margin-top: 6px;
+  }
+  .part-arrow {
+    position: absolute;
+    top: calc(min(100% - 16px, 132px) * 0.5);
+    left: -13px;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    transform: rotate(-90deg);
+  }
+  .part-arrow.is-back {
+    transform: rotate(90deg);
+  }
+}
+@media (min-width: 1100px) {
+  /* The drawing, and its text right beside it */
+  .lesson-how:has(.diagram) {
+    grid-template:
+      auto 1fr auto auto 1fr / min(100% - 400px, var(--columns) * var(--column))
+      minmax(0, 540px);
+    gap: 0 60px;
+  }
+  .lesson-how:has(.diagram) .lesson-title {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .lesson-how:has(.diagram) .steps-title {
+    grid-area: 3 / 2;
+    margin: 0 0 6px;
+  }
+  .lesson-how:has(.diagram) .steps {
+    grid-area: 4 / 2;
+    margin: 0;
+  }
+  .lesson-how:has(.diagram) .steps li {
+    font-size: 1.1875rem;
+  }
+  .diagram {
+    grid-area: 2 / 1 / 6 / 2;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+}

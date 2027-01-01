@@ -1,0 +1,282 @@
+/* The first page of a lesson with an animation (components/story): the drawing, and all it tells as text beside or below
+   it. Nothing there has to be scrolled or pressed to be read. If it gets tight, the drawing gives way and not the text. */
+.is-told > .animation.is-story {
+  display: contents;
+}
+.is-told .lesson-title {
+  order: -2;
+}
+.is-told .stage {
+  position: relative;
+  order: -1;
+}
+.is-told .stage.scene {
+  /* On a low screen it gets smaller, but its names need this width */
+  width: clamp(min(320px, 100%), (100svh - 540px) * 2.094, 100%);
+  margin: 12px auto 0;
+}
+.is-told .stage:not(.scene) {
+  height: 296px;
+  /* The box of a name at the side is wider than the name */
+  overflow: clip;
+  margin-top: 8px;
+  border-block: 1px solid var(--line);
+}
+@media (min-width: 380px) {
+  /* Here names need fewer lines */
+  .is-told .stage:not(.scene) {
+    height: 262px;
+  }
+}
+.is-told .stage.is-two-rows {
+  height: 220px;
+}
+.is-told .stage.is-one-row {
+  height: 150px;
+}
+.is-told .node .icon-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.is-told .node .icon-tile svg {
+  width: 21px;
+  height: 21px;
+}
+.is-told .node {
+  transform: translate(-50%, -18px);
+}
+.is-told .node b {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 16px;
+}
+.is-told .node span {
+  margin-top: 1px;
+  padding-block: 1px;
+  font-size: 13px;
+  line-height: 15px;
+}
+.lesson-summary {
+  margin: 10px var(--gap) 0;
+}
+.lesson-summary h3 {
+  margin: 0;
+  font-size: 1.1875rem;
+}
+.lesson-summary .text {
+  max-width: 620px;
+  margin-top: 2px;
+  font-size: 1.125rem;
+  line-height: 1.33;
+}
+.is-told .steps-title {
+  order: 0;
+  margin-top: 12px;
+  padding-top: 0;
+  border: 0;
+}
+
+/* The text begins where all other text does, and the mark stands beside it, so nothing moves */
+.story {
+  margin: 2px calc(var(--gap) - 12px) 14px;
+}
+.story .told {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 644px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  /* The bar at the bottom can have two rows */
+  scroll-margin-bottom: 50px;
+  transition: background-color 0.25s;
+}
+.story .told::before {
+  content: '';
+  position: absolute;
+  inset: 6px auto 6px 2px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--mark);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.story .told[aria-current] {
+  background: var(--sheet);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.story .told[aria-current]::before {
+  opacity: 1;
+}
+
+@media (max-height: 760px) and (max-width: 1099px) {
+  /* Also a phone that shows the page inside another app */
+  .is-told .lesson-place {
+    display: none;
+  }
+  .is-told .steps-title {
+    margin-top: 8px;
+  }
+  .is-told .lesson-summary {
+    margin-top: 6px;
+  }
+  .is-told .story {
+    margin-block: 0 6px;
+  }
+  .is-told .told {
+    padding-block: 2px;
+    line-height: 1.3;
+  }
+  .is-told .node .icon-tile {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  .is-told .node .icon-tile svg {
+    width: 17px;
+    height: 17px;
+  }
+  .is-told .node {
+    transform: translate(-50%, -14px);
+  }
+  .is-told .node b {
+    margin-top: 1px;
+  }
+}
+@media (max-height: 760px) and (min-width: 380px) and (max-width: 1099px) {
+  .is-told .stage:not(.scene) {
+    height: 226px;
+  }
+  .is-told .stage.is-two-rows {
+    height: 172px;
+  }
+  .is-told .stage.is-one-row {
+    height: 124px;
+  }
+}
+
+/* A phone turned sideways: the drawing stays beside the text, because under it there would be no room */
+@media (min-width: 560px) and (max-width: 1099px) and (max-height: 620px) {
+  .lesson:has(.is-told) {
+    max-width: none;
+  }
+  .is-told {
+    display: grid;
+    grid-template: auto auto auto 1fr / 44% minmax(0, 1fr);
+  }
+  .is-told > *,
+  .is-told .story {
+    grid-column: 2;
+  }
+  .is-told .stage,
+  .is-told .stage.scene {
+    position: sticky;
+    top: calc(var(--top-bar) + 12px);
+    grid-area: 1 / 1 / 5 / 2;
+    align-self: start;
+    width: 100%;
+    margin: 12px 0 0;
+  }
+  .is-told .stage:not(.scene) {
+    top: var(--top-bar);
+    height: min(262px, 100svh - var(--top-bar) - 80px);
+    margin: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .is-told {
+    grid-template: auto auto auto 1fr / minmax(0, 1fr) 500px;
+    gap: 0 56px;
+    padding-block: 12px;
+  }
+  .is-told .lesson-title {
+    grid-area: 1 / 1;
+  }
+  .lesson-summary {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 8px 0 0;
+  }
+  .lesson-summary h3,
+  .is-told .steps-title {
+    font-size: 1.3125rem;
+  }
+  .is-told .steps-title {
+    grid-area: 3 / 2;
+    margin: 20px 0 0;
+  }
+  .story {
+    grid-area: 4 / 2;
+    margin: 2px 0 0 -12px;
+  }
+  .lesson-summary .text,
+  .story .told,
+  .story .told[aria-current] {
+    font-size: 1.1875rem;
+  }
+  .is-told .stage,
+  .is-told .stage.scene {
+    grid-area: 2 / 1 / 5 / 2;
+    align-self: center;
+    justify-self: center;
+  }
+  .is-told .stage.scene {
+    width: min(100%, (var(--page-height) - 340px) * 2.094);
+    min-width: 0;
+    margin: 20px 0 0;
+  }
+  .is-told .stage:not(.scene) {
+    width: 100%;
+    height: clamp(300px, var(--page-height) - 400px, 520px);
+    margin: 16px 0 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .is-told .stage.is-one-row {
+    height: 240px;
+  }
+  .is-told :is(.scene-label, .van-name) {
+    padding: 3px 9px;
+    font-size: 1rem;
+  }
+  .is-told .scene-label span {
+    font-size: 0.9375rem;
+  }
+  .is-told .node .icon-tile {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .is-told .node .icon-tile svg {
+    width: 25px;
+    height: 25px;
+  }
+  .is-told .node {
+    transform: translate(-50%, -23px);
+  }
+  .is-told .node b {
+    font-size: 1rem;
+    line-height: 19px;
+  }
+  .is-told .node span {
+    font-size: 0.9375rem;
+    line-height: 17px;
+  }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  .lesson-summary .text,
+  .story .told,
+  .story .told[aria-current] {
+    font-size: 1.3125rem;
+  }
+}

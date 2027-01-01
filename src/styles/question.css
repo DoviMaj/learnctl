@@ -1,0 +1,206 @@
+.options {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.option {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 18px;
+  border: 2px solid transparent;
+  border-bottom: 4px solid var(--line);
+  border-radius: 12px;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  background: var(--sheet);
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+.option:hover:not(:disabled),
+.word:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+/* The number of an answer. shortcuts.css makes it look like a key where keys are shown */
+.option kbd {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 28px;
+  font: 600 1.0625rem/1 var(--font);
+}
+.is-selected {
+  border-color: var(--focus) !important;
+  background: var(--sheet) !important;
+}
+:is(.option, .word, .blank).is-right {
+  border-color: var(--good) !important;
+  background: var(--good-sheet) !important;
+}
+:is(.option, .word, .blank).is-wrong {
+  border-color: var(--bad) !important;
+  background: var(--bad-sheet) !important;
+}
+.option:disabled,
+.word:disabled {
+  cursor: default;
+  color: inherit;
+}
+.pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pairs .option {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+  font-size: 0.9375rem;
+  overflow-wrap: break-word;
+}
+.is-matched {
+  opacity: 0.45;
+}
+.sentence {
+  margin-top: 26px;
+  font-size: 1.1875rem;
+  line-height: 2.3;
+}
+.blank {
+  display: inline-block;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.word {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  font-weight: 600;
+}
+.word.is-used {
+  visibility: hidden;
+}
+.order-slots {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.order-slots + .word-bank {
+  gap: 8px;
+  margin-top: 16px;
+}
+.order-slots + .word-bank .word {
+  min-height: 44px;
+  padding-block: 7px;
+}
+.order-slots li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-weight: 500;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.order-slots button {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Low until a step stands there, so that the steps to choose from are in sight too */
+.order-slots i {
+  height: 26px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+}
+#answer {
+  width: 100%;
+  height: 56px;
+  margin-top: 26px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: inherit;
+  font: 400 1.125rem var(--font);
+}
+.action-bar:not(.is-lesson) > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* As wide as the text of .screen */
+  max-width: 684px;
+  margin: auto;
+}
+.action-bar .button-main {
+  min-width: 132px;
+  margin-left: auto;
+}
+.action-bar .key-note {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+/* Answers that don't fit fade behind the buttons under an arrow, until the page is scrolled to its end */
+@supports (animation-timeline: scroll()) {
+  .screen:has(.options, .word-bank) + .action-bar::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 56px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9l5 6 5-6'/%3E%3C/svg%3E")
+        center bottom 6px / 20px no-repeat,
+      radial-gradient(circle 15px at 50% calc(100% - 16px), light-dark(#12283a, #3a5266) 97%, transparent),
+      linear-gradient(transparent, var(--sky) 90%);
+    opacity: 0;
+    pointer-events: none;
+    /* Moved by the scrolling itself, so it also stays with reduced motion */
+    animation: more-below 1ms linear both !important;
+    animation-timeline: scroll(root) !important;
+    animation-range: calc(100% - 40px) 100% !important;
+  }
+}
+@keyframes more-below {
+  from {
+    opacity: 1;
+  }
+}
+@media (max-width: 560px) {
+  .action-bar .button-main {
+    flex: 1 1 auto;
+  }
+  .action-bar:not(.is-lesson) button {
+    padding-inline: 14px;
+  }
+}
