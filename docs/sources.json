@@ -140,13 +140,167 @@
       "https://docs.ollama.com/integrations/opencode",
       "https://arxiv.org/abs/2610.32131",
       "https://martinfowler.com/articles/exploring-gen-ai/local-models-for-coding-experiences.html"
+    ],
+    "0": [
+      "https://www.mongodb.com/docs/manual/reference/limits/",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://en.wikipedia.org/wiki/Cache_stampede"
+    ],
+    "1": [
+      "https://www.postgresql.org/docs/current/using-explain.html",
+      "https://redis.io/docs/latest/commands/geosearch/",
+      "https://github.com/graphql/dataloader",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    ],
+    "2": [
+      "https://docs.stripe.com/api/idempotent_requests",
+      "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "3": [
+      "https://martinfowler.com/bliki/CircuitBreaker.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"
+    ],
+    "4": [
+      "https://microservices.io/patterns/data/transactional-outbox.html",
+      "https://microservices.io/patterns/data/saga.html",
+      "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+      "https://en.wikipedia.org/wiki/CAP_theorem"
+    ],
+    "5": [
+      "https://www.postgresql.org/docs/current/continuous-archiving.html",
+      "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "https://martinfowler.com/articles/microservices.html"
+    ],
+    "6": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+      "https://datatracker.ietf.org/doc/html/rfc7519",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API"
+    ],
+    "7": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy",
+      "https://react.dev/reference/react-dom/components/common",
+      "https://github.com/cure53/DOMPurify",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html",
+      "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
+      "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    ],
+    "8": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/",
+      "https://docs.npmjs.com/cli/v11/commands/npm-ci/",
+      "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "https://datatracker.ietf.org/doc/html/rfc6749",
+      "https://datatracker.ietf.org/doc/html/rfc7636",
+      "https://datatracker.ietf.org/doc/html/rfc9700",
+      "https://openid.net/specs/openid-connect-core-1_0.html",
+      "https://developers.google.com/identity/openid-connect/openid-connect",
+      "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    ],
+    "11": [
+      "https://arxiv.org/abs/1706.03762",
+      "https://www.anthropic.com/research/building-effective-agents",
+      "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    ],
+    "12": [
+      "https://top10.owasp.org/2025/0x00_2025-Introduction/",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+      "https://zod.dev/"
+    ],
+    "13": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
+      "https://docs.stripe.com/webhooks",
+      "https://nodejs.org/api/crypto.html",
+      "https://datatracker.ietf.org/doc/html/rfc2104",
+      "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    ],
+    "15": [
+      "https://arxiv.org/abs/2307.03172",
+      "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "https://www.anthropic.com/research/multi-agent-research-system",
+      "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    ],
+    "16": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc5789.html",
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html",
+      "https://redis.io/docs/latest/develop/reference/eviction/"
+    ],
+    "17": [
+      "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+      "https://www.pgbouncer.org/features.html",
+      "https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules",
+      "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html",
+      "https://en.wikipedia.org/wiki/Consistent_hashing"
+    ],
+    "18": [
+      "https://martinfowler.com/bliki/CanaryRelease.html",
+      "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+      "https://martinfowler.com/articles/feature-toggles.html",
+      "https://martinfowler.com/bliki/ParallelChange.html",
+      "https://sre.google/sre-book/service-level-objectives/",
+      "https://sre.google/sre-book/embracing-risk/",
+      "https://www.postgresql.org/docs/current/sql-prepare-transaction.html",
+      "https://microservices.io/patterns/data/saga.html"
+    ],
+    "19": [
+      "https://arxiv.org/abs/2203.02155",
+      "https://arxiv.org/abs/2310.13548",
+      "https://arxiv.org/abs/2305.15425",
+      "https://arxiv.org/abs/2306.05685",
+      "https://arxiv.org/abs/2305.04388",
+      "https://www.anthropic.com/research/reasoning-models-dont-say-think",
+      "https://www.anthropic.com/research/building-effective-agents"
     ]
   },
-  "notCheckedYet": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+  "notCheckedYet": [9, 10, 14],
   "fixedTerms": [
     {
       "words": "git restore --staged --worktree",
       "reason": "A command. It works only in these words."
+    },
+    {
+      "words": "const [a, b] = await Promise.all",
+      "reason": "Standard JavaScript for starting calls together; it reads only in these words."
+    },
+    {
+      "words": "something you know",
+      "reason": "A standard name for a kind of authentication factor; it reads only in these words."
+    },
+    {
+      "words": "something you have",
+      "reason": "A standard name for a kind of authentication factor; it reads only in these words."
+    },
+    {
+      "words": "something you are",
+      "reason": "A standard name for a kind of authentication factor; it reads only in these words."
     }
   ]
 }
