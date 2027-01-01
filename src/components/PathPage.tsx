@@ -7,6 +7,7 @@ import {
   lessonById,
   lessonsOfPath,
   levelById,
+  pathOfQuestion,
   PATHS,
   projectOfLevel,
   type BigQuiz,
@@ -40,6 +41,15 @@ function nameOfQuiz({ about }: Quiz) {
   if (about.kind === 'level') return `the level ${levelById(about.id).number} quiz`;
   if (about.kind === 'big') return `the ${bigQuizById(about.id).name} quiz`;
   return about.kind === 'review' ? 'your review' : 'the mixed test';
+}
+
+/** The waiting quiz, but only when it belongs to the path on screen: a paused quiz
+ * lives in session state for the whole app, so without this guard its "Go on…" button
+ * would appear on every path page (even a samples-only path with no quiz) and jump away
+ * to the quiz's own path. */
+function waitingQuizOfPath(waitingQuiz: Quiz | null, path: Progress['path']): Quiz | null {
+  if (!waitingQuiz || waitingQuiz.questions.length === 0) return null;
+  return pathOfQuestion(waitingQuiz.questions[0]) === path ? waitingQuiz : null;
 }
 
 /** The one thing to do now, for the main button. */
@@ -294,9 +304,10 @@ function SamplesPage({ samples }: { samples: Sample[] }) {
   const title = useRef<HTMLHeadingElement>(null);
   const path = useProgress((progress) => progress.path);
   const waitingQuiz = useSession((session) => session.waitingQuiz);
+  const waitingHere = waitingQuizOfPath(waitingQuiz, path);
   const { name } = PATHS[path];
-  const action = waitingQuiz
-    ? mainAction(null, waitingQuiz, false)
+  const action = waitingHere
+    ? mainAction(null, waitingHere, false)
     : { label: `Look at: ${samples[0].name}`, start: () => openSample(0) };
   return (
     <div className="path-page">
@@ -350,7 +361,8 @@ function LevelsPage() {
   };
   const lessons = lessonsOfPath(progress.path);
   const readCount = lessons.filter((lesson) => isRead(progress, lesson)).length;
-  const action = mainAction(next, waitingQuiz, readCount > 0);
+  const waitingHere = waitingQuizOfPath(waitingQuiz, progress.path);
+  const action = mainAction(next, waitingHere, readCount > 0);
   const { level } = levels[pictured];
   const mainButton = (
     <button className="button-main" type="button" onClick={action.start} {...shortcut('Enter')}>

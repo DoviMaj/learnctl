@@ -599,6 +599,35 @@ test('a path without lessons shows its samples, one after the other, and the key
   assert.deepEqual(problems, []);
 });
 
+test("a paused quiz's go-on button shows on its own path, not on another path that has no quiz", async () => {
+  const { page, problems } = await openApp();
+  const { ownPath, samplesPath } = await page.evaluate(() => {
+    const { session, content } = window.inside;
+    session.startQuiz({ kind: 'level', id: 0 });
+    const { quiz } = session.useSession.getState();
+    if (!quiz) throw new Error('No quiz started');
+    const quizPath = content.pathOfQuestion(quiz.questions[0]);
+    session.useSession.setState({
+      quiz: null,
+      question: null,
+      place: null,
+      view: 'start',
+      waitingQuiz: { ...quiz, position: 0 },
+    });
+    const samplesPathIndex = content.PATHS.findIndex((path) => (path.samples ?? []).length > 0);
+    return { ownPath: quizPath, samplesPath: samplesPathIndex };
+  });
+  // On a samples-only path the paused quiz must not borrow the main button or jump away.
+  await page.evaluate((path) => window.inside.session.choosePath(path), samplesPath);
+  await page.locator('.path-action .button-main').waitFor();
+  assert.equal(await page.getByRole('button', { name: /Go on with/ }).count(), 0);
+  assert.match((await page.locator('.path-action .button-main').textContent()) ?? '', /^Look at:/);
+  // On the quiz's own path the go-on button is present.
+  await page.evaluate((path) => window.inside.session.choosePath(path), ownPath);
+  await page.getByRole('button', { name: /Go on with the level 1 quiz/ }).waitFor();
+  assert.deepEqual(problems, []);
+});
+
 test('day or night follows the device until someone chooses, and the choice is remembered', async () => {
   const { page, problems } = await openApp({ colorScheme: 'light' });
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
