@@ -317,7 +317,7 @@ export const level: Level = {
           setup: 'Your servers and your images are in the US.',
           why: 'Start simple. A CDN brings images and scripts close to them right away.',
           deeper: [
-            'Distance costs time. A trip from Europe to the US and back takes about 100 milliseconds, and a page makes many of them.',
+            'Distance costs time. A trip from Europe to the west coast of the US and back takes about 150 milliseconds, and a page makes many of them.',
             'A **CDN** has servers all over the world that keep copies of your images and scripts. A user in Madrid gets them from Madrid.',
             'It takes an afternoon to set up, and it often fixes most of the problem. A second main database would be months of work. Start with the simplest thing that helps, and know what you’d do **next** if it isn’t enough.',
           ],

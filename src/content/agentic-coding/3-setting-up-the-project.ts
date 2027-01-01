@@ -167,7 +167,7 @@ export const level: Level = {
           setup: 'It promises beautiful charts from your sales numbers.',
           why: 'Downloads don’t tell you what it does, and harm doesn’t always show.',
           deeper: [
-            'In 2026, researchers looked at 98,380 public skills. They confirmed that 157 of them were harmful. That’s few, but one is enough.',
+            'In 2026, researchers looked at 3,984 public skills. They confirmed that 76 of them were harmful. That’s few, but one is enough.',
             'Look for steps that don’t fit its purpose: reading keys, sending something away, or loading more code from the internet.',
             'Is it too long to read? Then don’t take it. Often you can let your agent write a small one of your own, for just what you need.',
           ],
